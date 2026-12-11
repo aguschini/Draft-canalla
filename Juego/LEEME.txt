@@ -1,0 +1,43 @@
+DRAFT CANALLA - Rosario Central siglo XXI
+==========================================
+
+CÓMO JUGAR
+- Abrí index.html con doble clic (Chrome, Edge o Firefox). No necesita internet ni servidor.
+- Empezar draft -> elegí 1 de 5 formaciones al azar.
+- Tocá un puesto vacío: aparecen 5 opciones (nombre + año). Elegí una.
+- Completá 11 titulares, 7 suplentes (el primero es arquero) y 5 reservas (cualquier puesto).
+- Un jugador no puede repetirse. El año que aparece se sortea entre sus temporadas en el club.
+- Cada carta tiene la valoración de esa temporada (bronce < 65, plata 65-74, oro 75+).
+- Valoración del equipo = promedio de los 11 titulares y los 7 suplentes (las reservas no cuentan).
+- Para cambiar dos jugadores de lugar: tocá uno y después otro marcado en verde.
+
+VALORACIONES (estilo EA Sports FC)
+- Cada carta (jugador + temporada) tiene Media (OVR) y 6 estadísticas: RIT, TIR, PAS, REG, DEF, FIS
+  (en arqueros: Estirada, Paradas, Saque, Reflejos, Velocidad, Posicionamiento). Están en valoraciones.csv.
+- Se calculan con: titularidades y partidos de esa temporada + goles/asistencias/vallas según el puesto,
+  ponderado como EA por posición, más un bonus de reputación internacional (0 a +3).
+- Datos: el Excel + herramientas/datos_web.csv (completado desde FBref, StatsCrew y ESPN).
+- En la columna "Ajuste" de valoraciones.csv podés poner +5, -3, etc. Después hay que regenerar
+  datos.js (ver abajo) para que el juego tome los cambios. El juego muestra solo la media.
+
+ARCHIVOS
+- index.html   estructura de la página
+- estilos.css  diseño
+- juego.js     lógica (formaciones, sorteos, reglas)
+- datos.js     jugadores y valoraciones, generado desde el Excel
+- logo.js      escudo
+- valoraciones.csv   media + 6 estadísticas + justificación de cada carta, con columna Ajuste
+- herramientas/datos_web.csv   partidos, titularidades, goles, asistencias y arqueros sacados de la web
+- herramientas/generar_datos.py   regenera datos.js cuando actualices el Excel
+
+ACTUALIZAR LOS JUGADORES
+1. pip install openpyxl   (una sola vez)
+2. Desde la carpeta herramientas:
+   python generar_datos.py "ruta\al\jugadores_rosario_central.xlsx" ..\datos.js
+
+Los jugadores sin posición en el Excel quedan como "COM" (comodín) y pueden salir
+en cualquier puesto de campo. Si les cargás la posición en la hoja Temporadas, o en
+POSICIONES_MANUALES dentro de generar_datos.py, salen solo en su puesto.
+
+PUBLICARLO EN INTERNET (gratis)
+Subí la carpeta a GitHub Pages, Netlify (arrastrar y soltar) o Vercel.

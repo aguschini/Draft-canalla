@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.draft_canalla.twa",
+        "sha256_cert_fingerprints": ["20:8B:CE:D1:E8:F7:98:02:E5:8A:C3:B9:AE:6E:B6:25:4D:D0:52:9E:DE:0C:FD:3B:B9:0F:7A:49:00:89:F5:4A"]
+      }
+    }]

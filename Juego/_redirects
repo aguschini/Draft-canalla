@@ -1,0 +1,2 @@
+# Verificación de la app Android (PWABuilder): Android busca este archivo en /.well-known/
+/.well-known/assetlinks.json  /assetlinks.json  200

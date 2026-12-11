@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Draft Canalla · Rosario Central siglo XXI</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a3a8c">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca"><img class="escudo" alt="Rosario Central"> Draft Canalla</div>
+    <div class="progreso" id="progreso">
+      <span class="val-equipo" title="Promedio de titulares y suplentes">Equipo <span class="val-num" id="val-equipo">–</span></span>
+      <span id="progreso-texto">0 / 23</span>
+      <div class="progreso-pista"><div id="progreso-barra"></div></div>
+    </div>
+  </header>
+
+  <!-- Inicio -->
+  <section class="pantalla activa" id="pantalla-inicio">
+    <div class="inicio">
+      <img class="escudo grande" alt="Escudo de Rosario Central">
+      <h1>Draft Canalla</h1>
+      <p>Armá tu plantel con jugadores de Rosario Central del siglo XXI.<br>
+        11 titulares, 7 suplentes y 5 reservas.</p>
+      <button class="btn principal" id="btn-empezar">Empezar draft</button>
+      <small><span id="total-jugadores"></span> jugadores en la base · 2000 a 2026</small>
+    </div>
+  </section>
+
+  <!-- Elegir formación -->
+  <section class="pantalla" id="pantalla-formacion">
+    <h2>Elegí tu formación</h2>
+    <div class="lista-formaciones" id="lista-formaciones"></div>
+  </section>
+
+  <!-- Draft -->
+  <section class="pantalla" id="pantalla-draft">
+    <div class="draft">
+      <div class="col-cancha">
+        <div class="cancha">
+          <div class="lineas">
+            <div class="mitad"></div><div class="circulo"></div>
+            <div class="area arriba"></div><div class="area abajo"></div>
+          </div>
+          <div id="cancha-jugadores"></div>
+        </div>
+        <div class="debajo-cancha">
+          <span class="etiqueta-formacion" id="titulo-formacion"></span>
+          <div>
+            <button class="btn chico" id="btn-ver-plantel" hidden>Ver plantel</button>
+            <button class="btn chico" id="btn-reiniciar">Nuevo draft</button>
+          </div>
+        </div>
+        <p class="aviso" id="aviso"></p>
+      </div>
+      <aside class="col-banco">
+        <h3>Suplentes</h3>
+        <div class="banco" id="banco-suplentes"></div>
+        <h3>Reservas</h3>
+        <div class="banco" id="banco-reservas"></div>
+        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro (en verde). Se puede entre titulares, suplentes y reservas, siempre que cada uno sirva para el puesto del otro.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Modal de opciones -->
+  <div class="modal" id="modal">
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="modal-titulo">Elegí</h2>
+        <button class="cerrar" id="modal-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <div class="opciones" id="opciones"></div>
+    </div>
+  </div>
+
+  <!-- Resumen final -->
+  <div class="modal" id="resumen">
+    <div class="modal-caja resumen-caja">
+      <h2>¡Plantel completo!</h2>
+      <div id="resumen-contenido"></div>
+      <div class="acciones">
+        <button class="btn" id="btn-ver-cancha">Ver cancha</button>
+        <button class="btn" id="btn-copiar">Copiar plantel</button>
+        <button class="btn principal" id="btn-nuevo">Nuevo draft</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="logo.js"></script>
+  <script src="datos.js" charset="utf-8"></script>
+  <script src="juego.js" charset="utf-8"></script>
+</body>
+</html>
