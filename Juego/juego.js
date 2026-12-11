@@ -294,9 +294,24 @@ function mostrarPantalla(id) {
   $("#resumen").classList.remove("abierto");
 }
 
+// ---------- inicio ----------
+const hayDraft = () => !!(estado && estado.formacion && estado.puestos.some((p) => p.jugador));
+
+function irAlInicio() {
+  document.querySelectorAll(".modal").forEach((m) => m.classList.remove("abierto"));
+  mostrarPantalla("pantalla-inicio");
+  $("#btn-continuar").hidden = !hayDraft();
+  $("#btn-empezar").textContent = hayDraft() ? "Nuevo FUT Draft" : "Jugar FUT Draft";
+  if (typeof resumenColeccion === "function") {
+    $("#inicio-coleccion").textContent = `${resumenColeccion().conseguidas} / ${CARTAS.length} cartas`;
+  }
+}
+
 // ---------- eventos ----------
 document.addEventListener("DOMContentLoaded", () => {
-  $("#btn-empezar").onclick = nuevoDraft;
+  $("#btn-empezar").onclick = () => (!hayDraft() || confirm("¿Empezar un draft nuevo? Se pierde el actual.")) && nuevoDraft();
+  $("#btn-continuar").onclick = () => { mostrarPantalla("pantalla-draft"); dibujarDraft(); };
+  $("#btn-inicio").onclick = irAlInicio;
   $("#btn-reiniciar").onclick = () => confirm("¿Empezar un draft nuevo? Se pierde el actual.") && nuevoDraft();
   $("#btn-nuevo").onclick = nuevoDraft;
   $("#btn-ver-cancha").onclick = () => $("#resumen").classList.remove("abierto");
@@ -305,6 +320,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if ($("#modal").classList.contains("abierto")) cerrarModal();
+    else if ($("#respaldo").classList.contains("abierto")) $("#respaldo").classList.remove("abierto");
     else if (estado && estado.seleccion !== null) {
       estado.seleccion = null;
       dibujarDraft();

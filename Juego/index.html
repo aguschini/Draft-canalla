@@ -13,7 +13,7 @@
 </head>
 <body>
   <header class="barra">
-    <div class="marca"><img class="escudo" alt="Rosario Central"> <span class="marca-texto">Draft Canalla</span></div>
+    <button class="marca" id="btn-inicio" title="Volver al inicio"><img class="escudo" alt="Rosario Central"> <span class="marca-texto">Draft Canalla</span></button>
     <div class="progreso" id="progreso">
       <span class="val-equipo" title="Promedio de titulares y suplentes">Equipo <span class="val-num" id="val-equipo">–</span></span>
       <span id="progreso-texto">0 / 23</span>
@@ -28,7 +28,17 @@
       <h1>Draft Canalla</h1>
       <p>Armá tu plantel con jugadores de Rosario Central del siglo XXI.<br>
         11 titulares, 7 suplentes y 5 reservas.</p>
-      <button class="btn principal" id="btn-empezar">Empezar draft</button>
+      <div class="modos">
+        <div class="modo">
+          <button class="btn principal" id="btn-continuar" hidden>Continuar draft</button>
+          <button class="btn principal" id="btn-empezar">Jugar FUT Draft</button>
+          <small>Armá un plantel de 23</small>
+        </div>
+        <div class="modo">
+          <button class="btn principal azul" id="btn-sobres">Sobres y colección</button>
+          <small>Tu álbum: <span id="inicio-coleccion"></span></small>
+        </div>
+      </div>
       <small><span id="total-jugadores"></span> jugadores en la base · 2000 a 2026</small>
     </div>
   </section>
@@ -69,6 +79,83 @@
     </div>
   </section>
 
+  <!-- Sobres y colección -->
+  <section class="pantalla" id="pantalla-sobres">
+    <div class="zona-sobre">
+      <button class="sobre" id="sobre" aria-label="Abrir sobre">
+        <img class="escudo" alt="">
+        <span class="sobre-titulo">Sobre Canalla</span>
+        <span class="sobre-sub">9 cartas</span>
+      </button>
+      <div class="sobre-info">
+        <span class="sobre-label">Sobres disponibles</span>
+        <strong id="sobres-cantidad">10 / 10</strong>
+        <span id="sobres-reloj"></span>
+        <button class="btn principal" id="btn-abrir-sobre">Abrir sobre</button>
+        <small>Se recarga 1 sobre cada 6 minutos (10 por hora).</small>
+      </div>
+    </div>
+
+    <div class="album-cabecera">
+      <div class="pestanas">
+        <button class="pestana activa" data-p="coleccion">Colección</button>
+        <button class="pestana" data-p="repetidas">Repetidas <span id="cuenta-repetidas">0</span></button>
+      </div>
+      <button class="btn chico" id="btn-respaldo">Respaldo</button>
+    </div>
+    <p class="album-progreso" id="album-progreso"></p>
+    <div class="progreso-pista ancha"><div id="album-barra"></div></div>
+    <div class="filtros">
+      <select id="filtro-mostrar" aria-label="Mostrar">
+        <option value="tengo">Las que tengo</option>
+        <option value="faltan">Las que me faltan</option>
+        <option value="todas">Todas</option>
+      </select>
+      <select id="filtro-pos" aria-label="Posición">
+        <option value="">Todas las posiciones</option>
+        <option value="ARQ">Arqueros</option><option value="DEF">Defensores</option>
+        <option value="MED">Mediocampistas</option><option value="DEL">Delanteros</option>
+      </select>
+      <select id="filtro-nivel" aria-label="Nivel">
+        <option value="">Todos los niveles</option>
+        <option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
+      </select>
+      <input id="filtro-texto" type="search" placeholder="Buscar jugador o año">
+    </div>
+    <div class="album" id="album"></div>
+    <button class="btn" id="btn-mas-cartas" hidden>Mostrar más</button>
+  </section>
+
+  <!-- Apertura de sobre -->
+  <div class="modal" id="apertura">
+    <div class="modal-caja apertura-caja">
+      <h2 id="apertura-titulo">Tocá las cartas para darlas vuelta</h2>
+      <div class="apertura-cartas" id="apertura-cartas"></div>
+      <div class="acciones">
+        <button class="btn" id="btn-revelar">Dar vuelta todas</button>
+        <button class="btn" id="btn-cerrar-apertura" hidden>Ver colección</button>
+        <button class="btn principal" id="btn-otro-sobre" hidden>Abrir otro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Respaldo de la colección -->
+  <div class="modal" id="respaldo">
+    <div class="modal-caja respaldo-caja">
+      <div class="modal-cabecera">
+        <h2>Respaldo de tu colección</h2>
+        <button class="cerrar" id="respaldo-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <p>Tu colección se guarda en este dispositivo. Para pasarla a otro (o tener una copia), copiá este código y guardalo:</p>
+      <textarea id="respaldo-codigo" readonly rows="3"></textarea>
+      <button class="btn chico" id="btn-copiar-respaldo">Copiar código</button>
+      <p>Para cargar una colección, pegá su código acá (reemplaza la de este dispositivo):</p>
+      <textarea id="respaldo-importar" rows="3" placeholder="DC1-..."></textarea>
+      <button class="btn chico" id="btn-importar">Cargar colección</button>
+      <p class="aviso" id="respaldo-msj"></p>
+    </div>
+  </div>
+
   <!-- Modal de opciones -->
   <div class="modal" id="modal">
     <div class="modal-caja">
@@ -96,5 +183,6 @@
   <script src="logo.js"></script>
   <script src="datos.js" charset="utf-8"></script>
   <script src="juego.js" charset="utf-8"></script>
+  <script src="sobres.js" charset="utf-8"></script>
 </body>
 </html>

@@ -12,6 +12,15 @@ CÓMO JUGAR
 - Valoración del equipo = promedio de los 11 titulares y los 7 suplentes (las reservas no cuentan).
 - Para cambiar dos jugadores de lugar: tocá uno y después otro marcado en verde.
 
+SOBRES Y COLECCIÓN
+- Desde el inicio: "Sobres y colección". Cada sobre trae 9 cartas distintas (jugador + temporada).
+- 10 sobres por hora: se recupera 1 cada 6 minutos, hasta un máximo de 10 guardados.
+- Rareza por carta: bronce 62%, plata 30%, oro 8%. Dentro de cada nivel, cuanto más alta la media,
+  menos sale (un 85+ es muy difícil). Se cambia arriba de todo en sobres.js.
+- La colección se guarda en el dispositivo (localStorage): no se borra al cerrar ni al actualizar el juego,
+  pero sí si se desinstala la app o se borran los datos del navegador.
+- "Respaldo" da un código para guardar la colección o pasarla a otro dispositivo.
+
 VALORACIONES (estilo EA Sports FC)
 - Cada carta (jugador + temporada) tiene Media (OVR) y 6 estadísticas: RIT, TIR, PAS, REG, DEF, FIS
   (en arqueros: Estirada, Paradas, Saque, Reflejos, Velocidad, Posicionamiento). Están en valoraciones.csv.
@@ -24,7 +33,8 @@ VALORACIONES (estilo EA Sports FC)
 ARCHIVOS
 - index.html   estructura de la página
 - estilos.css  diseño
-- juego.js     lógica (formaciones, sorteos, reglas)
+- juego.js     lógica del draft (formaciones, sorteos, reglas)
+- sobres.js    sobres, álbum y repetidas
 - datos.js     jugadores y valoraciones, generado desde el Excel
 - logo.js      escudo
 - valoraciones.csv   media + 6 estadísticas + justificación de cada carta, con columna Ajuste
