@@ -38,6 +38,10 @@
           <button class="btn principal azul" id="btn-sobres">Sobres y colección</button>
           <small>Tu álbum: <span id="inicio-coleccion"></span></small>
         </div>
+        <div class="modo">
+          <button class="btn principal azul" id="btn-equipo">Squad Builder</button>
+          <small>Armá tu equipo con tus cartas</small>
+        </div>
       </div>
       <small><span id="total-jugadores"></span> jugadores en la base · 2000 a 2026</small>
     </div>
@@ -74,7 +78,7 @@
         <div class="banco" id="banco-suplentes"></div>
         <h3>Reservas</h3>
         <div class="banco" id="banco-reservas"></div>
-        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro (en verde). En la cancha, cada jugador tiene que servir para el puesto; en el banco puede ir cualquiera.</p>
+        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro. Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3, puesto parecido) o una <b class="fuera-txt fuera-2">!</b> roja (−6, nada que ver).</p>
       </aside>
     </div>
   </section>
@@ -101,7 +105,10 @@
         <button class="pestana activa" data-p="coleccion">Colección</button>
         <button class="pestana" data-p="repetidas">Repetidas <span id="cuenta-repetidas">0</span></button>
       </div>
-      <button class="btn chico" id="btn-respaldo">Respaldo</button>
+      <div class="botones-album">
+        <button class="btn chico" id="btn-equipo-sobres">Mi equipo</button>
+        <button class="btn chico" id="btn-respaldo">Respaldo</button>
+      </div>
     </div>
     <p class="album-progreso" id="album-progreso"></p>
     <div class="progreso-pista ancha"><div id="album-barra"></div></div>
@@ -125,6 +132,57 @@
     <div class="album" id="album"></div>
     <button class="btn" id="btn-mas-cartas" hidden>Mostrar más</button>
   </section>
+
+  <!-- Squad Builder -->
+  <section class="pantalla" id="pantalla-equipo">
+    <div class="draft">
+      <div class="col-cancha">
+        <div class="cancha">
+          <div class="lineas">
+            <div class="mitad"></div><div class="circulo"></div>
+            <div class="area arriba"></div><div class="area abajo"></div>
+          </div>
+          <div id="equipo-cancha"></div>
+        </div>
+        <div class="debajo-cancha">
+          <select id="equipo-formacion" class="select-formacion" aria-label="Formación"></select>
+          <span class="val-equipo">Media <span class="val-num" id="equipo-media">–</span> <small id="equipo-cuenta"></small></span>
+        </div>
+        <p class="aviso" id="equipo-aviso"></p>
+      </div>
+      <aside class="col-banco">
+        <h3>Suplentes</h3>
+        <div class="banco" id="equipo-banco"></div>
+        <div class="botones-equipo">
+          <button class="btn chico" id="btn-equipo-a-sobres">Sobres</button>
+          <button class="btn chico" id="btn-copiar-equipo">Copiar equipo</button>
+          <button class="btn chico" id="btn-vaciar-equipo">Vaciar</button>
+        </div>
+        <p class="ayuda">Tocá un puesto vacío para elegir una carta de tu colección. Tocá un jugador y después otro lugar (en verde) para moverlo; tocalo dos veces para cambiarlo o sacarlo.<br><br>Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3) o una <b class="fuera-txt fuera-2">!</b> roja (−6). Un mismo jugador no puede estar dos veces.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Elegir carta para el equipo -->
+  <div class="modal" id="selector">
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="selector-titulo">Elegí</h2>
+        <button class="cerrar" id="selector-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <div class="filtros">
+        <select id="selector-pos" aria-label="Posición">
+          <option value="">Todas las posiciones</option>
+          <option value="ARQ">Arqueros</option><option value="DEF">Defensores</option>
+          <option value="MED">Mediocampistas</option><option value="DEL">Delanteros</option>
+        </select>
+        <input id="selector-texto" type="search" placeholder="Buscar jugador o año">
+        <button class="btn chico" id="btn-quitar">Sacar del equipo</button>
+      </div>
+      <div class="album" id="selector-cartas"></div>
+      <button class="btn" id="btn-mas-selector" hidden>Mostrar más</button>
+    </div>
+  </div>
 
   <!-- Apertura de sobre -->
   <div class="modal" id="apertura">
@@ -184,5 +242,6 @@
   <script src="datos.js" charset="utf-8"></script>
   <script src="juego.js" charset="utf-8"></script>
   <script src="sobres.js" charset="utf-8"></script>
+  <script src="equipo.js" charset="utf-8"></script>
 </body>
 </html>

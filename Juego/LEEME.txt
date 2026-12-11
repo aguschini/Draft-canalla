@@ -3,7 +3,7 @@ DRAFT CANALLA - Rosario Central siglo XXI
 
 CÓMO JUGAR
 - Abrí index.html con doble clic (Chrome, Edge o Firefox). No necesita internet ni servidor.
-- Empezar draft -> elegí 1 de 5 formaciones al azar.
+- Empezar draft -> elegí 1 de 5 formaciones al azar (hay 29, estilo EA FC: 4-3-3, 4-3-3 (2), 4-4-2 (2), 5-2-3...).
 - Tocá un puesto vacío: aparecen 5 opciones (nombre + año). Elegí una.
 - Completá 11 titulares, 7 suplentes (1 arquero, 2 defensores, 2 mediocampistas y 2 delanteros)
   y 5 reservas (cualquier puesto, totalmente al azar).
@@ -11,6 +11,16 @@ CÓMO JUGAR
 - Cada carta tiene la valoración de esa temporada (bronce < 65, plata 65-74, oro 75+).
 - Valoración del equipo = promedio de los 11 titulares y los 7 suplentes (las reservas no cuentan).
 - Para cambiar dos jugadores de lugar: tocá uno y después otro marcado en verde.
+
+POSICIONES Y FUERA DE POSICIÓN
+- Cada jugador tiene sus posiciones naturales (ej.: Campaz EI · MCO · ED; la primera es la principal).
+  Salen de Transfermarkt (posición principal + secundarias) y están en Posiciones.xlsx para corregir.
+- En el draft, las 5 opciones de cada puesto son jugadores de ese puesto (si no alcanzan, de uno parecido).
+- Al mover jugadores (draft y Squad Builder) cualquiera puede ir a cualquier puesto. En la cancha, fuera
+  de su posición aparece una ! naranja (puesto parecido, −3) o roja (nada que ver, −6) y se le baja la media.
+  En el banco no hay descuento.
+- Para cambiar posiciones: editá la columna amarilla de Posiciones.xlsx (o herramientas/posiciones.csv)
+  y regenerá datos.js.
 
 SOBRES Y COLECCIÓN
 - Desde el inicio: "Sobres y colección". Cada sobre trae 9 cartas distintas (jugador + temporada).
@@ -20,6 +30,14 @@ SOBRES Y COLECCIÓN
 - La colección se guarda en el dispositivo (localStorage): no se borra al cerrar ni al actualizar el juego,
   pero sí si se desinstala la app o se borran los datos del navegador.
 - "Respaldo" da un código para guardar la colección o pasarla a otro dispositivo.
+
+SQUAD BUILDER
+- Desde el inicio ("Squad Builder") o desde Sobres ("Mi equipo"). Armás 11 titulares + 7 suplentes
+  solo con cartas de tu colección. Elegís la formación y la media se calcula como en el draft.
+- En la cancha cada carta tiene que servir para el puesto; en el banco va cualquiera.
+  Un mismo jugador no puede estar dos veces (aunque sea de otra temporada).
+- Tocá un jugador y después otro lugar (en verde) para moverlo; tocalo dos veces para cambiarlo o sacarlo.
+- El equipo se guarda en el dispositivo junto con la colección.
 
 VALORACIONES (estilo EA Sports FC)
 - Cada carta (jugador + temporada) tiene Media (OVR) y 6 estadísticas: RIT, TIR, PAS, REG, DEF, FIS
@@ -35,11 +53,15 @@ ARCHIVOS
 - estilos.css  diseño
 - juego.js     lógica del draft (formaciones, sorteos, reglas)
 - sobres.js    sobres, álbum y repetidas
+- equipo.js    Squad Builder
 - datos.js     jugadores y valoraciones, generado desde el Excel
 - logo.js      escudo
 - valoraciones.csv   media + 6 estadísticas + justificación de cada carta, con columna Ajuste
 - herramientas/datos_web.csv   partidos, titularidades, goles, asistencias y arqueros sacados de la web
 - herramientas/generar_datos.py   regenera datos.js cuando actualices el Excel
+- herramientas/posiciones.csv     posiciones naturales de cada jugador (las lee generar_datos.py)
+- herramientas/posiciones_tm.csv  datos crudos de Transfermarkt
+- Posiciones.xlsx   las posiciones de cada jugador, para revisar y corregir
 
 ACTUALIZAR LOS JUGADORES
 1. pip install openpyxl   (una sola vez)

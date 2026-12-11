@@ -416,3 +416,61 @@ button.marca { background: none; border: 0; color: inherit; font: inherit; font-
   .zona-sobre { gap: 14px; margin-bottom: 14px; }
   #sobres-cantidad { font-size: 1.8rem; }
 }
+
+/* =====================================================================
+   SQUAD BUILDER
+   ===================================================================== */
+.botones-album, .botones-equipo { display: flex; gap: 6px; flex-wrap: wrap; }
+.botones-equipo { margin-bottom: 14px; }
+.select-formacion {
+  background: var(--azul-osc); color: var(--amarillo); border: 2px solid var(--amarillo); border-radius: 8px;
+  font: inherit; font-weight: 800; font-size: 1.1rem; padding: 4px 8px; cursor: pointer;
+}
+#equipo-cuenta { color: var(--gris); font-weight: 600; }
+.carta.elegible { cursor: pointer; }
+.carta.elegible:hover { transform: translateY(-3px); }
+.carta.elegible.ocupada { opacity: .4; cursor: not-allowed; transform: none; }
+.carta.elegible.actual { outline: 3px solid #fff; }
+#selector .filtros select[hidden], #btn-quitar[hidden], #btn-mas-selector[hidden] { display: none; }
+#btn-mas-selector { display: block; margin: 14px auto 0; }
+#selector .album { padding-top: 8px; }
+@media (max-width: 860px) {
+  .botones-equipo { justify-content: center; margin: 4px 0 6px; }
+}
+#pantalla-equipo .val-equipo { white-space: nowrap; }
+
+/* =====================================================================
+   FUERA DE POSICIÓN
+   ===================================================================== */
+:root { --naranja: #ff8a1f; --rojo: #e5342b; }
+.fuera {
+  position: absolute; top: -6px; right: -6px; z-index: 2;
+  width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 900; font-size: 12px; line-height: 1; color: #fff; border: 2px solid #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,.5);
+}
+.fuera-1 { background: var(--naranja); }
+.fuera-2 { background: var(--rojo); }
+.ficha .fuera { width: clamp(15px, 26cqi, 20px); height: clamp(15px, 26cqi, 20px); font-size: clamp(10px, 18cqi, 13px); }
+.carta .fuera { top: 6px; right: auto; left: 30cqi; }
+.carta .fuera ~ .carta-anio { }
+.ficha.llena:has(.fuera-1) .ficha-val { color: #b85400; }
+.ficha.llena:has(.fuera-2) .ficha-val { color: #b3160e; }
+.carta:has(.fuera-1) .carta-val { color: #b85400; }
+.carta:has(.fuera-2) .carta-val { color: #b3160e; }
+.fuera-txt { font-style: normal; font-weight: 800; font-size: .72rem; padding: 0 6px; border-radius: 8px; color: #fff; }
+b.fuera-txt { padding: 0 6px; }
+.fuera-txt.fuera-1 { background: var(--naranja); }
+.fuera-txt.fuera-2 { background: var(--rojo); }
+.ficha.destino.destino-1 { outline-color: var(--naranja); }
+.ficha.destino.destino-2 { outline-color: var(--rojo); }
+
+/* Mini canchas de formación con el puesto escrito (para distinguir las variantes) */
+.mini-cancha { container-type: inline-size; }
+.mini-cancha span {
+  width: auto; height: auto; border-radius: 3cqi; border-width: 1px;
+  padding: .6cqi 1.6cqi; font-size: 8cqi; font-weight: 800; line-height: 1.1;
+  color: var(--azul-osc); letter-spacing: -.2px; white-space: nowrap;
+}
+.select-formacion optgroup { background: var(--azul-osc); color: var(--gris); }
+.select-formacion option { color: var(--texto); }

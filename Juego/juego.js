@@ -1,17 +1,44 @@
 // ===== Draft Canalla — lógica del juego =====
 
-// Qué posiciones del Excel puede ocupar cada puesto
-const ROLES = {
-  POR: ["ARQ"],
-  LI: ["DEF", "COM"], LD: ["DEF", "COM"], DFC: ["DEF", "COM"], CAI: ["DEF", "COM"], CAD: ["DEF", "COM"],
-  MCD: ["MED", "COM"], MC: ["MED", "COM"], MCO: ["MED", "COM"], MI: ["MED", "COM"], MD: ["MED", "COM"],
-  EI: ["MED", "DEL", "COM"], ED: ["MED", "DEL", "COM"],
-  DC: ["DEL", "COM"],
-  SDEF: ["DEF", "COM"], SMED: ["MED", "COM"], SDEL: ["DEL", "COM"], // suplentes por línea
-  RES: ["ARQ", "DEF", "MED", "DEL", "COM"],  // reservas: cualquier puesto
-};
+// ---------- posiciones ----------
+// Cada jugador tiene sus posiciones naturales (j.q, la primera es la principal).
+// En cualquier otro puesto de la cancha queda "fuera de posición":
+//   naranja (puesto parecido, ej. un MI de MC) -> −3 · rojo (nada que ver, ej. un arquero de DC) -> −6
+const PENALIZACION = [0, 3, 6];
+const PARECIDAS = [
+  ["DFC", "LI"], ["DFC", "LD"], ["DFC", "CAI"], ["DFC", "CAD"], ["DFC", "MCD"],
+  ["LI", "LD"], ["LI", "MI"], ["LD", "MD"], ["CAI", "MI"], ["CAD", "MD"], ["CAI", "EI"], ["CAD", "ED"],
+  ["CAI", "LD"], ["CAD", "LI"], ["CAI", "CAD"],
+  ["MCD", "MC"], ["MC", "MCO"], ["MC", "MI"], ["MC", "MD"], ["MI", "MD"], ["MCO", "MI"], ["MCO", "MD"],
+  ["MCO", "DC"], ["MCO", "EI"], ["MCO", "ED"], ["MI", "EI"], ["MD", "ED"], ["EI", "ED"], ["EI", "DC"], ["ED", "DC"],
+];
+const CERCA = {};
+PARECIDAS.forEach(([a, b]) => { (CERCA[a] = CERCA[a] || new Set()).add(b); (CERCA[b] = CERCA[b] || new Set()).add(a); });
+// Un lateral es natural también de carrilero (y al revés)
+const EQUIVALE = { CAI: "LI", CAD: "LD", LI: "CAI", LD: "CAD" };
 
-const NOMBRE_POS = { ARQ: "Arquero", DEF: "Defensor", MED: "Mediocampista", DEL: "Delantero", COM: "Sin posición" };
+// 0 = en su posición · 1 = fuera de posición leve (naranja) · 2 = muy fuera de posición (rojo)
+function aptitud(j, rol) {
+  const q = j.q || [];
+  if (q.includes(rol) || (EQUIVALE[rol] && q.includes(EQUIVALE[rol]))) return 0;
+  if (rol === "POR" || q.includes("POR")) return 2;
+  const cerca = CERCA[rol] || new Set();
+  return q.some((x) => cerca.has(x) || (EQUIVALE[x] && cerca.has(EQUIVALE[x]))) ? 1 : 2;
+}
+const valEn = (j, rol) => j.val - PENALIZACION[aptitud(j, rol)];
+
+// Línea de un jugador según su posición principal (para el banco y los filtros)
+const LINEA_DE = { POR: "ARQ", DFC: "DEF", LI: "DEF", LD: "DEF", CAI: "DEF", CAD: "DEF",
+  MCD: "MED", MC: "MED", MCO: "MED", MI: "MED", MD: "MED", EI: "DEL", ED: "DEL", DC: "DEL" };
+const lineaDe = (j) => LINEA_DE[(j.q || [])[0]] || j.p;
+const BANCO_LINEA = { POR: "ARQ", SDEF: "DEF", SMED: "MED", SDEL: "DEL" };
+
+// Marca de fuera de posición (para cartas y fichas)
+function marcaFuera(apt, rol) {
+  if (!apt) return "";
+  const txt = apt === 1 ? `Fuera de posición en ${rol} (−${PENALIZACION[1]})` : `Muy fuera de posición en ${rol} (−${PENALIZACION[2]})`;
+  return `<span class="fuera fuera-${apt}" title="${txt}">!</span>`;
+}
 
 // x: % desde la izquierda, y: % desde arriba (el arco rival está arriba).
 // Separación mínima entre fichas: si dos están a menos de 20% en horizontal, quedan a 18,5% o más en vertical.
@@ -19,16 +46,42 @@ const DEF4 = [["LI", 12, 67], ["DFC", 37, 72], ["DFC", 63, 72], ["LD", 88, 67]];
 const DEF3 = [["DFC", 25, 71], ["DFC", 50, 73], ["DFC", 75, 71]];
 const POR = [["POR", 50, 92]];
 
+const DEF5 = [["CAI", 10, 62], ["DFC", 30, 72], ["DFC", 50, 72], ["DFC", 70, 72], ["CAD", 90, 62]];
+
+// Formaciones estilo EA FC (las "(2)", "(3)"... son variantes con distinto mediocampo o ataque)
 const FORMACIONES = {
+  // --- línea de 4 ---
   "4-3-3": [["EI", 15, 15], ["DC", 50, 11], ["ED", 85, 15], ["MC", 22, 42], ["MC", 50, 48], ["MC", 78, 42], ...DEF4, ...POR],
+  "4-3-3 (2)": [["EI", 15, 15], ["DC", 50, 11], ["ED", 85, 15], ["MC", 22, 42], ["MCD", 50, 50], ["MC", 78, 42], ...DEF4, ...POR],
+  "4-3-3 (3)": [["EI", 15, 14], ["DC", 50, 10], ["ED", 85, 14], ["MC", 50, 30], ["MCD", 35, 50], ["MCD", 65, 50], ...DEF4, ...POR],
+  "4-3-3 (4)": [["EI", 15, 15], ["DC", 50, 10], ["ED", 85, 15], ["MC", 25, 46], ["MCO", 50, 29], ["MC", 75, 46], ...DEF4, ...POR],
   "4-4-2": [["DC", 35, 12], ["DC", 65, 12], ["MI", 12, 40], ["MC", 37, 45], ["MC", 63, 45], ["MD", 88, 40], ...DEF4, ...POR],
+  "4-4-2 (2)": [["DC", 35, 12], ["DC", 65, 12], ["MI", 12, 40], ["MCD", 37, 50], ["MCD", 63, 50], ["MD", 88, 40], ...DEF4, ...POR],
+  "4-4-1-1": [["DC", 50, 9], ["MCO", 50, 28], ["MI", 12, 40], ["MC", 34, 47], ["MC", 66, 47], ["MD", 88, 40], ...DEF4, ...POR],
   "4-2-3-1": [["DC", 50, 10], ["MI", 15, 32], ["MCO", 50, 30], ["MD", 85, 32], ["MCD", 35, 51], ["MCD", 65, 51], ...DEF4, ...POR],
-  "3-5-2": [["DC", 35, 10], ["DC", 65, 10], ["MI", 10, 42], ["MC", 31, 50], ["MCO", 50, 30], ["MC", 69, 50], ["MD", 90, 42], ...DEF3, ...POR],
-  "5-3-2": [["DC", 35, 12], ["DC", 65, 12], ["MC", 25, 40], ["MC", 50, 45], ["MC", 75, 40], ["CAI", 10, 62], ["DFC", 30, 72], ["DFC", 50, 72], ["DFC", 70, 72], ["CAD", 90, 62], ...POR],
+  "4-2-3-1 (2)": [["DC", 50, 10], ["MCO", 18, 30], ["MCO", 50, 29], ["MCO", 82, 30], ["MCD", 35, 51], ["MCD", 65, 51], ...DEF4, ...POR],
+  "4-2-2-2": [["DC", 35, 12], ["DC", 65, 12], ["MCO", 18, 33], ["MCO", 82, 33], ["MCD", 37, 52], ["MCD", 63, 52], ...DEF4, ...POR],
+  "4-2-4": [["EI", 12, 15], ["DC", 37, 11], ["DC", 63, 11], ["ED", 88, 15], ["MC", 35, 44], ["MC", 65, 44], ...DEF4, ...POR],
+  "4-2-1-3": [["EI", 15, 15], ["DC", 50, 10], ["ED", 85, 15], ["MCO", 50, 30], ["MCD", 33, 50], ["MCD", 67, 50], ...DEF4, ...POR],
   "4-1-2-1-2": [["DC", 35, 9], ["DC", 65, 9], ["MCO", 50, 29], ["MC", 24, 42], ["MC", 76, 42], ["MCD", 50, 50], ...DEF4, ...POR],
-  "3-4-3": [["EI", 15, 14], ["DC", 50, 10], ["ED", 85, 14], ["MI", 10, 40], ["MC", 37, 46], ["MC", 63, 46], ["MD", 90, 40], ...DEF3, ...POR],
-  "4-5-1": [["DC", 50, 10], ["MI", 12, 33], ["MCO", 35, 30], ["MCO", 65, 30], ["MD", 88, 33], ["MCD", 50, 50], ...DEF4, ...POR],
+  "4-1-2-1-2 (2)": [["DC", 35, 10], ["DC", 65, 10], ["MCO", 50, 29], ["MI", 14, 40], ["MD", 86, 40], ["MCD", 50, 50], ...DEF4, ...POR],
+  "4-1-3-2": [["DC", 35, 11], ["DC", 65, 11], ["MI", 14, 36], ["MC", 50, 33], ["MD", 86, 36], ["MCD", 50, 52], ...DEF4, ...POR],
+  "4-1-4-1": [["DC", 50, 10], ["MI", 12, 34], ["MC", 34, 32], ["MC", 66, 32], ["MD", 88, 34], ["MCD", 50, 52], ...DEF4, ...POR],
   "4-3-1-2": [["DC", 35, 9], ["DC", 65, 9], ["MCO", 50, 28], ["MC", 24, 47], ["MCD", 50, 51], ["MC", 76, 47], ...DEF4, ...POR],
+  "4-3-2-1": [["DC", 50, 9], ["MCO", 28, 27], ["MCO", 72, 27], ["MC", 22, 48], ["MC", 50, 48], ["MC", 78, 48], ...DEF4, ...POR],
+  "4-5-1": [["DC", 50, 10], ["MI", 12, 33], ["MCO", 35, 30], ["MCO", 65, 30], ["MD", 88, 33], ["MCD", 50, 50], ...DEF4, ...POR],
+  "4-5-1 (2)": [["DC", 50, 10], ["MI", 10, 36], ["MC", 30, 45], ["MC", 50, 45], ["MC", 70, 45], ["MD", 90, 36], ...DEF4, ...POR],
+  // --- línea de 3 ---
+  "3-4-3": [["EI", 15, 14], ["DC", 50, 10], ["ED", 85, 14], ["MI", 10, 40], ["MC", 37, 46], ["MC", 63, 46], ["MD", 90, 40], ...DEF3, ...POR],
+  "3-4-1-2": [["DC", 35, 10], ["DC", 65, 10], ["MCO", 50, 29], ["MI", 10, 42], ["MC", 37, 48], ["MC", 63, 48], ["MD", 90, 42], ...DEF3, ...POR],
+  "3-4-2-1": [["DC", 50, 9], ["MCO", 30, 28], ["MCO", 70, 28], ["MI", 10, 44], ["MC", 37, 49], ["MC", 63, 49], ["MD", 90, 44], ...DEF3, ...POR],
+  "3-5-2": [["DC", 35, 10], ["DC", 65, 10], ["MI", 10, 42], ["MC", 31, 50], ["MCO", 50, 30], ["MC", 69, 50], ["MD", 90, 42], ...DEF3, ...POR],
+  "3-1-4-2": [["DC", 35, 11], ["DC", 65, 11], ["MI", 10, 36], ["MC", 37, 34], ["MC", 63, 34], ["MD", 90, 36], ["MCD", 50, 54], ...DEF3, ...POR],
+  // --- línea de 5 ---
+  "5-3-2": [["DC", 35, 12], ["DC", 65, 12], ["MC", 25, 40], ["MC", 50, 45], ["MC", 75, 40], ...DEF5, ...POR],
+  "5-2-1-2": [["DC", 35, 10], ["DC", 65, 10], ["MCO", 50, 29], ["MC", 30, 46], ["MC", 70, 46], ...DEF5, ...POR],
+  "5-2-3": [["EI", 15, 15], ["DC", 50, 11], ["ED", 85, 15], ["MC", 32, 44], ["MC", 68, 44], ...DEF5, ...POR],
+  "5-4-1": [["DC", 50, 11], ["MI", 14, 38], ["MC", 37, 44], ["MC", 63, 44], ["MD", 86, 38], ...DEF5, ...POR],
 };
 
 // Banco: 1 arquero, 2 defensores, 2 mediocampistas y 2 delanteros (en ese orden)
@@ -68,7 +121,7 @@ function nuevoDraft() {
     const b = document.createElement("button");
     b.className = "tarjeta-formacion";
     b.innerHTML = `<div class="mini-cancha">${FORMACIONES[nombre]
-      .map(([, x, y]) => `<span style="left:${x}%;top:${y}%"></span>`)
+      .map(([rol, x, y]) => `<span style="left:${x}%;top:${y}%">${rol}</span>`)
       .join("")}</div><strong>${nombre}</strong>`;
     b.onclick = () => elegirFormacion(nombre);
     cont.appendChild(b);
@@ -88,18 +141,18 @@ function elegirFormacion(nombre) {
 
 // ---------- opciones de un puesto ----------
 function generarOpciones(rol) {
-  const permitidas = ROLES[rol];
-  const libres = JUGADORES.filter((j) => permitidas.includes(j.p) && !estado.usados.has(clave(j)));
-  // Para puestos con varias posiciones posibles, priorizamos las "reales" sobre los sin posición
-  const reales = mezclar(libres.filter((j) => j.p !== "COM"));
-  const comodines = mezclar(libres.filter((j) => j.p === "COM"));
-  // De vez en cuando (15%) aparece un jugador sin posición cargada, para que también tengan chance
-  const nComodines = comodines.length && Math.random() < 0.15 ? 1 : 0;
-  let elegidos = [...reales.slice(0, N_OPCIONES - nComodines), ...comodines.slice(0, nComodines)];
-  // Si no alcanzan los jugadores con posición, completamos con los sin posición
-  for (const c of comodines) {
-    if (elegidos.length >= N_OPCIONES) break;
-    if (!elegidos.includes(c)) elegidos.push(c);
+  const libres = JUGADORES.filter((j) => !estado.usados.has(clave(j)));
+  let elegidos;
+  if (rol === "RES") {
+    elegidos = mezclar(libres).slice(0, N_OPCIONES);
+  } else if (BANCO_LINEA[rol] && rol !== "POR") {
+    elegidos = mezclar(libres.filter((j) => lineaDe(j) === BANCO_LINEA[rol])).slice(0, N_OPCIONES);
+  } else {
+    // Titulares (y arquero suplente): jugadores de ese puesto; si no alcanzan, de puestos parecidos
+    elegidos = mezclar(libres.filter((j) => aptitud(j, rol) === 0)).slice(0, N_OPCIONES);
+    if (elegidos.length < N_OPCIONES) {
+      elegidos.push(...mezclar(libres.filter((j) => aptitud(j, rol) === 1)).slice(0, N_OPCIONES - elegidos.length));
+    }
   }
   return mezclar(elegidos).map((j) => {
     const k = Math.floor(Math.random() * j.a.length); // temporada al azar, con su valoración
@@ -121,7 +174,7 @@ function abrirPuesto(i) {
     const b = document.createElement("button");
     b.className = `carta nivel-${nivel(op.val)}`;
     b.style.animationDelay = `${k * 70}ms`;
-    b.innerHTML = cartaHTML(op);
+    b.innerHTML = cartaHTML(op, puesto.grupo === "titular" ? puesto.rol : null);
     b.onclick = () => elegirJugador(op);
     cont.appendChild(b);
   });
@@ -145,20 +198,25 @@ function elegirJugador(op) {
 // Bronce < 65 · Plata 65-74 · Oro 75+
 const nivel = (val) => (val >= 75 ? "oro" : val >= 65 ? "plata" : "bronce");
 
+// Media de un jugador en su lugar: en la cancha se descuenta si está fuera de posición
+const valPuesto = (p) => (p.grupo === "titular" ? valEn(p.jugador, p.rol) : p.jugador.val);
+
 function valoracionEquipo() {
-  const vals = estado.puestos.filter((p) => p.grupo !== "reserva" && p.jugador).map((p) => p.jugador.val);
+  const vals = estado.puestos.filter((p) => p.grupo !== "reserva" && p.jugador).map(valPuesto);
   return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
 }
 
-function cartaHTML(j) {
-  const temps = j.a.length;
+// rol: puesto de la cancha donde iría (para mostrar si queda fuera de posición)
+function cartaHTML(j, rol = null) {
+  const apt = rol ? aptitud(j, rol) : 0;
+  const q = j.q && j.q.length ? j.q : [j.p];
   return `
-    <span class="carta-val">${j.val}</span>
-    <span class="carta-pos pos-${j.p}">${j.p === "COM" ? "—" : j.p}</span>
+    <span class="carta-val">${apt ? j.val - PENALIZACION[apt] : j.val}</span>${marcaFuera(apt, rol)}
+    <span class="carta-pos">${q[0]}</span>
     <span class="carta-anio">${j.anio}</span>
     <img class="carta-escudo" src="${LOGO}" alt="">
     <span class="carta-nombre">${esc(j.n)}</span>
-    <span class="carta-extra">${NOMBRE_POS[j.p]} · ${temps} ${temps === 1 ? "temporada" : "temporadas"}</span>`;
+    <span class="carta-extra">${q.join(" · ")}</span>`;
 }
 
 // ---------- dibujo ----------
@@ -169,10 +227,11 @@ function fichaPuesto(p, i) {
     if (i === estado.ultimo) clases.push("nueva");
     if (sel !== null) {
       if (i === sel) clases.push("seleccionada");
-      else if (puedeCambiar(sel, i)) clases.push("destino");
+      else if (puedeCambiar(sel, i)) clases.push("destino", `destino-${aptitudCambio(sel, i)}`);
       else clases.push("apagada");
     }
-    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${p.jugador.val}</span><span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span></button>`;
+    const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
+    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span></button>`;
   }
   const rotulo = p.grupo === "titular" ? p.rol : ROTULO_BANCO[p.rol] || "";
   return `<button class="ficha vacia${estado.seleccion !== null ? " apagada" : ""}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;
@@ -180,17 +239,22 @@ function fichaPuesto(p, i) {
 
 function rotuloElegido(p) {
   if (p.grupo === "titular") return p.rol;
-  return p.jugador.p === "COM" ? "—" : p.jugador.p;
+  return (p.jugador.q || [p.jugador.p])[0];
 }
 
 // ---------- cambios entre jugadores ----------
-// Un jugador "encaja" en un puesto titular si su posición está permitida ahí (mismas reglas que el draft).
-// En el banco (suplentes y reservas) entra cualquiera: la posición solo importa al elegir las opciones.
-const encaja = (jugador, puesto) => puesto.grupo !== "titular" || ROLES[puesto.rol].includes(jugador.p);
-
+// Se puede cambiar a cualquiera con cualquiera: si alguno queda fuera de posición en la cancha,
+// aparece la marca naranja o roja y se le descuenta la media.
 function puedeCambiar(a, b) {
   const pa = estado.puestos[a], pb = estado.puestos[b];
-  return a !== b && !!pa.jugador && !!pb.jugador && encaja(pa.jugador, pb) && encaja(pb.jugador, pa);
+  return a !== b && !!pa.jugador && !!pb.jugador;
+}
+
+// Cómo quedarían los dos después del cambio (el peor de los dos): 0 bien, 1 naranja, 2 rojo
+function aptitudCambio(a, b) {
+  const pa = estado.puestos[a], pb = estado.puestos[b];
+  const en = (j, p) => (p.grupo === "titular" ? aptitud(j, p.rol) : 0);
+  return Math.max(en(pa.jugador, pb), en(pb.jugador, pa));
 }
 
 function tocarJugador(i) {
@@ -217,7 +281,7 @@ function dibujarAviso() {
   const nombre = estado.puestos[sel].jugador.n;
   const hay = estado.puestos.some((_, j) => puedeCambiar(sel, j));
   aviso.textContent = hay
-    ? `Elegí con quién cambiar a ${nombre} (los marcados en verde).`
+    ? `Elegí con quién cambiar a ${nombre}. Verde: quedan en su posición · naranja/rojo: alguno queda fuera de posición.`
     : `${nombre} todavía no tiene con quién cambiarse.`;
 }
 
@@ -273,7 +337,11 @@ function dibujarDraft() {
 }
 
 function mostrarResumen(demora = 400) {
-  const fila = (p) => `<li><b>${rotuloElegido(p)}</b> <i class="nivel-${nivel(p.jugador.val)}">${p.jugador.val}</i> ${esc(p.jugador.n)} <span>${p.jugador.anio}</span></li>`;
+  const fila = (p) => {
+    const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
+    const v = valPuesto(p);
+    return `<li><b>${rotuloElegido(p)}</b> <i class="nivel-${nivel(v)}">${v}</i> ${esc(p.jugador.n)}${apt ? ` <em class="fuera-txt fuera-${apt}">fuera de posición</em>` : ""} <span>${p.jugador.anio}</span></li>`;
+  };
   const grupo = (g) => estado.puestos.filter((p) => p.grupo === g).map(fila).join("");
   $("#resumen-contenido").innerHTML = `
     <div class="resumen-val"><span class="val-num nivel-${nivel(valoracionEquipo())}">${valoracionEquipo()}</span><span>Valoración del equipo<small>Promedio de titulares y suplentes</small></span></div>
@@ -284,7 +352,7 @@ function mostrarResumen(demora = 400) {
 }
 
 function textoPlantel() {
-  const linea = (p) => `${rotuloElegido(p)} - ${p.jugador.n} (${p.jugador.anio}) ${p.jugador.val}`;
+  const linea = (p) => `${rotuloElegido(p)} - ${p.jugador.n} (${p.jugador.anio}) ${valPuesto(p)}${p.grupo === "titular" && aptitud(p.jugador, p.rol) ? " (!)" : ""}`;
   const g = (x) => estado.puestos.filter((p) => p.grupo === x).map(linea).join("\n");
   return `Mi Draft Canalla ${estado.formacion} · Valoración ${valoracionEquipo()}\n\nTITULARES\n${g("titular")}\n\nSUPLENTES\n${g("suplente")}\n\nRESERVAS\n${g("reserva")}`;
 }

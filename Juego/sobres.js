@@ -6,6 +6,8 @@ const CARTAS_POR_SOBRE = 9;
 const SOBRES_MAX = 10;                 // 10 sobres por hora:
 const MS_POR_SOBRE = 6 * 60 * 1000;    // se recupera 1 cada 6 minutos, hasta 10 guardados
 const CLAVE_GUARDADO = "draftCanalla.coleccion.v1";
+// Jugadores que se unificaron en la base: las cartas viejas pasan al nombre nuevo
+const RENOMBRES_CARTAS = { "Franco Farías": "Franco Frías" };
 
 // Probabilidad de cada nivel por carta. Dentro de cada nivel, las de más media salen menos.
 const PROB_NIVEL = { bronce: 0.62, plata: 0.30, oro: 0.08 };
@@ -27,12 +29,17 @@ CARTAS.forEach((c) => {
 // ---------- guardado ----------
 let coleccion = cargarColeccion();
 
+function idActual(id) {
+  const [n, anio] = String(id).split("|");
+  return RENOMBRES_CARTAS[n] ? `${RENOMBRES_CARTAS[n]}|${anio}` : id;
+}
+
 function cargarColeccion() {
   let datos = null;
   try { datos = JSON.parse(localStorage.getItem(CLAVE_GUARDADO)); } catch (e) {}
   if (!datos || typeof datos !== "object") datos = {};
   return {
-    cartas: datos.cartas && typeof datos.cartas === "object" ? datos.cartas : {},
+    cartas: Object.fromEntries(Object.entries(datos.cartas && typeof datos.cartas === "object" ? datos.cartas : {}).map(([id, n]) => [idActual(id), n])),
     sobres: Number.isFinite(datos.sobres) ? datos.sobres : SOBRES_MAX,
     desde: Number.isFinite(datos.desde) ? datos.desde : Date.now(),
     abiertos: Number.isFinite(datos.abiertos) ? datos.abiertos : 0,
@@ -153,7 +160,7 @@ function dibujarAlbum() {
     if (vista.pestana === "repetidas") { if (n < 2) return false; }
     else if (vista.mostrar === "tengo" && !n) return false;
     else if (vista.mostrar === "faltan" && n) return false;
-    if (vista.pos && c.p !== vista.pos) return false;
+    if (vista.pos && lineaDe(c) !== vista.pos) return false;
     if (vista.niv && nivel(c.val) !== vista.niv) return false;
     if (texto && !c.n.toLowerCase().includes(texto) && String(c.anio) !== texto) return false;
     return true;
@@ -251,7 +258,8 @@ function importarRespaldo(codigo) {
     if (!datos || typeof datos.cartas !== "object") throw new Error();
     const cartas = {};
     for (const [id, n] of Object.entries(datos.cartas)) {
-      if (CARTA_POR_ID[id] && Number.isFinite(n) && n > 0) cartas[id] = Math.floor(n);
+      const nuevo = idActual(id);
+      if (CARTA_POR_ID[nuevo] && Number.isFinite(n) && n > 0) cartas[nuevo] = Math.floor(n);
     }
     coleccion.cartas = cartas;
     coleccion.abiertos = Number.isFinite(datos.abiertos) ? datos.abiertos : coleccion.abiertos;
@@ -298,7 +306,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirm("Esto reemplaza la colección de este dispositivo por la del código. ¿Seguir?")) return;
     const n = importarRespaldo(codigo);
     $("#respaldo-msj").textContent = n < 0 ? "El código no es válido." : `Listo: se cargaron ${n} cartas.`;
-    if (n >= 0) { $("#respaldo-codigo").value = codigoRespaldo(); dibujarAlbum(); }
+    if (n >= 0) { $("#respaldo-codigo").value = codigoRespaldo(); dibujarAlbum(); if (typeof limpiarEquipo === "function") limpiarEquipo(); }
   };
 
   const { conseguidas } = resumenColeccion();

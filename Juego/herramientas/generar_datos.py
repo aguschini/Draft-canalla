@@ -51,6 +51,7 @@ POSICIONES_MANUALES = {
 RENOMBRES = {
     "Omar Medina": "Germán Medina",
     "Guillermo Fernández": "Pol Fernández",  # mismo jugador (2013 y 2026)
+    "Franco Farías": "Franco Frías",  # mismo jugador (2020-21 y 2022)
 }
 
 # Nombres distintos en las fuentes web -> nombre de la base
@@ -58,7 +59,7 @@ ALIAS_WEB = {
     "pedro ojeda": "Emmanuel Ojeda", "cristian baez": "Javier Báez", "fernando tobio": "Omar Tobio",
     "nicolas da campo": "Hernán Da Campo", "victor malcorra": "Ignacio Malcorra", "alex werner": "Axel Werner",
     "kevin facundo gutierrez": "Facundo Gutiérrez", "joel pissano": "Joel López Pissano",
-    "agustin coscia": "Coscia", "diego matias rodriguez": "Diego Rodríguez", "juan romero": "Juan Pablo Romero",
+    "agustin coscia": "Coscia", "franco farias": "Franco Frías", "diego matias rodriguez": "Diego Rodríguez", "juan romero": "Juan Pablo Romero",
 }
 
 # Reputación internacional (modificador oculto +0..+3): nombre -> [(desde, hasta, puntos)]
@@ -329,6 +330,23 @@ def leer_ajustes(ruta):
     return ajustes
 
 
+ROLES_VALIDOS = {"POR", "LI", "LD", "DFC", "CAI", "CAD", "MCD", "MC", "MCO", "MI", "MD", "EI", "ED", "DC"}
+POS_DEFECTO = {"ARQ": ["POR"], "DEF": ["DFC"], "MED": ["MC"], "DEL": ["DC"], "COM": ["MC"]}
+
+
+def leer_posiciones(ruta):
+    """posiciones.csv: (jugador, primera temporada) -> lista de posiciones naturales (la primera es la principal)."""
+    pos = {}
+    if not os.path.exists(ruta):
+        return pos
+    with open(ruta, encoding="utf-8-sig", newline="") as f:
+        for fila in csv.DictReader(f, delimiter=";"):
+            lista = [x for x in (fila.get("Posiciones") or "").upper().replace(",", " ").split() if x in ROLES_VALIDOS]
+            if lista:
+                pos[(fila["Jugador"].strip(), int(fila["Primera temporada"]))] = list(dict.fromkeys(lista))
+    return pos
+
+
 def main(xlsx, salida, ruta_csv=None):
     carpeta = os.path.dirname(os.path.abspath(salida))
     ruta_csv = ruta_csv or os.path.join(carpeta, "valoraciones.csv")
@@ -382,6 +400,7 @@ def main(xlsx, salida, ruta_csv=None):
             maxtit[a] = max(maxtit[a], d["tit"])
 
     ajustes = leer_ajustes(ruta_csv)
+    pos_finas = leer_posiciones(os.path.join(os.path.dirname(os.path.abspath(__file__)), "posiciones.csv"))
     jugadores, filas_csv = [], []
     for clave, anios in temporadas.items():
         nombre, nac = clave
@@ -410,12 +429,13 @@ def main(xlsx, salida, ruta_csv=None):
                               d["pj"] if d else "", d["tit"] if d else "", d["g"] if d else "",
                               (d["a"] if d and d["a"] is not None else ""), " + ".join(d["fuentes"]) if d else "",
                               base, f"{ajuste:+d}" if ajuste else ""])
-        jugadores.append({"n": nombre, "p": pos, "a": la, "v": lv})
+        q = pos_finas.get((nombre, la[0])) or POS_DEFECTO[pos]
+        jugadores.append({"n": nombre, "p": pos, "q": q, "a": la, "v": lv})
 
     jugadores.sort(key=lambda j: j["n"])
     with open(salida, "w", encoding="utf-8") as f:
         f.write("// Generado automáticamente con herramientas/generar_datos.py\n")
-        f.write("// p: posición (ARQ, DEF, MED, DEL o COM) · a: temporadas · v: media (OVR) de cada temporada\n")
+        f.write("// p: línea (ARQ, DEF, MED, DEL) · q: posiciones naturales (la 1ª es la principal) · a: temporadas · v: media (OVR)\n")
         f.write("const JUGADORES = ")
         json.dump(jugadores, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
