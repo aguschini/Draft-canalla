@@ -5,7 +5,8 @@ CÓMO JUGAR
 - Abrí index.html con doble clic (Chrome, Edge o Firefox). No necesita internet ni servidor.
 - Empezar draft -> elegí 1 de 5 formaciones al azar.
 - Tocá un puesto vacío: aparecen 5 opciones (nombre + año). Elegí una.
-- Completá 11 titulares, 7 suplentes (el primero es arquero) y 5 reservas (cualquier puesto).
+- Completá 11 titulares, 7 suplentes (1 arquero, 2 defensores, 2 mediocampistas y 2 delanteros)
+  y 5 reservas (cualquier puesto, totalmente al azar).
 - Un jugador no puede repetirse. El año que aparece se sortea entre sus temporadas en el club.
 - Cada carta tiene la valoración de esa temporada (bronce < 65, plata 65-74, oro 75+).
 - Valoración del equipo = promedio de los 11 titulares y los 7 suplentes (las reservas no cuentan).

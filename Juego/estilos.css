@@ -222,3 +222,83 @@ h2 { text-align: center; margin-bottom: 20px; }
   .barra { padding: 10px 12px; }
   .progreso-pista { width: 70px; }
 }
+
+
+/* =====================================================================
+   ESCALADO A CUALQUIER PANTALLA
+   La cancha se ajusta al alto disponible; fichas, cartas y letras se
+   miden en proporción a su contenedor (unidades cq), no en píxeles fijos.
+   ===================================================================== */
+.pantalla { padding: 16px 12px; }
+
+/* Formaciones: varias por fila */
+.lista-formaciones { grid-template-columns: repeat(auto-fit, minmax(min(150px, 30%), 1fr)); gap: 10px; }
+.tarjeta-formacion { padding: 8px; gap: 6px; font-size: clamp(.95rem, 3.6vw, 1.3rem); }
+
+/* Cancha: ancho limitado por el alto de la pantalla (relación 3:4) */
+.col-cancha {
+  --reserva: 190px;
+  width: min(100%, 620px, calc((100vh - var(--reserva)) * 0.75));
+  width: min(100%, 620px, calc((100dvh - var(--reserva)) * 0.75));
+}
+.cancha { container-type: inline-size; }
+
+/* Fichas: su tamaño sale de la cancha / del banco; el texto, de la ficha */
+.ficha { container-type: inline-size; min-height: 0; aspect-ratio: 4 / 5; padding: 3%; gap: 0; border-radius: 10%/8%; }
+.ficha.en-cancha { width: min(18cqw, 92px); }
+.banco .ficha { width: 100%; }
+.ficha-val { font-size: 36cqi; line-height: 1; }
+.ficha-nombre { font-size: max(7px, 16cqi); margin: 3cqi 0 4cqi; }
+.ficha-rol { font-size: max(7px, 14cqi); }
+.ficha.llena .ficha-rol { padding: 0 6cqi; }
+.ficha-anio { font-size: max(6px, 13cqi); }
+.ficha-mas { font-size: 40cqi; }
+.ficha-pie { gap: 3cqi; }
+
+/* Cartas de opciones: 5 en fila en compu; 3 + 2 en celular */
+.opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.carta { flex: 0 0 calc((100% - 4 * 14px) / 5); container-type: inline-size; padding: 10px 6px 14px; }
+.carta-val { top: 6cqi; left: 7cqi; font-size: 22cqi; }
+.carta-pos { top: 30cqi; left: 7cqi; font-size: 8cqi; padding: 1cqi 3.5cqi; }
+.carta-anio { top: 7cqi; right: 7cqi; font-size: 8.5cqi; padding: 1.5cqi 4.5cqi; }
+.carta-nombre { font-size: 11.5cqi; padding-top: 4cqi; }
+.carta-extra { font-size: 8cqi; margin-top: 2cqi; }
+
+/* ---------- Tablets y celulares ---------- */
+@media (max-width: 860px) {
+  .draft { grid-template-columns: 1fr; gap: 6px; }
+  /* alto que ocupan barra, textos y banco: depende del ancho porque el banco escala */
+  .col-cancha { --reserva: calc(196px + min(38vw, 240px)); }
+  .debajo-cancha { margin-top: 6px; }
+  .etiqueta-formacion { font-size: 1.1rem; }
+  .aviso { margin-top: 2px; font-size: .8rem; min-height: 1.2em; }
+  .col-banco { max-width: 620px; width: 100%; margin: 0 auto; }
+  .col-banco h3 { margin: 2px 0 4px; font-size: .72rem; }
+  .banco { grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; max-width: 600px; }
+  .ayuda { display: none; }
+  .modal { padding: 8px; }
+  .modal-caja { padding: 12px; max-height: 96vh; max-height: 96dvh; }
+  .modal-cabecera { margin-bottom: 10px; }
+  .modal-cabecera h2 { font-size: 1.2rem; }
+  .opciones { gap: 8px; }
+  .carta { flex-basis: calc((100% - 2 * 8px) / 3); padding: 8px 4px 10px; border-width: 2px; }
+  h2 { margin-bottom: 12px; font-size: 1.3rem; }
+}
+
+/* ---------- Celulares ---------- */
+@media (max-width: 520px) {
+  .barra { padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .marca { font-size: 1rem; gap: 8px; }
+  .escudo { width: 28px; }
+  body:has(#pantalla-draft.activa) .marca-texto { display: none; }
+  .progreso { gap: 8px; font-size: .9rem; }
+  .progreso-pista { width: 48px; }
+  .val-num { min-width: 32px; height: 26px; font-size: .95rem; }
+  .pantalla { padding: 10px 8px; }
+  .inicio { padding-top: 4vh; gap: 12px; }
+}
+
+/* Celulares muy bajos (ej. 320x640): un poco más de lugar para el banco */
+@media (max-width: 860px) and (max-height: 680px) {
+  .col-cancha { --reserva: calc(214px + min(38vw, 240px)); }
+}

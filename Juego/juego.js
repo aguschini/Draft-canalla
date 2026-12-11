@@ -7,30 +7,33 @@ const ROLES = {
   MCD: ["MED", "COM"], MC: ["MED", "COM"], MCO: ["MED", "COM"], MI: ["MED", "COM"], MD: ["MED", "COM"],
   EI: ["MED", "DEL", "COM"], ED: ["MED", "DEL", "COM"],
   DC: ["DEL", "COM"],
-  SUP: ["DEF", "MED", "DEL", "COM"],        // suplentes de campo
+  SDEF: ["DEF", "COM"], SMED: ["MED", "COM"], SDEL: ["DEL", "COM"], // suplentes por línea
   RES: ["ARQ", "DEF", "MED", "DEL", "COM"],  // reservas: cualquier puesto
 };
 
 const NOMBRE_POS = { ARQ: "Arquero", DEF: "Defensor", MED: "Mediocampista", DEL: "Delantero", COM: "Sin posición" };
 
-// x: % desde la izquierda, y: % desde arriba (el arco rival está arriba)
-const DEF4 = [["LI", 12, 70], ["DFC", 37, 76], ["DFC", 63, 76], ["LD", 88, 70]];
-const DEF3 = [["DFC", 25, 75], ["DFC", 50, 78], ["DFC", 75, 75]];
+// x: % desde la izquierda, y: % desde arriba (el arco rival está arriba).
+// Separación mínima entre fichas: si dos están a menos de 20% en horizontal, quedan a 18,5% o más en vertical.
+const DEF4 = [["LI", 12, 67], ["DFC", 37, 72], ["DFC", 63, 72], ["LD", 88, 67]];
+const DEF3 = [["DFC", 25, 71], ["DFC", 50, 73], ["DFC", 75, 71]];
 const POR = [["POR", 50, 92]];
 
 const FORMACIONES = {
-  "4-3-3": [["EI", 17, 17], ["DC", 50, 11], ["ED", 83, 17], ["MC", 27, 44], ["MC", 50, 49], ["MC", 73, 44], ...DEF4, ...POR],
-  "4-4-2": [["DC", 35, 13], ["DC", 65, 13], ["MI", 12, 41], ["MC", 37, 47], ["MC", 63, 47], ["MD", 88, 41], ...DEF4, ...POR],
-  "4-2-3-1": [["DC", 50, 11], ["MI", 15, 31], ["MCO", 50, 31], ["MD", 85, 31], ["MCD", 35, 53], ["MCD", 65, 53], ...DEF4, ...POR],
-  "3-5-2": [["DC", 35, 13], ["DC", 65, 13], ["MI", 10, 42], ["MC", 31, 50], ["MCO", 50, 33], ["MC", 69, 50], ["MD", 90, 42], ...DEF3, ...POR],
-  "5-3-2": [["DC", 35, 13], ["DC", 65, 13], ["MC", 27, 42], ["MC", 50, 47], ["MC", 73, 42], ["CAI", 9, 62], ["DFC", 29, 75], ["DFC", 50, 78], ["DFC", 71, 75], ["CAD", 91, 62], ...POR],
-  "4-1-2-1-2": [["DC", 35, 11], ["DC", 65, 11], ["MCO", 50, 28], ["MC", 25, 44], ["MC", 75, 44], ["MCD", 50, 55], ...DEF4, ...POR],
-  "3-4-3": [["EI", 17, 17], ["DC", 50, 11], ["ED", 83, 17], ["MI", 11, 44], ["MC", 37, 50], ["MC", 63, 50], ["MD", 89, 44], ...DEF3, ...POR],
-  "4-5-1": [["DC", 50, 11], ["MI", 11, 34], ["MCO", 35, 32], ["MCO", 65, 32], ["MD", 89, 34], ["MCD", 50, 53], ...DEF4, ...POR],
-  "4-3-1-2": [["DC", 35, 11], ["DC", 65, 11], ["MCO", 50, 29], ["MC", 25, 48], ["MCD", 50, 54], ["MC", 75, 48], ...DEF4, ...POR],
+  "4-3-3": [["EI", 15, 15], ["DC", 50, 11], ["ED", 85, 15], ["MC", 22, 42], ["MC", 50, 48], ["MC", 78, 42], ...DEF4, ...POR],
+  "4-4-2": [["DC", 35, 12], ["DC", 65, 12], ["MI", 12, 40], ["MC", 37, 45], ["MC", 63, 45], ["MD", 88, 40], ...DEF4, ...POR],
+  "4-2-3-1": [["DC", 50, 10], ["MI", 15, 32], ["MCO", 50, 30], ["MD", 85, 32], ["MCD", 35, 51], ["MCD", 65, 51], ...DEF4, ...POR],
+  "3-5-2": [["DC", 35, 10], ["DC", 65, 10], ["MI", 10, 42], ["MC", 31, 50], ["MCO", 50, 30], ["MC", 69, 50], ["MD", 90, 42], ...DEF3, ...POR],
+  "5-3-2": [["DC", 35, 12], ["DC", 65, 12], ["MC", 25, 40], ["MC", 50, 45], ["MC", 75, 40], ["CAI", 10, 62], ["DFC", 30, 72], ["DFC", 50, 72], ["DFC", 70, 72], ["CAD", 90, 62], ...POR],
+  "4-1-2-1-2": [["DC", 35, 9], ["DC", 65, 9], ["MCO", 50, 29], ["MC", 24, 42], ["MC", 76, 42], ["MCD", 50, 50], ...DEF4, ...POR],
+  "3-4-3": [["EI", 15, 14], ["DC", 50, 10], ["ED", 85, 14], ["MI", 10, 40], ["MC", 37, 46], ["MC", 63, 46], ["MD", 90, 40], ...DEF3, ...POR],
+  "4-5-1": [["DC", 50, 10], ["MI", 12, 33], ["MCO", 35, 30], ["MCO", 65, 30], ["MD", 88, 33], ["MCD", 50, 50], ...DEF4, ...POR],
+  "4-3-1-2": [["DC", 35, 9], ["DC", 65, 9], ["MCO", 50, 28], ["MC", 24, 47], ["MCD", 50, 51], ["MC", 76, 47], ...DEF4, ...POR],
 };
 
-const N_SUPLENTES = 7;
+// Banco: 1 arquero, 2 defensores, 2 mediocampistas y 2 delanteros (en ese orden)
+const BANCO = ["POR", "SDEF", "SDEF", "SMED", "SMED", "SDEL", "SDEL"];
+const ROTULO_BANCO = { POR: "ARQ", SDEF: "DEF", SMED: "MED", SDEL: "DEL", RES: "" };
 const N_RESERVAS = 5;
 const N_OPCIONES = 5;
 
@@ -76,8 +79,7 @@ function elegirFormacion(nombre) {
   estado.formacion = nombre;
   estado.puestos = [
     ...FORMACIONES[nombre].map(([rol, x, y]) => ({ grupo: "titular", rol, x, y, jugador: null })),
-    { grupo: "suplente", rol: "POR", jugador: null }, // un arquero suplente
-    ...Array.from({ length: N_SUPLENTES - 1 }, () => ({ grupo: "suplente", rol: "SUP", jugador: null })),
+    ...BANCO.map((rol) => ({ grupo: "suplente", rol, jugador: null })),
     ...Array.from({ length: N_RESERVAS }, () => ({ grupo: "reserva", rol: "RES", jugador: null })),
   ];
   mostrarPantalla("pantalla-draft");
@@ -110,7 +112,7 @@ function abrirPuesto(i) {
   if (puesto.jugador) return;
   if (!puesto.opciones) puesto.opciones = generarOpciones(puesto.rol); // las opciones no cambian si cerrás y volvés a abrir
   estado.puestoActivo = i;
-  const etiqueta = puesto.grupo === "titular" ? puesto.rol : puesto.rol === "POR" ? "ARQ suplente" : puesto.grupo === "suplente" ? "Suplente" : "Reserva";
+  const etiqueta = puesto.grupo === "titular" ? puesto.rol : puesto.grupo === "suplente" ? `${ROTULO_BANCO[puesto.rol]} suplente` : "Reserva";
   $("#modal-titulo").textContent = `Elegí tu ${etiqueta}`;
   const cont = $("#opciones");
   cont.innerHTML = "";
@@ -172,7 +174,7 @@ function fichaPuesto(p, i) {
     }
     return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${p.jugador.val}</span><span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span></button>`;
   }
-  const rotulo = p.grupo === "titular" ? p.rol : p.rol === "POR" ? "ARQ" : "";
+  const rotulo = p.grupo === "titular" ? p.rol : ROTULO_BANCO[p.rol] || "";
   return `<button class="ficha vacia${estado.seleccion !== null ? " apagada" : ""}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;
 }
 
@@ -182,8 +184,9 @@ function rotuloElegido(p) {
 }
 
 // ---------- cambios entre jugadores ----------
-// Un jugador "encaja" en un puesto si su posición está permitida ahí (mismas reglas que el draft)
-const encaja = (jugador, puesto) => ROLES[puesto.rol].includes(jugador.p);
+// Un jugador "encaja" en un puesto titular si su posición está permitida ahí (mismas reglas que el draft).
+// En el banco (suplentes y reservas) entra cualquiera: la posición solo importa al elegir las opciones.
+const encaja = (jugador, puesto) => puesto.grupo !== "titular" || ROLES[puesto.rol].includes(jugador.p);
 
 function puedeCambiar(a, b) {
   const pa = estado.puestos[a], pb = estado.puestos[b];
