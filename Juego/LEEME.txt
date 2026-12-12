@@ -12,6 +12,56 @@ CÓMO JUGAR
 - Valoración del equipo = promedio de los 11 titulares y los 7 suplentes (las reservas no cuentan).
 - Para cambiar dos jugadores de lugar: tocá uno y después otro marcado en verde.
 
+ÍCONOS
+- 25 leyendas de toda la historia de Central (Kempes, Ruben, Poy, Palma, Bauza, Harry Hayes, Kily, Carbonari...),
+  cada una con 3 versiones: Baby (85-90), Medio (88-92) y Prime (90 o más). Están en iconos.js.
+- Carta blanca y amarilla (como las camisetas suplentes) con la etiqueta "ÍCONO · BABY/MEDIO/PRIME".
+  El Prime es dorado metalizado con rombos, marco azul, destellos y borde que gira.
+- Draft: cada puesto tiene ~7% de chance de traer un ícono entre sus 5 opciones (PROB_ICONO_DRAFT en juego.js).
+- Sobres: ~1 de cada 30 trae un ícono (PROB_ICONO_SOBRE en sobres.js); Baby 70%, Medio 25%, Prime 5%.
+- Se coleccionan (69 cartas más en el álbum, filtro "Íconos") y se usan en el Squad Builder.
+- No se puede tener a la misma persona dos veces: ni dos versiones del mismo ícono, ni el ícono y su carta común.
+
+HÉROES
+- 26 jugadores con un gran paso por Central que no llegan a leyenda (Da Silva, Marchetti, Galloni, Cardetti,
+  Equi González, Chelito, Figueroa, Broun, Malcorra...). Una sola carta cada uno, de 84 a 89. En iconos.js (HEROES).
+- Carta azul y amarilla con brillo y la etiqueta "★ HÉROE ★".
+- Draft: ~7% de chance por puesto (PROB_HEROE_DRAFT en juego.js). Sobres: ~1 de cada 20 (PROB_HEROE_SOBRE en sobres.js).
+- Se coleccionan (filtro "Héroes") y se usan en el Squad Builder. Los que tienen carta común quedan vinculados.
+
+DESAFÍOS (SBC)
+- Entregás cartas de tu colección (se gastan) a cambio de premios. Están en sbc.js (DESAFIOS), con sus requisitos.
+- Repetibles: Bronce de barrio (Sobre Plata+), Plata pura (Sobre Oro).
+- Una sola vez, cada vez más difíciles: Pibes de la cantera (Sobre de Héroes), Los 2000 (Chelito Héroe),
+  Noche de la Conmebol (Da Silva Héroe), Equipo de oro (Ícono Baby), Leyenda canalla (Ícono Medio),
+  El Matador (Kempes Prime: media 86, 3 íconos y 3 héroes).
+
+CLÁSICO ROSARINO
+- Tu equipo del Squad Builder contra un Newell's histórico al azar (1974, 1988, 1991, 2013). En clasico.js.
+- Un clásico por hora. Ganar = 2 sobres, empatar = 1. Se guarda el historial.
+
+WALKOUT
+- Animación especial al dar vuelta íconos, héroes y cartas de 86 o más: tipo de carta, posición, año y la carta.
+
+COMPARTIR IMAGEN
+- En el resumen del draft y en el Squad Builder: arma una imagen 1080x1350 del equipo y la comparte
+  (WhatsApp, Instagram...) o la descarga. En compartir.js.
+
+CARTAS ESPECIALES
+- Mejor temporada: la carta con más media de cada jugador que tiene más de una (si empata, la más reciente)
+  conserva su color (oro/plata/bronce) y suma borde tornasolado animado, brillo, ★ y "MEJOR TEMPORADA".
+- Ícono Prime: oro metalizado con rombos, marco azul, destellos, borde que gira y "👑 ÍCONO · PRIME".
+
+PLAYOFFS HISTÓRICOS
+- Al completar el draft: "Jugar playoffs". Cuadro de 16 desde octavos, partido único (empate = penales).
+- Tus 15 rivales salen al azar de 28 equipos históricos (Boca 2000, Vélez 1994, River 1996, Estudiantes 2009,
+  Independiente 1984, Newell's 1992, Racing 1967...). Están en playoffs.js con su valoración y sus figuras.
+- Tu equipo juega con la valoración del draft (con descuentos por fuera de posición). Si cambiás jugadores
+  entre partidos, el siguiente partido toma la valoración nueva.
+- Dificultad: con 75 de media salís campeón ~5% de las veces; con 77, ~12%; con 79, ~22%; con 82, ~44%.
+- Los títulos ganados se guardan en el dispositivo. Salir campeón da 3 sobres de premio (se suman aunque
+  pases el máximo de 10; SOBRES_POR_TITULO en playoffs.js).
+
 POSICIONES Y FUERA DE POSICIÓN
 - Cada jugador tiene sus posiciones naturales (ej.: Campaz EI · MCO · ED; la primera es la principal).
   Salen de Transfermarkt (posición principal + secundarias) y están en Posiciones.xlsx para corregir.
@@ -54,6 +104,11 @@ ARCHIVOS
 - juego.js     lógica del draft (formaciones, sorteos, reglas)
 - sobres.js    sobres, álbum y repetidas
 - equipo.js    Squad Builder
+- playoffs.js  playoffs contra equipos históricos
+- sbc.js       desafíos de plantilla
+- clasico.js   clásico rosarino
+- compartir.js imagen del equipo para compartir
+- iconos.js    íconos (leyendas) con sus 3 versiones
 - datos.js     jugadores y valoraciones, generado desde el Excel
 - logo.js      escudo
 - valoraciones.csv   media + 6 estadísticas + justificación de cada carta, con columna Ajuste

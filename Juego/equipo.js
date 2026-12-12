@@ -44,8 +44,8 @@ const ponerEn = (i, id) => { const [g, k] = lugarDe(i); equipo[g][k] = id; };
 
 // Un jugador (persona) no puede estar dos veces, aunque sea en temporadas distintas
 function personaEnEquipo(carta, salvo) {
-  const quien = clave(carta);
-  return puestosEquipo().some((p, i) => i !== salvo && p.id && clave(cartaDe(p.id)) === quien);
+  const quien = persona(carta);
+  return puestosEquipo().some((p, i) => i !== salvo && p.id && persona(cartaDe(p.id)) === quien);
 }
 
 // En la cancha cualquiera puede ir a cualquier puesto, pero fuera de posición pierde media
@@ -84,11 +84,11 @@ function fichaEquipo(p, i) {
     const clase = selEquipo !== null ? ` destino destino-${aptitudMovida(selEquipo, i)}` : "";
     return `<button class="ficha vacia${clase}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;
   }
-  const clases = ["ficha", "llena", `nivel-${nivel(c.val)}`];
+  const clases = ["ficha", "llena", `nivel-${nivelCarta(c)}`];
   if (selEquipo !== null) clases.push(...(i === selEquipo ? ["seleccionada"] : ["destino", `destino-${aptitudMovida(selEquipo, i)}`]));
   const rol = p.grupo === "titular" ? p.rol : c.q[0];
   const apt = aptEquipo(c, p);
-  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span></button>`;
+  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span>${selloEspecial(c)}</button>`;
 }
 
 function dibujarEquipo() {
@@ -203,7 +203,7 @@ function dibujarSelector() {
     const ocupado = !actual && personaEnEquipo(c, i);
     const html = cartaHTML(c, p.grupo === "titular" ? p.rol : null).replace(`src="${LOGO}"`, "");
     const marca = actual ? `<span class="etiqueta-repe">ELEGIDA</span>` : ocupado ? `<span class="etiqueta-repe">EN EL EQUIPO</span>` : "";
-    return `<button class="carta chica elegible nivel-${nivel(c.val)}${ocupado ? " ocupada" : ""}${actual ? " actual" : ""}" data-id="${esc(c.id)}"${ocupado ? " disabled" : ""}>${html}${marca}</button>`;
+    return `<button class="carta chica elegible nivel-${nivelCarta(c)}${ocupado ? " ocupada" : ""}${actual ? " actual" : ""}" data-id="${esc(c.id)}"${ocupado ? " disabled" : ""}>${html}${marca}</button>`;
   }).join("");
   cont.querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
   cont.querySelectorAll(".elegible:not(.ocupada)").forEach((b) => (b.onclick = () => elegirCartaEquipo(b.dataset.id)));
@@ -239,6 +239,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-equipo").onclick = abrirEquipo;
   $("#btn-equipo-sobres").onclick = abrirEquipo;
   $("#btn-equipo-a-sobres").onclick = abrirPantallaSobres;
+  $("#btn-equipo-a-coleccion").onclick = abrirColeccion;
+  $("#btn-sobres-a-equipo").onclick = abrirEquipo;
   $("#equipo-formacion").onchange = (e) => cambiarFormacion(e.target.value);
   $("#selector-cerrar").onclick = cerrarSelector;
   $("#selector").onclick = (e) => e.target.id === "selector" && cerrarSelector();

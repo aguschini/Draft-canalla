@@ -1,0 +1,176 @@
+// ===================== DESAFÍOS DE CREACIÓN DE PLANTILLAS (SBC) =====================
+// Entregás cartas de tu colección (se gastan) y a cambio recibís un premio.
+// Están pensados para ser difíciles: los premios grandes piden muchas cartas buenas.
+
+const CLAVE_SBC = "draftCanalla.sbc.v1";
+
+// Requisitos: cada uno es [texto, función que recibe la lista de cartas y dice si se cumple]
+const promedio = (cs) => (cs.length ? cs.reduce((s, c) => s + c.val, 0) / cs.length : 0);
+const cuantos = (cs, f) => cs.filter(f).length;
+const R = {
+  todas: (n) => [`${n} cartas`, (cs) => cs.length === n],
+  media: (m) => [`Media del grupo: ${m} o más`, (cs) => cs.length > 0 && Math.round(promedio(cs) * 10) / 10 >= m],
+  minNivel: (n, nv, txt) => [`Mínimo ${n} ${txt}`, (cs) => cuantos(cs, (c) => !c.icono && !c.heroe && nivel(c.val) === nv) >= n],
+  soloNivel: (nv, txt) => [`Todas ${txt}`, (cs) => cs.length > 0 && cs.every((c) => !c.icono && !c.heroe && nivel(c.val) === nv)],
+  epoca: (desde, hasta) => [`Todas de ${desde} a ${hasta}`, (cs) => cs.length > 0 && cs.every((c) => c.anio >= desde && c.anio <= hasta)],
+  distintos: (n) => [`Mínimo ${n} jugadores distintos`, (cs) => new Set(cs.map(persona)).size >= n],
+  mejores: (n) => [`Mínimo ${n} cartas de "Mejor temporada"`, (cs) => cuantos(cs, esMejor) >= n],
+  heroes: (n) => [`Mínimo ${n} ${n === 1 ? "Héroe" : "Héroes"}`, (cs) => cuantos(cs, (c) => c.heroe) >= n],
+  iconos: (n) => [`Mínimo ${n} ${n === 1 ? "Ícono" : "Íconos"}`, (cs) => cuantos(cs, (c) => c.icono) >= n],
+  linea: (n, ln, txt) => [`Mínimo ${n} ${txt}`, (cs) => cuantos(cs, (c) => lineaDe(c) === ln) >= n],
+};
+
+const DESAFIOS = [
+  { id: "bronce", nombre: "Bronce de barrio", repetible: true, premio: "plata",
+    desc: "Para darle uso a las repetidas de bronce.",
+    req: [R.todas(11), R.soloNivel("bronce", "de bronce"), R.distintos(8)] },
+  { id: "plata", nombre: "Plata pura", repetible: true, premio: "oro",
+    desc: "Once de plata que valgan la pena.",
+    req: [R.todas(11), R.soloNivel("plata", "de plata"), R.media(70), R.distintos(10)] },
+  { id: "cantera", nombre: "Pibes de la cantera", repetible: false, premio: "heroe",
+    desc: "Los de ahora: todo de 2019 en adelante.",
+    req: [R.todas(11), R.epoca(2019, 2026), R.media(73), R.minNivel(5, "oro", "de oro"), R.distintos(11)] },
+  { id: "dosmil", nombre: "Los 2000", repetible: false, premio: "carta:Chelito Delgado|Héroe",
+    desc: "La década de Chelito y Figueroa.",
+    req: [R.todas(11), R.epoca(2000, 2009), R.media(76), R.minNivel(7, "oro", "de oro"), R.distintos(11)] },
+  { id: "conmebol", nombre: "Noche de la Conmebol", repetible: false, premio: "carta:Rubén Da Silva|Héroe",
+    desc: "Para el goleador de la remontada al Mineiro.",
+    req: [R.todas(11), R.media(78), R.minNivel(9, "oro", "de oro"), R.linea(3, "DEL", "delanteros"), R.heroes(1), R.distintos(11)] },
+  { id: "dorado", nombre: "Equipo de oro", repetible: false, premio: "icono-baby",
+    desc: "Once de oro de verdad.",
+    req: [R.todas(11), R.soloNivel("oro", "de oro"), R.media(80), R.mejores(4), R.distintos(11)] },
+  { id: "leyenda", nombre: "Leyenda canalla", repetible: false, premio: "icono-medio",
+    desc: "Solo para colecciones grandes.",
+    req: [R.todas(11), R.media(83), R.heroes(2), R.iconos(1), R.distintos(11)] },
+  { id: "matador", nombre: "El Matador", repetible: false, premio: "carta:Mario Kempes|Prime",
+    desc: "El desafío más difícil del juego: Kempes Prime 96.",
+    req: [R.todas(11), R.media(86), R.iconos(3), R.heroes(3), R.distintos(11)] },
+];
+
+let sbcHechos = cargarSbc();
+let sbcActual = null;      // desafío abierto
+let sbcElegidas = [];      // ids de cartas puestas
+let sbcFiltro = { texto: "", niv: "", limite: 80 };
+
+function cargarSbc() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_SBC)) || {}; } catch (e) { return {}; }
+}
+function guardarSbc() {
+  try { localStorage.setItem(CLAVE_SBC, JSON.stringify(sbcHechos)); } catch (e) {}
+}
+
+// ---------- lista de desafíos ----------
+function abrirDesafios() {
+  mostrarPantalla("pantalla-sbc");
+  dibujarDesafios();
+}
+
+function dibujarDesafios() {
+  $("#sbc-lista").innerHTML = DESAFIOS.map((d) => {
+    const hecho = !d.repetible && sbcHechos[d.id];
+    const veces = sbcHechos[d.id] || 0;
+    return `<button class="sbc-tarjeta${hecho ? " hecho" : ""}" data-id="${d.id}"${hecho ? " disabled" : ""}>
+      <span class="sbc-premio">🎁 ${esc(nombrePremio(d.premio))}</span>
+      <b>${esc(d.nombre)}</b>
+      <small>${esc(d.desc)}</small>
+      <ul>${d.req.map(([txt]) => `<li>${esc(txt)}</li>`).join("")}</ul>
+      <span class="sbc-estado">${hecho ? "✓ Completado" : d.repetible ? `Repetible${veces ? ` · hecho ${veces} ${veces === 1 ? "vez" : "veces"}` : ""}` : "Una sola vez"}</span>
+    </button>`;
+  }).join("");
+  document.querySelectorAll(".sbc-tarjeta:not(.hecho)").forEach((b) => (b.onclick = () => abrirDesafio(b.dataset.id)));
+}
+
+// ---------- armado de un desafío ----------
+function abrirDesafio(id) {
+  sbcActual = DESAFIOS.find((d) => d.id === id);
+  sbcElegidas = [];
+  sbcFiltro = { texto: "", niv: "", limite: 80 };
+  $("#sbc-texto").value = "";
+  $("#sbc-nivel").value = "";
+  mostrarPantalla("pantalla-sbc-armado");
+  dibujarArmado();
+}
+
+const cartasElegidas = () => sbcElegidas.map((id) => CARTA_POR_ID[id]);
+const usadasDe = (id) => sbcElegidas.filter((x) => x === id).length;
+
+function dibujarArmado() {
+  const d = sbcActual;
+  const cs = cartasElegidas();
+  const n = 11;
+  $("#sbc-titulo").textContent = d.nombre;
+  $("#sbc-premio").textContent = `Premio: ${nombrePremio(d.premio)}`;
+  // casilleros
+  const huecos = Array.from({ length: n }, (_, i) => sbcElegidas[i] || null);
+  $("#sbc-casilleros").innerHTML = huecos.map((id, i) => {
+    if (!id) return `<div class="sbc-hueco">+</div>`;
+    const c = CARTA_POR_ID[id];
+    return `<button class="carta chica nivel-${nivelCarta(c)}" data-i="${i}" title="Sacar">${cartaHTML(c).replace(`src="${LOGO}"`, "")}</button>`;
+  }).join("");
+  $("#sbc-casilleros").querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
+  $("#sbc-casilleros").querySelectorAll("button.carta").forEach((b) => (b.onclick = () => { sbcElegidas.splice(+b.dataset.i, 1); dibujarArmado(); }));
+  // requisitos
+  const estados = d.req.map(([txt, f]) => [txt, f(cs)]);
+  $("#sbc-requisitos").innerHTML = estados.map(([txt, ok]) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "✗"} ${esc(txt)}</li>`).join("") +
+    `<li class="sbc-media">Media actual: <b>${cs.length ? (Math.round(promedio(cs) * 10) / 10).toString().replace(".", ",") : "–"}</b></li>`;
+  const listo = estados.every(([, ok]) => ok);
+  $("#btn-sbc-canjear").disabled = !listo;
+  // cartas disponibles (de tu colección)
+  const texto = sbcFiltro.texto.trim().toLowerCase();
+  const lista = CARTAS.filter((c) => {
+    const tengo = coleccion.cartas[c.id] || 0;
+    if (tengo - usadasDe(c.id) <= 0) return false;
+    if (sbcFiltro.niv && nivelCarta(c) !== sbcFiltro.niv) return false;
+    if (texto && !c.n.toLowerCase().includes(texto) && String(c.anio) !== texto) return false;
+    return true;
+  }).sort((a, b) => {
+    // primero las repetidas, después de menor a mayor media (así gastás lo que menos sirve)
+    const ra = (coleccion.cartas[a.id] || 0) > 1 ? 0 : 1, rb = (coleccion.cartas[b.id] || 0) > 1 ? 0 : 1;
+    return ra - rb || a.val - b.val;
+  });
+  const cont = $("#sbc-cartas");
+  cont.innerHTML = lista.length ? lista.slice(0, sbcFiltro.limite).map((c) => {
+    const libres = (coleccion.cartas[c.id] || 0) - usadasDe(c.id);
+    const enEquipo = typeof equipo !== "undefined" && [...equipo.titulares, ...equipo.suplentes].includes(c.id);
+    return `<button class="carta chica elegible nivel-${nivelCarta(c)}" data-id="${esc(c.id)}">${cartaHTML(c).replace(`src="${LOGO}"`, "")}${
+      libres > 1 ? `<span class="copias">×${libres}</span>` : ""}${enEquipo && libres === 1 ? `<span class="etiqueta-repe">EN TU EQUIPO</span>` : ""}</button>`;
+  }).join("") : `<p class="album-vacio">No tenés más cartas con ese filtro.</p>`;
+  cont.querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
+  cont.querySelectorAll(".elegible").forEach((b) => (b.onclick = () => {
+    if (sbcElegidas.length >= 11) return;
+    sbcElegidas.push(b.dataset.id);
+    dibujarArmado();
+  }));
+  const resto = lista.length - sbcFiltro.limite;
+  $("#btn-sbc-mas").hidden = resto <= 0;
+  $("#btn-sbc-mas").textContent = `Mostrar más (${resto})`;
+}
+
+function canjear() {
+  const d = sbcActual;
+  const cs = cartasElegidas();
+  if (!d.req.every(([, f]) => f(cs))) return;
+  if (!confirm(`Vas a entregar estas ${cs.length} cartas (se van de tu colección) a cambio de: ${nombrePremio(d.premio)}. ¿Seguir?`)) return;
+  sbcElegidas.forEach((id) => {
+    coleccion.cartas[id] = (coleccion.cartas[id] || 0) - 1;
+    if (coleccion.cartas[id] <= 0) delete coleccion.cartas[id];
+  });
+  guardarColeccion();
+  if (typeof limpiarEquipo === "function") limpiarEquipo();
+  sbcHechos[d.id] = (sbcHechos[d.id] || 0) + 1;
+  guardarSbc();
+  const premio = sumarALaColeccion(generarPremio(d.premio));
+  sbcElegidas = [];
+  alCerrarApertura = abrirDesafios;
+  mostrarApertura(premio, d.nombre);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#btn-sbc").onclick = abrirDesafios;
+  $("#btn-sbc-volver").onclick = abrirDesafios;
+  $("#btn-sbc-limpiar").onclick = () => { sbcElegidas = []; dibujarArmado(); };
+  $("#btn-sbc-canjear").onclick = canjear;
+  $("#btn-sbc-mas").onclick = () => { sbcFiltro.limite += 120; dibujarArmado(); };
+  $("#sbc-texto").oninput = (e) => { sbcFiltro.texto = e.target.value; sbcFiltro.limite = 80; dibujarArmado(); };
+  $("#sbc-nivel").oninput = (e) => { sbcFiltro.niv = e.target.value; sbcFiltro.limite = 80; dibujarArmado(); };
+});

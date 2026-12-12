@@ -19,8 +19,17 @@ const CARTAS = JUGADORES.flatMap((j) =>
   j.a.map((anio, k) => ({ ...j, anio, val: j.v[k], id: `${j.n}|${anio}` }))
 );
 const CARTA_POR_ID = Object.fromEntries(CARTAS.map((c) => [c.id, c]));
+// Íconos: las 3 versiones de cada uno también se coleccionan
+const CARTAS_ICONO = ICONOS.flatMap((ic) => [0, 1, 2].map((k) => cartaIcono(ic, k)));
+const CARTAS_HEROE = HEROES.map(cartaHeroe);
+CARTAS.push(...CARTAS_ICONO, ...CARTAS_HEROE);
+[...CARTAS_ICONO, ...CARTAS_HEROE].forEach((c) => (CARTA_POR_ID[c.id] = c));
+const PROB_ICONO_SOBRE = 1 / 30; // chance de que un sobre traiga un ícono
+const PROB_HEROE_SOBRE = 1 / 20; // chance de que un sobre traiga un héroe
+
 const POR_NIVEL = { bronce: [], plata: [], oro: [] };
 CARTAS.forEach((c) => {
+  if (c.icono || c.heroe) return;
   const nv = nivel(c.val);
   c.peso = Math.exp(-Math.max(0, c.val - PISO_NIVEL[nv]) / RAREZA_DENTRO[nv]);
   POR_NIVEL[nv].push(c);
@@ -55,7 +64,7 @@ function actualizarSobres() {
   const ahora = Date.now();
   if (coleccion.desde > ahora) coleccion.desde = ahora; // reloj atrasado
   if (coleccion.sobres >= SOBRES_MAX) {
-    coleccion.sobres = SOBRES_MAX;
+    // Lleno (o con sobres de premio de más): el reloj no corre
     coleccion.desde = ahora;
     return;
   }
@@ -86,6 +95,19 @@ function sortearCarta(excluir) {
   return lista[lista.length - 1];
 }
 
+// Sobres de premio (por ejemplo, por salir campeón): se suman aunque superen el máximo
+function regalarSobres(n) {
+  actualizarSobres();
+  coleccion.sobres += n;
+  if (coleccion.sobres >= SOBRES_MAX) coleccion.desde = Date.now();
+  guardarColeccion();
+}
+
+function sortearIcono() {
+  const ic = ICONOS[Math.floor(Math.random() * ICONOS.length)];
+  return cartaIcono(ic, sortearVersion(PESO_VERSION.sobre));
+}
+
 function abrirSobre() {
   actualizarSobres();
   if (coleccion.sobres <= 0) return null;
@@ -94,8 +116,11 @@ function abrirSobre() {
   coleccion.abiertos += 1;
   const ids = new Set();
   const cartas = [];
+  const especiales = [];
+  if (Math.random() < PROB_ICONO_SOBRE) especiales.push(sortearIcono());
+  if (Math.random() < PROB_HEROE_SOBRE) especiales.push(CARTAS_HEROE[Math.floor(Math.random() * CARTAS_HEROE.length)]);
   while (cartas.length < CARTAS_POR_SOBRE) {
-    const c = sortearCarta(ids);
+    const c = especiales.length ? especiales.shift() : sortearCarta(ids);
     ids.add(c.id);
     const antes = coleccion.cartas[c.id] || 0;
     coleccion.cartas[c.id] = antes + 1;
@@ -103,7 +128,8 @@ function abrirSobre() {
   }
   guardarColeccion();
   // De menor a mayor: la mejor carta se revela al final
-  return cartas.sort((a, b) => a.val - b.val);
+  const rango = (c) => (c.icono ? 2 : c.heroe ? 1 : 0);
+  return cartas.sort((a, b) => rango(a) - rango(b) || a.val - b.val);
 }
 
 // ---------- pantalla de sobres ----------
@@ -113,7 +139,7 @@ let reloj = null;
 function abrirPantallaSobres() {
   mostrarPantalla("pantalla-sobres");
   dibujarSobres();
-  dibujarAlbum();
+  dibujarProgresoSobres();
   clearInterval(reloj);
   reloj = setInterval(() => {
     if (!$("#pantalla-sobres").classList.contains("activa")) return clearInterval(reloj);
@@ -129,16 +155,27 @@ function mmss(ms) {
 function dibujarSobres() {
   actualizarSobres();
   const n = coleccion.sobres;
-  $("#sobres-cantidad").textContent = `${n} / ${SOBRES_MAX}`;
-  $("#sobres-reloj").textContent = n >= SOBRES_MAX ? "Sobres al máximo" : `Próximo sobre en ${mmss(msProximoSobre())}`;
+  $("#sobres-cantidad").textContent = n > SOBRES_MAX ? `${n}` : `${n} / ${SOBRES_MAX}`;
+  $("#sobres-reloj").textContent = n > SOBRES_MAX ? `Incluye ${n - SOBRES_MAX} de premio` : n >= SOBRES_MAX ? "Sobres al máximo" : `Próximo sobre en ${mmss(msProximoSobre())}`;
   $("#btn-abrir-sobre").disabled = n <= 0;
   $("#sobre").classList.toggle("vacio", n <= 0);
+}
+
+function abrirColeccion() {
+  mostrarPantalla("pantalla-coleccion");
+  dibujarAlbum();
+}
+
+function dibujarProgresoSobres() {
+  const { conseguidas, niveles } = resumenColeccion();
+  $("#sobres-progreso").innerHTML = `Tu colección: <b>${conseguidas}</b> / ${CARTAS.length} cartas ${niveles}`;
 }
 
 function resumenColeccion() {
   const tengo = (c) => (coleccion.cartas[c.id] || 0) > 0;
   const conseguidas = CARTAS.filter(tengo).length;
-  const niveles = ["oro", "plata", "bronce"].map(
+  const niveles = `<span class="chip nivel-icono">${CARTAS_ICONO.filter(tengo).length}/${CARTAS_ICONO.length}</span>` +
+    `<span class="chip nivel-heroe">${CARTAS_HEROE.filter(tengo).length}/${CARTAS_HEROE.length}</span>` + ["oro", "plata", "bronce"].map(
     (nv) => `<span class="chip nivel-${nv}">${POR_NIVEL[nv].filter(tengo).length}/${POR_NIVEL[nv].length}</span>`
   ).join("");
   const repetidas = Object.values(coleccion.cartas).reduce((s, x) => s + Math.max(0, x - 1), 0);
@@ -161,7 +198,7 @@ function dibujarAlbum() {
     else if (vista.mostrar === "tengo" && !n) return false;
     else if (vista.mostrar === "faltan" && n) return false;
     if (vista.pos && lineaDe(c) !== vista.pos) return false;
-    if (vista.niv && nivel(c.val) !== vista.niv) return false;
+    if (vista.niv && nivelCarta(c) !== vista.niv) return false;
     if (texto && !c.n.toLowerCase().includes(texto) && String(c.anio) !== texto) return false;
     return true;
   }).sort((a, b) => b.val - a.val || a.n.localeCompare(b.n) || a.anio - b.anio);
@@ -184,19 +221,71 @@ function dibujarAlbum() {
 
 function cartaAlbumHTML(c, cantidad) {
   const falta = cantidad === 0;
-  return `<div class="carta chica nivel-${nivel(c.val)}${falta ? " falta" : ""}">${cartaHTML(c).replace(`src="${LOGO}"`, "")}${
+  return `<div class="carta chica nivel-${nivelCarta(c)}${falta ? " falta" : ""}">${cartaHTML(c).replace(`src="${LOGO}"`, "")}${
     cantidad > 1 ? `<span class="copias">×${cantidad}</span>` : ""}</div>`;
 }
 
+// ---------- sobres especiales (premios de desafíos, clásico, etc.) ----------
+// Suma cartas a la colección y las marca como nuevas o repetidas
+function sumarALaColeccion(cartas) {
+  const res = cartas.map((c) => {
+    const antes = coleccion.cartas[c.id] || 0;
+    coleccion.cartas[c.id] = antes + 1;
+    return { ...c, nueva: antes === 0 };
+  });
+  guardarColeccion();
+  return res;
+}
+
+function sortearDeNivel(nv, excluir) {
+  const lista = POR_NIVEL[nv].filter((c) => !excluir.has(c.id));
+  const total = lista.reduce((s, c) => s + c.peso, 0);
+  let r = Math.random() * total;
+  for (const c of lista) if ((r -= c.peso) < 0) return c;
+  return lista[lista.length - 1];
+}
+
+// tipo: "plata" (9 de plata o mejor, 1 oro asegurado) · "oro" (9 oro) · "heroe" (1 héroe + 8 oro/plata)
+//       "icono-baby" / "icono-medio" / "icono-prime" (1 ícono de esa versión) · "carta:<id>" (una carta puntual)
+function generarPremio(tipo) {
+  const ids = new Set();
+  const tomar = (c) => { ids.add(c.id); return c; };
+  if (tipo.startsWith("carta:")) return [CARTA_POR_ID[tipo.slice(6)]];
+  if (tipo.startsWith("icono-")) {
+    const k = { "icono-baby": 0, "icono-medio": 1, "icono-prime": 2 }[tipo];
+    return [cartaIcono(ICONOS[Math.floor(Math.random() * ICONOS.length)], k)];
+  }
+  const out = [];
+  if (tipo === "oro") while (out.length < 9) out.push(tomar(sortearDeNivel("oro", ids)));
+  if (tipo === "plata") {
+    out.push(tomar(sortearDeNivel("oro", ids)));
+    while (out.length < 9) out.push(tomar(sortearDeNivel(Math.random() < 0.25 ? "oro" : "plata", ids)));
+  }
+  if (tipo === "heroe") {
+    out.push(CARTAS_HEROE[Math.floor(Math.random() * CARTAS_HEROE.length)]);
+    while (out.length < 9) out.push(tomar(sortearDeNivel(Math.random() < 0.4 ? "oro" : "plata", ids)));
+  }
+  const rango = (c) => (c.icono ? 2 : c.heroe ? 1 : 0);
+  return out.sort((a, b) => rango(a) - rango(b) || a.val - b.val);
+}
+
+const NOMBRE_PREMIO = { plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
+  "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado" };
+const nombrePremio = (tipo) => (tipo.startsWith("carta:") ? CARTA_POR_ID[tipo.slice(6)].n + (CARTA_POR_ID[tipo.slice(6)].icono ? ` (Ícono ${CARTA_POR_ID[tipo.slice(6)].version})` : " (Héroe)") : NOMBRE_PREMIO[tipo]);
+
 // ---------- apertura animada ----------
 let sobreActual = [];
+let modoApertura = "sobre"; // "sobre" (de los 10 por hora) o "premio"
 
-function mostrarApertura() {
-  const cartas = abrirSobre();
+function mostrarApertura(dadas = null, titulo = "") {
+  const cartas = dadas || abrirSobre();
   if (!cartas) return;
+  modoApertura = dadas ? "premio" : "sobre";
+  tituloPremio = titulo;
   sobreActual = cartas.map((c) => ({ ...c, vista: false }));
   dibujarSobres();
   const cont = $("#apertura-cartas");
+  cont.classList.toggle("una", cartas.length === 1);
   cont.innerHTML = sobreActual.map((c, i) =>
     `<button class="carta dorso" data-i="${i}" style="animation-delay:${i * 60}ms" aria-label="Dar vuelta"><img class="dorso-escudo" alt=""></button>`
   ).join("");
@@ -205,45 +294,94 @@ function mostrarApertura() {
   actualizarBotonesApertura();
   $("#apertura").classList.add("abierto");
 }
+let tituloPremio = "";
+
+// Cartas que merecen walkout: íconos, héroes y oro de 86 o más
+const tieneWalkout = (c) => c.icono || c.heroe || c.val >= 86;
+let revelando = Promise.resolve();
 
 function revelar(i) {
   const c = sobreActual[i];
-  if (!c || c.vista) return;
-  c.vista = true;
-  const viejo = document.querySelector(`#apertura-cartas [data-i="${i}"]`);
-  const nueva = document.createElement("div");
-  nueva.className = `carta revelada nivel-${nivel(c.val)}${c.val >= 80 ? " estrella" : ""}`;
-  nueva.dataset.i = i;
-  nueva.innerHTML = cartaHTML(c) + (c.nueva ? `<span class="etiqueta-nueva">NUEVA</span>` : `<span class="etiqueta-repe">REPE</span>`);
-  viejo.replaceWith(nueva);
-  actualizarBotonesApertura();
+  if (!c || c.vista || c.enCurso) return revelando;
+  c.enCurso = true;
+  revelando = revelando.then(async () => {
+    if (tieneWalkout(c)) await walkout(c);
+    c.vista = true;
+    const viejo = document.querySelector(`#apertura-cartas [data-i="${i}"]`);
+    const nueva = document.createElement("div");
+    nueva.className = `carta revelada nivel-${nivelCarta(c)}${c.val >= 80 || c.icono || c.heroe ? " estrella" : ""}`;
+    nueva.dataset.i = i;
+    nueva.innerHTML = cartaHTML(c) + (c.nueva ? `<span class="etiqueta-nueva">NUEVA</span>` : `<span class="etiqueta-repe">REPE</span>`);
+    if (viejo) viejo.replaceWith(nueva);
+    actualizarBotonesApertura();
+  });
+  return revelando;
 }
 
-function revelarTodas() {
-  sobreActual.forEach((c, i) => setTimeout(() => revelar(i), i * 120));
+async function revelarTodas() {
+  for (let i = 0; i < sobreActual.length; i++) {
+    if (sobreActual[i].vista || sobreActual[i].enCurso) continue;
+    revelar(i);
+    await new Promise((r) => setTimeout(r, 110));
+  }
+}
+
+// ---------- walkout ----------
+function walkout(c) {
+  return new Promise((listo) => {
+    const w = $("#walkout");
+    const tipo = c.icono ? (c.version === "Prime" ? "prime" : "icono") : c.heroe ? "heroe" : "oro";
+    const rotulo = c.icono ? `ÍCONO ${c.version.toUpperCase()}` : c.heroe ? "HÉROE" : "ORO";
+    w.className = `walkout abierto wk-${tipo}`;
+    w.innerHTML = `
+      <div class="wk-rayos"></div>
+      <div class="wk-etapa wk-1"><span class="wk-tipo">${rotulo}</span></div>
+      <div class="wk-etapa wk-2"><span class="wk-dato">${(c.q || [c.p])[0]}</span></div>
+      <div class="wk-etapa wk-3"><span class="wk-dato">${c.anio}</span></div>
+      <div class="wk-etapa wk-4"><div class="carta revelada nivel-${nivelCarta(c)} estrella">${cartaHTML(c)}</div></div>
+      <small class="wk-saltar">Tocá para seguir</small>`;
+    let etapa = 1, fin = false;
+    const pasos = [];
+    const ir = (n) => { etapa = n; w.dataset.etapa = n; };
+    ir(1);
+    pasos.push(setTimeout(() => ir(2), 1100), setTimeout(() => ir(3), 1900), setTimeout(() => ir(4), 2700));
+    const cerrar = () => {
+      if (fin) return;
+      if (etapa < 4) { pasos.forEach(clearTimeout); ir(4); return; }
+      fin = true;
+      w.className = "walkout";
+      w.innerHTML = "";
+      w.onclick = null;
+      listo();
+    };
+    w.onclick = cerrar;
+  });
 }
 
 function actualizarBotonesApertura() {
   const todas = sobreActual.every((c) => c.vista);
   $("#btn-revelar").hidden = todas;
-  $("#btn-otro-sobre").hidden = !todas;
+  $("#btn-otro-sobre").hidden = !todas || modoApertura === "premio";
   $("#btn-cerrar-apertura").hidden = !todas;
+  $("#btn-apertura-coleccion").hidden = !todas;
   actualizarSobres();
   $("#btn-otro-sobre").disabled = coleccion.sobres <= 0;
   $("#btn-otro-sobre").textContent = coleccion.sobres > 0 ? `Abrir otro (${coleccion.sobres})` : "Sin sobres";
   if (todas) {
     const nuevas = sobreActual.filter((c) => c.nueva).length;
-    $("#apertura-titulo").textContent = nuevas ? `¡${nuevas} ${nuevas === 1 ? "carta nueva" : "cartas nuevas"}!` : "Todas repetidas";
+    $("#apertura-titulo").textContent = nuevas ? `¡${nuevas} ${nuevas === 1 ? "carta nueva" : "cartas nuevas"}!` : sobreActual.length === 1 ? "Ya la tenías" : "Todas repetidas";
   } else {
-    $("#apertura-titulo").textContent = "Tocá las cartas para darlas vuelta";
+    $("#apertura-titulo").textContent = modoApertura === "premio" && tituloPremio ? `${tituloPremio}: tocá para darla vuelta` : "Tocá las cartas para darlas vuelta";
   }
 }
 
 function cerrarApertura() {
   if (sobreActual.some((c) => !c.vista)) return revelarTodas();
   $("#apertura").classList.remove("abierto");
-  dibujarAlbum();
+  dibujarProgresoSobres();
+  if (typeof alCerrarApertura === "function") { const f = alCerrarApertura; alCerrarApertura = null; f(); }
 }
+let alCerrarApertura = null;
 
 // ---------- respaldo (pasar la colección a otro dispositivo) ----------
 function codigoRespaldo() {
@@ -273,10 +411,14 @@ function importarRespaldo(codigo) {
 // ---------- eventos ----------
 document.addEventListener("DOMContentLoaded", () => {
   $("#btn-sobres").onclick = abrirPantallaSobres;
-  $("#btn-abrir-sobre").onclick = mostrarApertura;
-  $("#sobre").onclick = mostrarApertura;
+  $("#btn-coleccion").onclick = abrirColeccion;
+  $("#btn-sobres-a-coleccion").onclick = abrirColeccion;
+  $("#btn-coleccion-a-sobres").onclick = abrirPantallaSobres;
+  $("#btn-apertura-coleccion").onclick = () => { $("#apertura").classList.remove("abierto"); abrirColeccion(); };
+  $("#btn-abrir-sobre").onclick = () => mostrarApertura();
+  $("#sobre").onclick = () => mostrarApertura();
   $("#btn-revelar").onclick = revelarTodas;
-  $("#btn-otro-sobre").onclick = mostrarApertura;
+  $("#btn-otro-sobre").onclick = () => mostrarApertura();
   $("#btn-cerrar-apertura").onclick = cerrarApertura;
   document.querySelectorAll(".pestana").forEach((b) => (b.onclick = () => {
     vista.pestana = b.dataset.p;
@@ -311,4 +453,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const { conseguidas } = resumenColeccion();
   $("#inicio-coleccion").textContent = `${conseguidas} / ${CARTAS.length} cartas`;
+  actualizarSobres();
+  $("#inicio-sobres").textContent = `${coleccion.sobres} ${coleccion.sobres === 1 ? "sobre disponible" : "sobres disponibles"}`;
 });

@@ -13,7 +13,10 @@
 </head>
 <body>
   <header class="barra">
-    <button class="marca" id="btn-inicio" title="Volver al inicio"><img class="escudo" alt="Rosario Central"> <span class="marca-texto">Draft Canalla</span></button>
+    <div class="barra-izq">
+      <button class="btn chico btn-menu" id="btn-menu" title="Volver al menú principal">☰ Menú</button>
+      <button class="marca" id="btn-inicio" title="Volver al menú principal"><img class="escudo" alt="Rosario Central"> <span class="marca-texto">Draft Canalla</span></button>
+    </div>
     <div class="progreso" id="progreso">
       <span class="val-equipo" title="Promedio de titulares y suplentes">Equipo <span class="val-num" id="val-equipo">–</span></span>
       <span id="progreso-texto">0 / 23</span>
@@ -35,12 +38,24 @@
           <small>Armá un plantel de 23</small>
         </div>
         <div class="modo">
-          <button class="btn principal azul" id="btn-sobres">Sobres y colección</button>
+          <button class="btn principal azul" id="btn-sobres">Sobres</button>
+          <small id="inicio-sobres">Abrí sobres y conseguí cartas</small>
+        </div>
+        <div class="modo">
+          <button class="btn principal azul" id="btn-coleccion">Colección</button>
           <small>Tu álbum: <span id="inicio-coleccion"></span></small>
         </div>
         <div class="modo">
           <button class="btn principal azul" id="btn-equipo">Squad Builder</button>
           <small>Armá tu equipo con tus cartas</small>
+        </div>
+        <div class="modo">
+          <button class="btn principal azul" id="btn-sbc">Desafíos (SBC)</button>
+          <small>Canjeá cartas por premios</small>
+        </div>
+        <div class="modo">
+          <button class="btn principal rojinegro" id="btn-clasico">Clásico rosarino</button>
+          <small>Tu equipo vs un Newell's histórico</small>
         </div>
       </div>
       <small><span id="total-jugadores"></span> jugadores en la base · 2000 a 2026</small>
@@ -67,6 +82,7 @@
         <div class="debajo-cancha">
           <span class="etiqueta-formacion" id="titulo-formacion"></span>
           <div>
+            <button class="btn chico principal" id="btn-draft-playoffs" hidden>Jugar playoffs</button>
             <button class="btn chico" id="btn-ver-plantel" hidden>Ver plantel</button>
             <button class="btn chico" id="btn-reiniciar">Nuevo draft</button>
           </div>
@@ -82,6 +98,89 @@
       </aside>
     </div>
   </section>
+
+  <!-- Desafíos (SBC) -->
+  <section class="pantalla" id="pantalla-sbc">
+    <h2 class="titulo-pantalla">Desafíos de plantilla</h2>
+    <p class="sbc-intro">Entregá cartas de tu colección (se gastan) y llevate un premio. Las de arriba se pueden repetir; las de abajo son de una sola vez y cuestan mucho.</p>
+    <div class="sbc-lista" id="sbc-lista"></div>
+  </section>
+
+  <section class="pantalla" id="pantalla-sbc-armado">
+    <div class="sbc-cabecera">
+      <div>
+        <h2 class="titulo-pantalla" id="sbc-titulo"></h2>
+        <p class="sbc-premio-txt" id="sbc-premio"></p>
+      </div>
+      <button class="btn chico" id="btn-sbc-volver">← Desafíos</button>
+    </div>
+    <div class="sbc-armado">
+      <div>
+        <div class="sbc-casilleros" id="sbc-casilleros"></div>
+        <ul class="sbc-requisitos" id="sbc-requisitos"></ul>
+        <div class="acciones">
+          <button class="btn" id="btn-sbc-limpiar">Vaciar</button>
+          <button class="btn principal" id="btn-sbc-canjear" disabled>Canjear</button>
+        </div>
+      </div>
+      <div>
+        <h3 class="sbc-sub">Tus cartas <small>(primero las repetidas)</small></h3>
+        <div class="filtros">
+          <select id="sbc-nivel" aria-label="Nivel">
+            <option value="">Todos los niveles</option>
+            <option value="icono">Íconos</option><option value="heroe">Héroes</option>
+            <option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
+          </select>
+          <input id="sbc-texto" type="search" placeholder="Buscar jugador o año">
+        </div>
+        <div class="album" id="sbc-cartas"></div>
+        <button class="btn" id="btn-sbc-mas" hidden>Mostrar más</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clásico rosarino -->
+  <section class="pantalla" id="pantalla-clasico">
+    <h2 class="titulo-pantalla">Clásico rosarino</h2>
+    <p class="clasico-historial" id="clasico-historial"></p>
+    <div class="clasico-vs">
+      <div class="clasico-equipo" id="clasico-tuyo"></div>
+      <span class="clasico-x">VS</span>
+      <div class="clasico-equipo rival" id="clasico-rival"></div>
+    </div>
+    <p class="clasico-aviso" id="clasico-aviso"></p>
+    <div class="acciones">
+      <button class="btn" id="btn-clasico-equipo" hidden>Ir al Squad Builder</button>
+      <button class="btn principal" id="btn-jugar-clasico">Jugar el clásico</button>
+    </div>
+    <p class="sbc-intro">Jugás con tu equipo del Squad Builder (titulares y suplentes). Hay un clásico por hora; ganar da 2 sobres y empatar, 1.</p>
+  </section>
+
+  <!-- Playoffs -->
+  <section class="pantalla" id="pantalla-playoffs">
+    <div class="playoffs-cabecera">
+      <h2 class="titulo-pantalla">Playoffs históricos</h2>
+      <span class="playoffs-palmares" id="playoffs-palmares"></span>
+    </div>
+    <div class="cuadro" id="cuadro"></div>
+    <div class="playoffs-abajo">
+      <div id="playoffs-panel"></div>
+      <div class="acciones">
+        <button class="btn" id="btn-playoffs-plantel">Ver mi plantel</button>
+        <button class="btn" id="btn-simular-resto" hidden>Ver quién sale campeón</button>
+        <button class="btn" id="btn-playoffs-nuevo" hidden>Nuevo draft</button>
+        <button class="btn principal" id="btn-jugar-partido">Jugar partido</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Walkout (cartas especiales) -->
+  <div class="walkout" id="walkout"></div>
+
+  <!-- Resultado de un partido -->
+  <div class="modal" id="resultado">
+    <div class="modal-caja resultado-caja" id="resultado-caja"></div>
+  </div>
 
   <!-- Sobres y colección -->
   <section class="pantalla" id="pantalla-sobres">
@@ -99,13 +198,25 @@
         <small>Se recarga 1 sobre cada 6 minutos (10 por hora).</small>
       </div>
     </div>
+    <div class="sobres-pie">
+      <p class="album-progreso" id="sobres-progreso"></p>
+      <div class="botones-album">
+        <button class="btn" id="btn-sobres-a-coleccion">Ver colección</button>
+        <button class="btn" id="btn-sobres-a-equipo">Mi equipo</button>
+      </div>
+    </div>
+  </section>
 
+  <!-- Colección -->
+  <section class="pantalla" id="pantalla-coleccion">
+    <h2 class="titulo-pantalla">Mi colección</h2>
     <div class="album-cabecera">
       <div class="pestanas">
         <button class="pestana activa" data-p="coleccion">Colección</button>
         <button class="pestana" data-p="repetidas">Repetidas <span id="cuenta-repetidas">0</span></button>
       </div>
       <div class="botones-album">
+        <button class="btn chico" id="btn-coleccion-a-sobres">Sobres</button>
         <button class="btn chico" id="btn-equipo-sobres">Mi equipo</button>
         <button class="btn chico" id="btn-respaldo">Respaldo</button>
       </div>
@@ -125,7 +236,7 @@
       </select>
       <select id="filtro-nivel" aria-label="Nivel">
         <option value="">Todos los niveles</option>
-        <option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
+        <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
       </select>
       <input id="filtro-texto" type="search" placeholder="Buscar jugador o año">
     </div>
@@ -155,7 +266,9 @@
         <div class="banco" id="equipo-banco"></div>
         <div class="botones-equipo">
           <button class="btn chico" id="btn-equipo-a-sobres">Sobres</button>
+          <button class="btn chico" id="btn-equipo-a-coleccion">Colección</button>
           <button class="btn chico" id="btn-copiar-equipo">Copiar equipo</button>
+          <button class="btn chico" id="btn-imagen-equipo">Compartir imagen</button>
           <button class="btn chico" id="btn-vaciar-equipo">Vaciar</button>
         </div>
         <p class="ayuda">Tocá un puesto vacío para elegir una carta de tu colección. Tocá un jugador y después otro lugar (en verde) para moverlo; tocalo dos veces para cambiarlo o sacarlo.<br><br>Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3) o una <b class="fuera-txt fuera-2">!</b> roja (−6). Un mismo jugador no puede estar dos veces.</p>
@@ -191,7 +304,8 @@
       <div class="apertura-cartas" id="apertura-cartas"></div>
       <div class="acciones">
         <button class="btn" id="btn-revelar">Dar vuelta todas</button>
-        <button class="btn" id="btn-cerrar-apertura" hidden>Ver colección</button>
+        <button class="btn" id="btn-cerrar-apertura" hidden>Cerrar</button>
+        <button class="btn" id="btn-apertura-coleccion" hidden>Ver colección</button>
         <button class="btn principal" id="btn-otro-sobre" hidden>Abrir otro</button>
       </div>
     </div>
@@ -233,15 +347,22 @@
       <div class="acciones">
         <button class="btn" id="btn-ver-cancha">Ver cancha</button>
         <button class="btn" id="btn-copiar">Copiar plantel</button>
-        <button class="btn principal" id="btn-nuevo">Nuevo draft</button>
+        <button class="btn" id="btn-imagen-draft">Compartir imagen</button>
+        <button class="btn" id="btn-nuevo">Nuevo draft</button>
+        <button class="btn principal" id="btn-jugar-playoffs">Jugar playoffs</button>
       </div>
     </div>
   </div>
 
   <script src="logo.js"></script>
   <script src="datos.js" charset="utf-8"></script>
+  <script src="iconos.js" charset="utf-8"></script>
   <script src="juego.js" charset="utf-8"></script>
   <script src="sobres.js" charset="utf-8"></script>
   <script src="equipo.js" charset="utf-8"></script>
+  <script src="playoffs.js" charset="utf-8"></script>
+  <script src="sbc.js" charset="utf-8"></script>
+  <script src="clasico.js" charset="utf-8"></script>
+  <script src="compartir.js" charset="utf-8"></script>
 </body>
 </html>

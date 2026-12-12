@@ -1,0 +1,270 @@
+// ===================== PLAYOFFS CONTRA EQUIPOS HISTÓRICOS =====================
+// Al terminar el draft, tu equipo juega un cuadro de 16 desde octavos de final contra
+// 15 equipos históricos del fútbol argentino elegidos al azar. Partido único y, si hay
+// empate, penales. La fuerza de tu equipo es la valoración del draft (titulares + suplentes).
+
+// ovr: en la misma escala que la valoración del equipo del draft (un buen draft ronda 72-76).
+// Con 75 salís campeón ~5% de las veces; con 77, ~12%; con 79, ~22%; con 82, ~44%.
+// figuras: jugadores que pueden aparecer en el marcador cuando ese equipo hace un gol
+const EQUIPOS_HISTORICOS = [
+  { n: "Boca Juniors", a: 2000, c: "Boca '00", s: "CABJ", ovr: 78, col: ["#0b3d91", "#f5c400"], f: ["Palermo", "Riquelme", "Guillermo Barros Schelotto", "Bermúdez"] },
+  { n: "Boca Juniors", a: 2003, c: "Boca '03", s: "CABJ", ovr: 77, col: ["#0b3d91", "#f5c400"], f: ["Tevez", "Marcelo Delgado", "Schiavi", "Battaglia"] },
+  { n: "Boca Juniors", a: 2007, c: "Boca '07", s: "CABJ", ovr: 77, col: ["#0b3d91", "#f5c400"], f: ["Riquelme", "Palermo", "Palacio", "Banega"] },
+  { n: "River Plate", a: 1986, c: "River '86", s: "CARP", ovr: 78, col: ["#ffffff", "#d3121b"], f: ["Alzamendi", "Norberto Alonso", "Funes", "Ruggeri"] },
+  { n: "River Plate", a: 1996, c: "River '96", s: "CARP", ovr: 78, col: ["#ffffff", "#d3121b"], f: ["Francescoli", "Crespo", "Ortega", "Gallardo"] },
+  { n: "River Plate", a: 2015, c: "River '15", s: "CARP", ovr: 76, col: ["#ffffff", "#d3121b"], f: ["Alario", "Mora", "Carlos Sánchez", "Kranevitter"] },
+  { n: "River Plate", a: 2018, c: "River '18", s: "CARP", ovr: 77, col: ["#ffffff", "#d3121b"], f: ["Pity Martínez", "Pratto", "Quintero", "Borré"] },
+  { n: "Vélez Sarsfield", a: 1994, c: "Vélez '94", s: "CAVS", ovr: 77, col: ["#ffffff", "#1d4fa3"], f: ["Turu Flores", "Asad", "Chilavert", "Trotta"] },
+  { n: "Vélez Sarsfield", a: 2011, c: "Vélez '11", s: "CAVS", ovr: 74, col: ["#ffffff", "#1d4fa3"], f: ["Santiago Silva", "Juan Manuel Martínez", "Moralez", "Augusto Fernández"] },
+  { n: "Estudiantes", a: 1968, c: "Estud. '68", s: "EDLP", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Conigliaro", "Juan Ramón Verón", "Bilardo", "Madero"] },
+  { n: "Estudiantes", a: 2006, c: "Estud. '06", s: "EDLP", ovr: 72, col: ["#d71920", "#ffffff"], f: ["Pavone", "Juan Sebastián Verón", "José Sosa", "Calderón"] },
+  { n: "Estudiantes", a: 2009, c: "Estud. '09", s: "EDLP", ovr: 76, col: ["#d71920", "#ffffff"], f: ["Boselli", "Juan Sebastián Verón", "Leandro Benítez", "Desábato"] },
+  { n: "Independiente", a: 1973, c: "Indep. '73", s: "CAI", ovr: 75, col: ["#d71920", "#d71920"], f: ["Bochini", "Bertoni", "Pastoriza"] },
+  { n: "Independiente", a: 1984, c: "Indep. '84", s: "CAI", ovr: 77, col: ["#d71920", "#d71920"], f: ["Bochini", "Burruchaga", "Percudani", "Marangoni"] },
+  { n: "Independiente", a: 2017, c: "Indep. '17", s: "CAI", ovr: 73, col: ["#d71920", "#d71920"], f: ["Gigliotti", "Meza", "Barco"] },
+  { n: "Racing Club", a: 1967, c: "Racing '67", s: "RAC", ovr: 75, col: ["#6cb4e4", "#ffffff"], f: ["Cárdenas", "Raffo", "Perfumo"] },
+  { n: "Racing Club", a: 2001, c: "Racing '01", s: "RAC", ovr: 71, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Chatruc", "Bastía"] },
+  { n: "Racing Club", a: 2014, c: "Racing '14", s: "RAC", ovr: 72, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Bou", "Hauche"] },
+  { n: "Racing Club", a: 2019, c: "Racing '19", s: "RAC", ovr: 73, col: ["#6cb4e4", "#ffffff"], f: ["Lisandro López", "Cvitanich", "Zaracho"] },
+  { n: "San Lorenzo", a: 2014, c: "S. Lorenzo '14", s: "CASLA", ovr: 74, col: ["#1d2d6b", "#c8102e"], f: ["Cauteruccio", "Romagnoli", "Ortigoza", "Mercier"] },
+  { n: "Lanús", a: 2017, c: "Lanús '17", s: "CAL", ovr: 73, col: ["#7a1f2b", "#7a1f2b"], f: ["Sand", "Lautaro Acosta", "Alejandro Silva"] },
+  { n: "Newell's Old Boys", a: 1992, c: "Newell's '92", s: "NOB", ovr: 74, col: ["#d71920", "#111111"], f: ["Martino", "Berizzo", "Pochettino"] },
+  { n: "Newell's Old Boys", a: 2013, c: "Newell's '13", s: "NOB", ovr: 73, col: ["#d71920", "#111111"], f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
+  { n: "Argentinos Juniors", a: 1985, c: "Argentinos '85", s: "AAAJ", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Borghi", "Batista", "Olguín"] },
+  { n: "Huracán", a: 1973, c: "Huracán '73", s: "CAH", ovr: 75, col: ["#ffffff", "#d71920"], f: ["Houseman", "Babington", "Brindisi"] },
+  { n: "Arsenal de Sarandí", a: 2007, c: "Arsenal '07", s: "ARS", ovr: 69, col: ["#6cb4e4", "#d71920"], f: ["José Luis Calderón", "Papu Gómez", "Yacuzzi"] },
+  { n: "Banfield", a: 2009, c: "Banfield '09", s: "CAB", ovr: 70, col: ["#118c4f", "#ffffff"], f: ["Santiago Silva", "Erviti", "Lucchetti"] },
+  { n: "Defensa y Justicia", a: 2020, c: "Defensa '20", s: "DyJ", ovr: 71, col: ["#118c4f", "#f5c400"], f: ["Braian Romero", "Pizzini", "Unsain"] },
+];
+
+// Abreviatura para pantallas chicas (ej. "BOC '00")
+const SIGLA_CLUB = { "Boca Juniors": "BOC", "River Plate": "RIV", "Vélez Sarsfield": "VEL", "Estudiantes": "EST",
+  "Independiente": "IND", "Racing Club": "RAC", "San Lorenzo": "SLO", "Lanús": "LAN", "Newell's Old Boys": "NOB",
+  "Argentinos Juniors": "ARG", "Huracán": "HUR", "Arsenal de Sarandí": "ARS", "Banfield": "BAN", "Defensa y Justicia": "DYJ" };
+const mini = (e) => (e.usuario ? "VOS" : `${SIGLA_CLUB[e.n] || e.s} '${String(e.a).slice(2)}`);
+
+const RONDAS = ["Octavos de final", "Cuartos de final", "Semifinal", "Final"];
+const CLAVE_PALMARES = "draftCanalla.palmares.v1";
+const SOBRES_POR_TITULO = 3;
+
+// ---------- simulación ----------
+function poisson(lambda) {
+  lambda = Math.min(lambda, 8);
+  let k = 0, p = 1;
+  const L = Math.exp(-lambda);
+  do { k++; p *= Math.random(); } while (p > L);
+  return k - 1;
+}
+
+function goleadorUsuario() {
+  // Más chances para los de arriba; según el puesto que ocupa en la cancha
+  const PESO = { DC: 5, EI: 3.5, ED: 3.5, MCO: 3, MI: 2, MD: 2, MC: 1.4, MCD: 0.7, LI: 0.6, LD: 0.6, CAI: 0.7, CAD: 0.7, DFC: 0.5, POR: 0 };
+  const tit = estado.puestos.filter((p) => p.grupo === "titular" && p.jugador);
+  const pesos = tit.map((p) => (PESO[p.rol] ?? 1) * (valPuesto(p) / 70) ** 2);
+  let r = Math.random() * pesos.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < tit.length; i++) if ((r -= pesos[i]) < 0) return apellido(tit[i].jugador.n);
+  return apellido(tit[0].jugador.n);
+}
+
+function goleadorRival(eq) {
+  const pesos = eq.f.map((_, i) => [4, 3, 2, 1.5][i] || 1);
+  let r = Math.random() * pesos.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < eq.f.length; i++) if ((r -= pesos[i]) < 0) return eq.f[i];
+  return eq.f[0];
+}
+
+function goles(eq, n) {
+  const mins = new Set();
+  while (mins.size < n) mins.add(1 + Math.floor(Math.random() * 90));
+  return [...mins].sort((a, b) => a - b).map((m) => ({ min: m, quien: eq.usuario ? goleadorUsuario() : goleadorRival(eq) }));
+}
+
+function penales(a, b) {
+  const p = (x, y) => Math.min(0.9, Math.max(0.6, 0.75 + (x.ovr - y.ovr) * 0.006));
+  let ga = 0, gb = 0;
+  for (let i = 0; i < 5; i++) { ga += Math.random() < p(a, b); gb += Math.random() < p(b, a); }
+  while (ga === gb) { ga += Math.random() < p(a, b); gb += Math.random() < p(b, a); }
+  return [ga, gb];
+}
+
+function jugarPartido(m) {
+  const { a, b } = m;
+  const la = 1.3 * Math.exp((a.ovr - b.ovr) / 12);
+  const lb = 1.3 * Math.exp((b.ovr - a.ovr) / 12);
+  m.ga = poisson(la);
+  m.gb = poisson(lb);
+  m.golesA = goles(a, m.ga);
+  m.golesB = goles(b, m.gb);
+  if (m.ga === m.gb) [m.pa, m.pb] = penales(a, b);
+  m.ganador = m.ga > m.gb || (m.ga === m.gb && m.pa > m.pb) ? a : b;
+  m.jugado = true;
+}
+
+// ---------- armado del cuadro ----------
+function iniciarPlayoffs() {
+  const ovr = valoracionEquipo();
+  const tuyo = { n: "Draft Canalla", a: "", c: "Tu equipo", s: "RC", ovr, col: ["#0a3a8c", "#ffd200"], usuario: true, f: [] };
+  const rivales = mezclar(EQUIPOS_HISTORICOS).slice(0, 15).map((e) => ({ ...e }));
+  const equipos = mezclar([tuyo, ...rivales]);
+  const octavos = [];
+  for (let i = 0; i < 16; i += 2) octavos.push({ a: equipos[i], b: equipos[i + 1] });
+  estado.playoffs = { rondas: [octavos], ronda: 0, eliminado: false, terminado: false, campeon: null, ultimo: null };
+  abrirPlayoffs();
+}
+
+function partidoUsuario(ronda) {
+  return (estado.playoffs.rondas[ronda] || []).find((m) => m.a.usuario || m.b.usuario);
+}
+
+function jugarRonda() {
+  const po = estado.playoffs;
+  const ronda = po.rondas[po.ronda];
+  // Si cambiaste jugadores de lugar entre partidos, tu equipo juega con la valoración actual
+  ronda.forEach((m) => [m.a, m.b].forEach((e) => e.usuario && !po.eliminado && (e.ovr = valoracionEquipo())));
+  ronda.forEach((m) => m.jugado || jugarPartido(m));
+  const mio = ronda.find((m) => m.a.usuario || m.b.usuario);
+  if (mio) {
+    po.ultimo = mio;
+    if (!mio.ganador.usuario) po.eliminado = true;
+  }
+  if (po.ronda === 3) {
+    po.terminado = true;
+    po.campeon = ronda[0].ganador;
+    if (po.campeon.usuario) {
+      sumarTitulo();
+      regalarSobres(SOBRES_POR_TITULO);
+    }
+  } else {
+    const sig = [];
+    for (let i = 0; i < ronda.length; i += 2) sig.push({ a: ronda[i].ganador, b: ronda[i + 1].ganador });
+    po.rondas.push(sig);
+    po.ronda++;
+  }
+  return mio;
+}
+
+function simularResto() {
+  while (!estado.playoffs.terminado) jugarRonda();
+  dibujarPlayoffs();
+}
+
+// ---------- palmarés (se guarda en el dispositivo) ----------
+function leerPalmares() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_PALMARES)) || { titulos: 0, jugados: 0 }; } catch (e) { return { titulos: 0, jugados: 0 }; }
+}
+function sumarTitulo() {
+  const p = leerPalmares();
+  p.titulos++;
+  try { localStorage.setItem(CLAVE_PALMARES, JSON.stringify(p)); } catch (e) {}
+}
+function sumarJugado() {
+  const p = leerPalmares();
+  p.jugados++;
+  try { localStorage.setItem(CLAVE_PALMARES, JSON.stringify(p)); } catch (e) {}
+}
+
+// ---------- dibujo ----------
+function escudoMini(e) {
+  const [c1, c2] = e.col;
+  return `<span class="escudito" style="--c1:${c1};--c2:${c2}">${e.usuario ? `<img src="${LOGO}" alt="">` : ""}</span>`;
+}
+
+function filaEquipo(e, m, lado) {
+  const g = m && m.jugado ? (lado === "a" ? m.ga : m.gb) : "";
+  const pen = m && m.jugado && m.pa != null ? `<sup>(${lado === "a" ? m.pa : m.pb})</sup>` : "";
+  const gano = m && m.jugado && m.ganador === e;
+  const perdio = m && m.jugado && m.ganador !== e;
+  return `<div class="cuadro-equipo${e.usuario ? " tuyo" : ""}${gano ? " gano" : ""}${perdio ? " perdio" : ""}" title="${esc(e.n)} ${e.a} · ${e.ovr}">
+    ${escudoMini(e)}
+    <span class="cuadro-nombre"><span class="largo">${esc(e.usuario ? "Tu equipo" : `${e.n} ${e.a}`)}</span><span class="corto">${esc(mini(e))}</span></span>
+    <span class="cuadro-ovr">${e.ovr}</span>
+    <span class="cuadro-gol">${g}${pen}</span>
+  </div>`;
+}
+
+function dibujarPlayoffs() {
+  const po = estado.playoffs;
+  const cols = RONDAS.map((nombre, r) => {
+    const partidos = po.rondas[r] || Array.from({ length: 8 >> r }, () => null);
+    const cajas = partidos.map((m) => m
+      ? `<div class="cuadro-partido${m.a.usuario || m.b.usuario ? " con-tuyo" : ""}">${filaEquipo(m.a, m, "a")}${filaEquipo(m.b, m, "b")}</div>`
+      : `<div class="cuadro-partido vacio"><div class="cuadro-equipo"><span class="cuadro-nombre">—</span></div><div class="cuadro-equipo"><span class="cuadro-nombre">—</span></div></div>`
+    ).join("");
+    return `<div class="cuadro-col"><h4>${nombre.replace(" de final", "")}</h4><div class="cuadro-partidos">${cajas}</div></div>`;
+  }).join("");
+  const campeon = po.campeon
+    ? `<div class="cuadro-col campeon-col"><h4>Campeón</h4><div class="cuadro-partidos"><div class="campeon${po.campeon.usuario ? " tuyo" : ""}">🏆 ${escudoMini(po.campeon)}<b>${esc(po.campeon.usuario ? "Tu equipo" : po.campeon.c)}</b></div></div></div>`
+    : "";
+  $("#cuadro").innerHTML = cols + campeon;
+  $("#cuadro").querySelectorAll(".escudito img").forEach((img) => (img.src = LOGO));
+
+  // Panel de abajo
+  const panel = $("#playoffs-panel");
+  const pal = leerPalmares();
+  $("#playoffs-palmares").textContent = `Tus títulos: ${pal.titulos}`;
+  if (po.terminado) {
+    const gane = po.campeon.usuario;
+    panel.innerHTML = gane
+      ? `<p class="playoffs-msj campeon-msj">🏆 ¡Campeón! Tu Draft Canalla le ganó a la historia.</p>
+         <p class="playoffs-msj premio">🎁 Ganaste ${SOBRES_POR_TITULO} sobres <button class="btn chico principal" id="btn-ir-sobres">Abrirlos</button></p>`
+      : `<p class="playoffs-msj"><span>Campeón: <b>${esc(po.campeon.n)} ${po.campeon.a}</b>.</span>${po.eliminado ? "<span>Quedaste afuera, ¡la próxima!</span>" : ""}</p>`;
+    $("#btn-jugar-partido").hidden = true;
+    $("#btn-simular-resto").hidden = true;
+    $("#btn-playoffs-nuevo").hidden = false;
+    if ($("#btn-ir-sobres")) $("#btn-ir-sobres").onclick = abrirPantallaSobres;
+  } else if (po.eliminado) {
+    panel.innerHTML = `<p class="playoffs-msj">Quedaste eliminado en ${RONDAS[po.ronda - 1].toLowerCase()}. ¿Querés ver quién sale campeón?</p>`;
+    $("#btn-jugar-partido").hidden = true;
+    $("#btn-simular-resto").hidden = false;
+    $("#btn-playoffs-nuevo").hidden = false;
+  } else {
+    const m = partidoUsuario(po.ronda);
+    const rival = m.a.usuario ? m.b : m.a;
+    panel.innerHTML = `<p class="playoffs-msj"><b>${RONDAS[po.ronda]}</b> · Tu equipo <span class="val-num nivel-${nivel(m.a.usuario ? m.a.ovr : m.b.ovr)}">${m.a.usuario ? m.a.ovr : m.b.ovr}</span> vs ${esc(rival.n)} ${rival.a} <span class="val-num nivel-${nivel(rival.ovr)}">${rival.ovr}</span></p>`;
+    $("#btn-jugar-partido").hidden = false;
+    $("#btn-jugar-partido").textContent = po.ronda === 3 ? "Jugar la final" : "Jugar partido";
+    $("#btn-simular-resto").hidden = true;
+    $("#btn-playoffs-nuevo").hidden = true;
+  }
+}
+
+function mostrarResultado(m) {
+  const linea = (lista) => lista.map((g) => `<li>${g.min}' ${esc(g.quien)}</li>`).join("") || "<li class='sin-goles'>—</li>";
+  const gane = m.ganador.usuario;
+  const ronda = RONDAS[estado.playoffs.rondas.findIndex((r) => r.includes(m))];
+  let titulo = gane ? "¡Ganaste!" : "Perdiste";
+  if (gane && ronda === "Final") titulo = "🏆 ¡CAMPEÓN!";
+  $("#resultado-caja").innerHTML = `
+    <p class="resultado-ronda">${ronda}</p>
+    <h2 class="${gane ? "gano" : "perdio"}">${titulo}</h2>
+    <div class="marcador">
+      <div class="marcador-equipo">${escudoMini(m.a)}<span>${esc(m.a.usuario ? "Tu equipo" : m.a.c)}</span></div>
+      <div class="marcador-goles">${m.ga} - ${m.gb}${m.pa != null ? `<small>Penales ${m.pa} - ${m.pb}</small>` : ""}</div>
+      <div class="marcador-equipo">${escudoMini(m.b)}<span>${esc(m.b.usuario ? "Tu equipo" : m.b.c)}</span></div>
+    </div>
+    <div class="goleadores"><ul>${linea(m.golesA)}</ul><ul>${linea(m.golesB)}</ul></div>
+    ${gane && ronda === "Final" ? `<p class="premio-final">🎁 Premio: ${SOBRES_POR_TITULO} sobres para abrir en Sobres</p>` : ""}
+    <div class="acciones"><button class="btn principal" id="btn-resultado-ok">Ver el cuadro</button></div>`;
+  $("#resultado-caja").querySelectorAll(".escudito img").forEach((img) => (img.src = LOGO));
+  $("#btn-resultado-ok").onclick = () => $("#resultado").classList.remove("abierto");
+  $("#resultado").classList.add("abierto");
+}
+
+function abrirPlayoffs() {
+  $("#resumen").classList.remove("abierto");
+  mostrarPantalla("pantalla-playoffs");
+  dibujarPlayoffs();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("#btn-jugar-playoffs").onclick = () => (estado.playoffs ? abrirPlayoffs() : (sumarJugado(), iniciarPlayoffs()));
+  $("#btn-draft-playoffs").onclick = () => (estado.playoffs ? abrirPlayoffs() : (sumarJugado(), iniciarPlayoffs()));
+  $("#btn-jugar-partido").onclick = () => {
+    const m = jugarRonda();
+    dibujarPlayoffs();
+    if (m) mostrarResultado(m);
+  };
+  $("#btn-simular-resto").onclick = simularResto;
+  $("#btn-playoffs-nuevo").onclick = () => nuevoDraft();
+  $("#btn-playoffs-plantel").onclick = () => { mostrarPantalla("pantalla-draft"); dibujarDraft(); };
+});

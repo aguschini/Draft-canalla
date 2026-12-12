@@ -108,6 +108,20 @@ function esc(t) {
 // Identifica a cada jugador (hay homónimos, p. ej. dos Santiago García)
 const clave = (j) => j.n + "|" + j.a.join(",");
 
+// Mejor temporada de cada jugador (solo si tiene más de una carta; si empata, la más reciente)
+const MEJOR_TEMPORADA = new Set();
+JUGADORES.forEach((j) => {
+  if (j.a.length < 2) return;
+  let k = 0;
+  j.v.forEach((v, i) => { if (v >= j.v[k]) k = i; });
+  MEJOR_TEMPORADA.add(`${j.n}|${j.a[k]}`);
+});
+const esMejor = (j) => !j.icono && !j.heroe && MEJOR_TEMPORADA.has(`${j.n}|${j.anio}`);
+const esPrime = (j) => !!j.icono && j.version === "Prime";
+// Sello invisible que activa el diseño especial (lo usan cartas y fichas)
+const selloEspecial = (j) => (esPrime(j) ? `<span class="sello sello-prime" title="Ícono Prime">★</span>`
+  : esMejor(j) ? `<span class="sello sello-mejor" title="Su mejor temporada">★</span>` : "");
+
 // ---------- estado ----------
 let estado = null;
 
@@ -141,7 +155,7 @@ function elegirFormacion(nombre) {
 
 // ---------- opciones de un puesto ----------
 function generarOpciones(rol) {
-  const libres = JUGADORES.filter((j) => !estado.usados.has(clave(j)));
+  const libres = JUGADORES.filter((j) => !estado.usados.has(persona(j)));
   let elegidos;
   if (rol === "RES") {
     elegidos = mezclar(libres).slice(0, N_OPCIONES);
@@ -154,11 +168,31 @@ function generarOpciones(rol) {
       elegidos.push(...mezclar(libres.filter((j) => aptitud(j, rol) === 1)).slice(0, N_OPCIONES - elegidos.length));
     }
   }
-  return mezclar(elegidos).map((j) => {
+  const ops = mezclar(elegidos).map((j) => {
     const k = Math.floor(Math.random() * j.a.length); // temporada al azar, con su valoración
     return { ...j, anio: j.a[k], val: j.v[k] };
   });
+  // A veces aparece un ícono y/o un héroe entre las opciones
+  const sirve = (x) => rol === "RES" || (BANCO_LINEA[rol] && rol !== "POR" ? x.p === BANCO_LINEA[rol] : aptitud(x, rol) === 0);
+  const libresIdx = ops.map((_, i) => i);
+  const meter = (lista, crear) => {
+    const enLista = new Set(ops.map(persona));
+    const cands = lista.filter((x) => sirve(x) && !estado.usados.has("P|" + (x.base || x.n)) && !enLista.has("P|" + (x.base || x.n)));
+    if (!cands.length || !libresIdx.length) return;
+    const x = cands[Math.floor(Math.random() * cands.length)];
+    const k = libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0];
+    ops[k] = crear(x);
+  };
+  if (ops.length && Math.random() < PROB_ICONO_DRAFT) meter(ICONOS, (ic) => cartaIcono(ic, sortearVersion(PESO_VERSION.draft)));
+  if (ops.length && Math.random() < PROB_HEROE_DRAFT) meter(HEROES, cartaHeroe);
+  return ops;
 }
+
+// Chance de que un puesto del draft traiga un héroe entre sus 5 opciones
+const PROB_HEROE_DRAFT = 0.07;
+
+// Chance de que un puesto del draft traiga un ícono entre sus 5 opciones
+const PROB_ICONO_DRAFT = 0.07;
 
 function abrirPuesto(i) {
   const puesto = estado.puestos[i];
@@ -172,7 +206,7 @@ function abrirPuesto(i) {
   if (!puesto.opciones.length) cont.innerHTML = "<p>No quedan jugadores disponibles para este puesto.</p>";
   puesto.opciones.forEach((op, k) => {
     const b = document.createElement("button");
-    b.className = `carta nivel-${nivel(op.val)}`;
+    b.className = `carta nivel-${nivelCarta(op)}`;
     b.style.animationDelay = `${k * 70}ms`;
     b.innerHTML = cartaHTML(op, puesto.grupo === "titular" ? puesto.rol : null);
     b.onclick = () => elegirJugador(op);
@@ -190,7 +224,7 @@ function elegirJugador(op) {
   const puesto = estado.puestos[estado.puestoActivo];
   puesto.jugador = op;
   estado.ultimo = estado.puestoActivo;
-  estado.usados.add(clave(op));
+  estado.usados.add(persona(op));
   cerrarModal();
   dibujarDraft();
 }
@@ -216,13 +250,13 @@ function cartaHTML(j, rol = null) {
     <span class="carta-anio">${j.anio}</span>
     <img class="carta-escudo" src="${LOGO}" alt="">
     <span class="carta-nombre">${esc(j.n)}</span>
-    <span class="carta-extra">${q.join(" · ")}</span>`;
+    <span class="carta-extra">${q.join(" · ")}</span>${j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}`;
 }
 
 // ---------- dibujo ----------
 function fichaPuesto(p, i) {
   if (p.jugador) {
-    const clases = ["ficha", "llena", `nivel-${nivel(p.jugador.val)}`];
+    const clases = ["ficha", "llena", `nivel-${nivelCarta(p.jugador)}`];
     const sel = estado.seleccion;
     if (i === estado.ultimo) clases.push("nueva");
     if (sel !== null) {
@@ -231,7 +265,7 @@ function fichaPuesto(p, i) {
       else clases.push("apagada");
     }
     const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
-    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span></button>`;
+    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span>${selloEspecial(p.jugador)}</button>`;
   }
   const rotulo = p.grupo === "titular" ? p.rol : ROTULO_BANCO[p.rol] || "";
   return `<button class="ficha vacia${estado.seleccion !== null ? " apagada" : ""}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;
@@ -330,6 +364,9 @@ function dibujarDraft() {
   $("#val-equipo").textContent = ve ?? "–";
   $("#val-equipo").className = ve ? `val-num nivel-${nivel(ve)}` : "val-num";
   $("#btn-ver-plantel").hidden = hechos !== total;
+  $("#btn-draft-playoffs").hidden = hechos !== total;
+  $("#btn-draft-playoffs").textContent = estado.playoffs ? "Volver a los playoffs" : "Jugar playoffs";
+  $("#btn-jugar-playoffs").textContent = estado.playoffs ? "Volver a los playoffs" : "Jugar playoffs";
   if (hechos === total && !estado.resumenVisto) {
     estado.resumenVisto = true;
     mostrarResumen();
@@ -372,6 +409,8 @@ function irAlInicio() {
   $("#btn-empezar").textContent = hayDraft() ? "Nuevo FUT Draft" : "Jugar FUT Draft";
   if (typeof resumenColeccion === "function") {
     $("#inicio-coleccion").textContent = `${resumenColeccion().conseguidas} / ${CARTAS.length} cartas`;
+    actualizarSobres();
+    $("#inicio-sobres").textContent = coleccion.sobres > 0 ? `${coleccion.sobres} ${coleccion.sobres === 1 ? "sobre disponible" : "sobres disponibles"}` : `Próximo sobre en ${mmss(msProximoSobre())}`;
   }
 }
 
@@ -380,6 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#btn-empezar").onclick = () => (!hayDraft() || confirm("¿Empezar un draft nuevo? Se pierde el actual.")) && nuevoDraft();
   $("#btn-continuar").onclick = () => { mostrarPantalla("pantalla-draft"); dibujarDraft(); };
   $("#btn-inicio").onclick = irAlInicio;
+  $("#btn-menu").onclick = irAlInicio;
   $("#btn-reiniciar").onclick = () => confirm("¿Empezar un draft nuevo? Se pierde el actual.") && nuevoDraft();
   $("#btn-nuevo").onclick = nuevoDraft;
   $("#btn-ver-cancha").onclick = () => $("#resumen").classList.remove("abierto");
