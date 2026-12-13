@@ -47,10 +47,11 @@ function abrirClasico() {
 function dibujarClasico() {
   const titulares = equipo.titulares.filter(Boolean).length;
   const media = mediaEquipo();
+  const qc = quimicaClub();
   const r = rivalClasico();
   $("#clasico-historial").innerHTML = `Historial: <b>${clasico.G}</b> ganados · <b>${clasico.E}</b> empatados · <b>${clasico.P}</b> perdidos`;
   $("#clasico-tuyo").innerHTML = `<span class="escudito grande" style="--c1:#0a3a8c;--c2:#ffd200"><img src="${LOGO}" alt=""></span>
-    <b>Tu Central</b><span class="val-num ${media ? `nivel-${nivel(media)}` : ""}">${media ?? "–"}</span><small>${equipo.formacion} · ${titulares}/11 titulares</small>`;
+    <b>Tu Central</b><span class="val-num ${media ? `nivel-${nivel(media)}` : ""}">${media ?? "–"}</span><small>${equipo.formacion} · ${titulares}/11 titulares<br>${textoQuimica(qc)}</small>`;
   $("#clasico-rival").innerHTML = `<span class="escudito grande" style="--c1:#d71920;--c2:#111111"></span>
     <b>${r.n} ${r.a}</b><span class="val-num nivel-${nivel(r.ovr)}">${r.ovr}</span><small>${esc(r.f.slice(0, 3).join(", "))}</small>`;
   const espera = msProximoClasico();
@@ -76,22 +77,22 @@ function goleadorEquipo() {
 function jugarClasico() {
   if (equipo.titulares.filter(Boolean).length < 11 || msProximoClasico() > 0) return;
   const r = rivalClasico();
-  const tuyo = { n: "Tu Central", c: "Tu Central", ovr: mediaEquipo(), col: ["#0a3a8c", "#ffd200"], usuario: true };
+  const tuyo = equipoDelClub();
   const rival = { n: `${r.n} ${r.a}`, c: `${r.n} '${String(r.a).slice(2)}`, ovr: r.ovr, col: ["#d71920", "#111111"], f: r.f };
-  const ga = poisson(1.25 * Math.exp((tuyo.ovr - rival.ovr) / 12));
-  const gb = poisson(1.25 * Math.exp((rival.ovr - tuyo.ovr) / 12));
-  const mins = (n) => { const s = new Set(); while (s.size < n) s.add(1 + Math.floor(Math.random() * 90)); return [...s].sort((x, y) => x - y); };
-  const golesA = mins(ga).map((min) => ({ min, quien: goleadorEquipo() }));
-  const golesB = mins(gb).map((min) => ({ min, quien: goleadorRival(rival) }));
+  const partido = jugarPartidoLiga({ a: tuyo, b: rival });
+  const { ga, gb, golesA, golesB } = partido;
   const res = ga > gb ? "G" : ga === gb ? "E" : "P";
+  registrarEvento("partido", { modo: "clasico", gano: res === "G", recibidos: gb, titulares: titularesClub(), quimica: quimicaClub().total });
   clasico[res]++;
   clasico.ultimo = Date.now();
   clasico.rival = null; // el próximo clásico es contra otro Newell's al azar
   guardarClasico();
   const premio = PREMIO_CLASICO[res];
   if (premio) regalarSobres(premio);
-  mostrarResultadoClasico({ tuyo, rival, ga, gb, golesA, golesB, res, premio });
+  registrarEvento("clasico", { res });
+  if (typeof marcarSemanaClasico === "function") marcarSemanaClasico(); // los Héroes del clásico salen más por 24 h
   dibujarClasico();
+  relatarPartido(partido, "Clásico rosarino").then(() => mostrarResultadoClasico({ tuyo, rival, ga, gb, golesA, golesB, res, premio }));
 }
 
 function mostrarResultadoClasico(m) {
@@ -109,7 +110,7 @@ function mostrarResultadoClasico(m) {
     ${m.premio ? `<p class="premio-final">🎁 Premio: ${m.premio} ${m.premio === 1 ? "sobre" : "sobres"}</p>` : ""}
     <div class="acciones"><button class="btn" id="btn-resultado-ok">Cerrar</button>${m.premio ? `<button class="btn principal" id="btn-resultado-sobres">Abrir sobres</button>` : ""}</div>`;
   $("#resultado-caja").querySelectorAll(".escudito img").forEach((img) => (img.src = LOGO));
-  $("#btn-resultado-ok").onclick = () => $("#resultado").classList.remove("abierto");
+  $("#btn-resultado-ok").onclick = () => { $("#resultado").classList.remove("abierto"); if (typeof mostrarEvolucionPendiente === "function") mostrarEvolucionPendiente(); };
   if ($("#btn-resultado-sobres")) $("#btn-resultado-sobres").onclick = () => { $("#resultado").classList.remove("abierto"); abrirPantallaSobres(); };
   $("#resultado").classList.add("abierto");
 }

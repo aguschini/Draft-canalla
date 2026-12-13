@@ -1,7 +1,7 @@
 // Hace que el juego funcione sin internet.
 // Con conexión siempre baja la versión nueva (así los cambios llegan solos); sin conexión usa la guardada.
 const CACHE = "draft-canalla";
-const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./juego.js", "./sobres.js", "./equipo.js", "./playoffs.js", "./sbc.js", "./clasico.js", "./compartir.js", "./datos.js", "./iconos.js", "./logo.js",
+const ARCHIVOS = ["./", "./index.html", "./estilos.css", "./juego.js", "./sobres.js", "./equipo.js", "./playoffs.js", "./sbc.js", "./clasico.js", "./compartir.js", "./quimica.js", "./stats.js", "./motor.js", "./objetivos.js", "./diario.js", "./torneos.js", "./promos.js", "./evoluciones.js", "./avisos.js", "./fatal.js", "./datos.js", "./iconos.js", "./logo.js",
   "./manifest.webmanifest", "./iconos/icono-192.png", "./iconos/icono-512.png"];
 
 self.addEventListener("install", (e) => {

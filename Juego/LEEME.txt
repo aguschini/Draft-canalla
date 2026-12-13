@@ -129,3 +129,84 @@ POSICIONES_MANUALES dentro de generar_datos.py, salen solo en su puesto.
 
 PUBLICARLO EN INTERNET (gratis)
 Subí la carpeta a GitHub Pages, Netlify (arrastrar y soltar) o Vercel.
+
+NOVEDADES (química, monedas, torneos y relato)
+QUÍMICA (quimica.js)
+- Cada titular suma de 0 a 3 (◆): +1 si juega en su posición natural, +1 si comparte año con otro titular,
+  +1 si hay al menos 2 más de su misma década. En posición roja queda en 0. Íconos y héroes arrancan con +1.
+- Química del equipo (máx. 33): 14+ = +1, 22+ = +2, 30+ = +3 a la fuerza en los partidos (no cambia la media).
+ESTADÍSTICAS (stats.js)
+- Cada carta muestra PJ, goles y asistencias de esa temporada. Tocá una carta del álbum para ver su ficha completa.
+- En el draft, el botón "Ver stats" muestra u oculta las estadísticas en las opciones.
+MONEDAS Y TIENDA (sobres.js)
+- Siguen los 10 sobres gratis por hora y se suma una tienda: Plata+ 600, Oro 1.500, Héroes 4.000, Ícono Baby 15.000.
+- "Vender repetidas" en Colección: deja 1 copia de cada carta y cobra el resto.
+- Playoffs del draft: 150 (octavos), 300 (cuartos), 600 (semis), 1.000 (final), 2.000 + 3 sobres (campeón).
+OBJETIVOS (objetivos.js)
+- 17 metas (abrir sobres, ganar playoffs, clásicos, SBC, Libertadores, temporada...) con premio en monedas o sobres.
+DRAFT DEL DÍA (diario.js)
+- Es un desafío dentro del draft normal: al elegir la formación aparece el botón "📅 Draft del día" con
+  3 requisitos (jugadores de una temporada o década, íconos, héroes, cartas oro, media, química, sin bronces...).
+- Son los mismos para todos ese día. La dificultad (Fácil, Media, Difícil, Leyenda) define el premio:
+  500 monedas / 1.000 + Sobre Plata+ / 2.000 + Sobre Oro / 4.000 + Sobre de Héroes. Se cobra una vez por día,
+  al completar un draft que cumpla todo (o después, si cambiás jugadores de lugar y lo cumplís). Solo cuentan los 11 titulares.
+QUÍMICA EN EL DRAFT
+- Tocando "Química x/33" debajo de la cancha se abre la explicación (en PC también está en el texto de ayuda).
+ESTADÍSTICAS DEL PLANTEL
+- En el draft, el botón "📊 Estadísticas" muestra las stats de todos los jugadores elegidos; tocando uno se abre su ficha.
+COPA LIBERTADORES (torneos.js)
+- Con tu equipo del Squad Builder contra campeones de América. 4 grupos de 4 ida y vuelta, pasan 2;
+  cuartos, semis y final (penales si hay empate). Premios de 300 a 5.000 monedas + 3 sobres.
+TEMPORADA (torneos.js)
+- Liga de 10 equipos (vos, un Newell's y 8 históricos), todos contra todos, 9 fechas, con empates y tabla.
+  Premio por posición: 4.000 al campeón, 2.000 el 2.º, 1.200 el 3.º...
+RELATO EN VIVO (motor.js)
+- Playoffs, clásico, Libertadores y temporada se juegan minuto a minuto con relato (goles, atajadas,
+  tarjetas). Botón "Saltar" para ver el resultado directo.
+JUGAR CON EL DRAFT (playoffs.js / torneos.js)
+- Al terminar un draft aparece "Jugar" y elegís la modalidad: Playoffs históricos (todo el cuadro con ese draft)
+  o Libertadores del Draft (UN solo partido con ese draft). Cada draft se usa para una sola modalidad.
+- Libertadores del Draft: misma copa y premios que la del club, pero cada fecha (y cada ronda de la llave) se juega
+  con un draft nuevo. Se guarda aparte de la Libertadores del Squad Builder.
+NOMBRES REPETIDOS
+- "Alan Rodríguez" del Excel se separa por temporada (RENOMBRES_ANIO en generar_datos.py): 2023-2024 es
+  Coyote Rodríguez (lateral paraguayo, LI/MI); 2026 es Alan Rodríguez (volante uruguayo, MC/MCD/MCO, 74 con +9 de ajuste).
+- Las cartas viejas "Alan Rodríguez 2023/2024" de la colección y del Squad Builder pasan solas a Coyote Rodríguez.
+PROMOS (promos.js)
+- 405 cartas especiales que comparten persona con la carta común/ícono/héroe del jugador (no se puede repetir
+  a la misma persona). Lista y medias en DEF_PROMOS (para cambiar una media, editá el bonus o la media final).
+  · Héroes del clásico (12, temporada +4) · Campeones (46: Copa Argentina 2018, Copa de la Liga 2023,
+    Liga 2025 y Supercopa Internacional 2026, +3) · Momentos (12) · Cantera (16) · Regreso a casa (19)
+  · Equipo de la temporada / TOTS (27 temporadas x 11, +2; TOTS en el mismo archivo)
+  · Aniversario (5, solo el 24/12)
+- Salen en sobres (~1 cada 10), en el draft (~6% por puesto), en la tienda (Sobre de Promos 6.000 y
+  Sobre TOTS de la semana 5.000), en SBC nuevos (Campeones de cada título, Semana del clásico, Momento histórico)
+  y en objetivos nuevos. Después de jugar un clásico, los Héroes del clásico salen el triple por 24 h.
+- Promos de fecha: 19/12 Día de la Palomita (sobre gratis con un Momento del 19/12: Poy, Jorge González,
+  Da Silva o Carbonari) y 24/12 Aniversario (sobre gratis con una carta Aniversario y un ícono). Uno por año.
+EVOLUCIONES (evoluciones.js)
+- Menú > Evoluciones. Elegís una carta que cumpla los requisitos y la mejorás cumpliendo tareas
+  (partidos de Temporada, Libertadores o clásico con la carta de titular en el Squad Builder, draft del día, playoffs).
+- 6 caminos: Pibe de barrio (+8), Motor del medio (+6), Nueve de área (+5), Muralla canalla (+4), Años 2000 (+5)
+  y Joya de la cantera (+6, para cartas de Cantera). Una activa a la vez y cada una se completa una sola vez.
+- La carta evolucionada reemplaza a la original en la colección y en el Squad Builder.
+SQUAD BUILDER: SACAR UN JUGADOR
+- Tocá un jugador: aparece una ✕ roja en su carta y el botón "✕ Sacar a ..." debajo de la cancha.
+  Cualquiera de los dos lo saca y deja el puesto vacío (el resto del equipo queda igual).
+AVISOS DEL JUEGO (avisos.js)
+- Las preguntas (nuevo draft, comprar, vender, canjear SBC, vaciar equipo, evoluciones, respaldo) y los mensajes
+  ya no usan las ventanas del navegador: son ventanas con el diseño del juego. Esc cancela y Enter acepta.
+- Los premios de objetivos sin sobre se avisan con un cartelito abajo que se va solo.
+SOBRE ORO Y PLATA+: CARTAS ESPECIALES
+- Sobre Oro: 3% ícono, 6% héroe, 10% promo (cada chance por separado). Sobre Plata+: 1,5% / 3% / 5%.
+  Se cambian en CHANCE_ESPECIAL (sobres.js). Vale también para los Sobres Oro/Plata+ de premio.
+MODO FATAL (fatal.js)
+- Duelo de cartas por turnos. Cada carta tiene ⚔ ataque y 🛡 defensa (salen de sus stats; arqueros: defensa con
+  sus stats de arquero). Íconos, héroes y promos tienen un plus. Se ven en la ficha de cada carta.
+- 10 turnos alternados (5 ataques por lado). El que ataca elige carta; el otro responde con una defensora.
+  Ataque mayor que defensa = gol. Cada carta se usa una vez por partido. Empate: penales.
+- Draft Fatal: con un draft terminado (botón Jugar > ⚡ Draft Fatal). 4 partidos contra rivales de 70, 74, 78 y 81.
+  Premio por victorias: 100 / 300 / 700 / 1.500 / 3.000 monedas + Sobre de Promos si ganás los 4.
+- Fatal con tu club: con los titulares del Squad Builder y un tope de media que rota cada semana
+  (sin tope, 78, 81, 84, 87). 3 series con premio por día: 150 a 3.500 monedas + un Momento si ganás los 4.
+- Menú > ⚡ Modo Fatal. Valores en fatal.js (MEDIAS_RIVAL_DRAFT, PREMIO_FATAL_*, TOPES_SEMANA).

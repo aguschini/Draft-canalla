@@ -7,7 +7,9 @@ const SOBRES_MAX = 10;                 // 10 sobres por hora:
 const MS_POR_SOBRE = 6 * 60 * 1000;    // se recupera 1 cada 6 minutos, hasta 10 guardados
 const CLAVE_GUARDADO = "draftCanalla.coleccion.v1";
 // Jugadores que se unificaron en la base: las cartas viejas pasan al nombre nuevo
-const RENOMBRES_CARTAS = { "Franco Farías": "Franco Frías" };
+const RENOMBRES_CARTAS = { "Franco Farías": "Franco Frías", "Marco Rubén": "Marco Ruben" };
+// Renombres de una sola carta (mismo nombre, otro jugador): "id viejo": "id nuevo"
+const RENOMBRES_ID = { "Alan Rodríguez|2023": "Coyote Rodríguez|2023", "Alan Rodríguez|2024": "Coyote Rodríguez|2024" };
 
 // Probabilidad de cada nivel por carta. Dentro de cada nivel, las de más media salen menos.
 const PROB_NIVEL = { bronce: 0.62, plata: 0.30, oro: 0.08 };
@@ -22,14 +24,16 @@ const CARTA_POR_ID = Object.fromEntries(CARTAS.map((c) => [c.id, c]));
 // Íconos: las 3 versiones de cada uno también se coleccionan
 const CARTAS_ICONO = ICONOS.flatMap((ic) => [0, 1, 2].map((k) => cartaIcono(ic, k)));
 const CARTAS_HEROE = HEROES.map(cartaHeroe);
-CARTAS.push(...CARTAS_ICONO, ...CARTAS_HEROE);
-[...CARTAS_ICONO, ...CARTAS_HEROE].forEach((c) => (CARTA_POR_ID[c.id] = c));
+// Promos (promos.js) y cartas evolucionadas (evoluciones.js) también se coleccionan
+const CARTAS_EVO = typeof cartasEvolucionadas === "function" ? cartasEvolucionadas() : [];
+CARTAS.push(...CARTAS_ICONO, ...CARTAS_HEROE, ...CARTAS_PROMO, ...CARTAS_EVO);
+[...CARTAS_ICONO, ...CARTAS_HEROE, ...CARTAS_PROMO, ...CARTAS_EVO].forEach((c) => (CARTA_POR_ID[c.id] = c));
 const PROB_ICONO_SOBRE = 1 / 30; // chance de que un sobre traiga un ícono
 const PROB_HEROE_SOBRE = 1 / 20; // chance de que un sobre traiga un héroe
 
 const POR_NIVEL = { bronce: [], plata: [], oro: [] };
 CARTAS.forEach((c) => {
-  if (c.icono || c.heroe) return;
+  if (esEspecial(c)) return;
   const nv = nivel(c.val);
   c.peso = Math.exp(-Math.max(0, c.val - PISO_NIVEL[nv]) / RAREZA_DENTRO[nv]);
   POR_NIVEL[nv].push(c);
@@ -39,6 +43,7 @@ CARTAS.forEach((c) => {
 let coleccion = cargarColeccion();
 
 function idActual(id) {
+  if (RENOMBRES_ID[id]) return RENOMBRES_ID[id];
   const [n, anio] = String(id).split("|");
   return RENOMBRES_CARTAS[n] ? `${RENOMBRES_CARTAS[n]}|${anio}` : id;
 }
@@ -52,6 +57,7 @@ function cargarColeccion() {
     sobres: Number.isFinite(datos.sobres) ? datos.sobres : SOBRES_MAX,
     desde: Number.isFinite(datos.desde) ? datos.desde : Date.now(),
     abiertos: Number.isFinite(datos.abiertos) ? datos.abiertos : 0,
+    monedas: Number.isFinite(datos.monedas) ? datos.monedas : 0,
   };
 }
 
@@ -114,11 +120,13 @@ function abrirSobre() {
   if (coleccion.sobres >= SOBRES_MAX) coleccion.desde = Date.now(); // empieza a correr el reloj
   coleccion.sobres -= 1;
   coleccion.abiertos += 1;
+  if (typeof registrarEvento === "function") registrarEvento("sobre");
   const ids = new Set();
   const cartas = [];
   const especiales = [];
   if (Math.random() < PROB_ICONO_SOBRE) especiales.push(sortearIcono());
   if (Math.random() < PROB_HEROE_SOBRE) especiales.push(CARTAS_HEROE[Math.floor(Math.random() * CARTAS_HEROE.length)]);
+  if (Math.random() < PROB_PROMO_SOBRE) especiales.push(sortearPromo());
   while (cartas.length < CARTAS_POR_SOBRE) {
     const c = especiales.length ? especiales.shift() : sortearCarta(ids);
     ids.add(c.id);
@@ -128,17 +136,35 @@ function abrirSobre() {
   }
   guardarColeccion();
   // De menor a mayor: la mejor carta se revela al final
-  const rango = (c) => (c.icono ? 2 : c.heroe ? 1 : 0);
-  return cartas.sort((a, b) => rango(a) - rango(b) || a.val - b.val);
+  return cartas.sort((a, b) => rangoCarta(a) - rangoCarta(b) || a.val - b.val);
 }
 
 // ---------- pantalla de sobres ----------
 let vista = { pestana: "coleccion", mostrar: "tengo", pos: "", niv: "", texto: "", limite: 60 };
 let reloj = null;
 
+// Promo del día (19/12 Palomita, 24/12 Aniversario): un sobre gratis por año
+function dibujarPromoFecha() {
+  const el = $("#promo-fecha");
+  const p = promoDeHoy();
+  if (!p) { el.hidden = true; return; }
+  const cobrada = promoFechaCobrada(p);
+  el.hidden = false;
+  el.innerHTML = `<div><b>📅 Hoy: ${esc(p.nombre)}</b><small>${esc(p.texto)}</small></div>
+    ${cobrada ? `<span class="objetivo-estado">✓ Ya lo abriste</span>` : `<button class="btn principal" id="btn-promo-fecha">Abrir ${esc(NOMBRE_PREMIO[p.premio])} gratis</button>`}`;
+  if ($("#btn-promo-fecha")) $("#btn-promo-fecha").onclick = () => {
+    marcarPromoFecha(p);
+    const cartas = sumarALaColeccion(generarPremio(p.premio));
+    alCerrarApertura = () => { dibujarPromoFecha(); dibujarProgresoSobres(); };
+    mostrarApertura(cartas, NOMBRE_PREMIO[p.premio]);
+  };
+}
+
 function abrirPantallaSobres() {
   mostrarPantalla("pantalla-sobres");
+  dibujarPromoFecha();
   dibujarSobres();
+  dibujarTienda();
   dibujarProgresoSobres();
   clearInterval(reloj);
   reloj = setInterval(() => {
@@ -175,7 +201,8 @@ function resumenColeccion() {
   const tengo = (c) => (coleccion.cartas[c.id] || 0) > 0;
   const conseguidas = CARTAS.filter(tengo).length;
   const niveles = `<span class="chip nivel-icono">${CARTAS_ICONO.filter(tengo).length}/${CARTAS_ICONO.length}</span>` +
-    `<span class="chip nivel-heroe">${CARTAS_HEROE.filter(tengo).length}/${CARTAS_HEROE.length}</span>` + ["oro", "plata", "bronce"].map(
+    `<span class="chip nivel-heroe">${CARTAS_HEROE.filter(tengo).length}/${CARTAS_HEROE.length}</span>` +
+    `<span class="chip nivel-promo">${CARTAS_PROMO.filter(tengo).length}/${CARTAS_PROMO.length}</span>` + ["oro", "plata", "bronce"].map(
     (nv) => `<span class="chip nivel-${nv}">${POR_NIVEL[nv].filter(tengo).length}/${POR_NIVEL[nv].length}</span>`
   ).join("");
   const repetidas = Object.values(coleccion.cartas).reduce((s, x) => s + Math.max(0, x - 1), 0);
@@ -198,7 +225,7 @@ function dibujarAlbum() {
     else if (vista.mostrar === "tengo" && !n) return false;
     else if (vista.mostrar === "faltan" && n) return false;
     if (vista.pos && lineaDe(c) !== vista.pos) return false;
-    if (vista.niv && nivelCarta(c) !== vista.niv) return false;
+    if (vista.niv && (vista.niv === "promo" ? !c.promo : nivelCarta(c) !== vista.niv)) return false;
     if (texto && !c.n.toLowerCase().includes(texto) && String(c.anio) !== texto) return false;
     return true;
   }).sort((a, b) => b.val - a.val || a.n.localeCompare(b.n) || a.anio - b.anio);
@@ -214,6 +241,7 @@ function dibujarAlbum() {
   }
   cont.innerHTML = lista.slice(0, vista.limite).map((c) => cartaAlbumHTML(c, coleccion.cartas[c.id] || 0)).join("");
   cont.querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
+  cont.querySelectorAll(".carta[data-id]").forEach((el) => (el.onclick = () => abrirFichaCarta(CARTA_POR_ID[el.dataset.id])));
   const resto = lista.length - vista.limite;
   $("#btn-mas-cartas").hidden = resto <= 0;
   $("#btn-mas-cartas").textContent = `Mostrar más (${resto})`;
@@ -221,7 +249,7 @@ function dibujarAlbum() {
 
 function cartaAlbumHTML(c, cantidad) {
   const falta = cantidad === 0;
-  return `<div class="carta chica nivel-${nivelCarta(c)}${falta ? " falta" : ""}">${cartaHTML(c).replace(`src="${LOGO}"`, "")}${
+  return `<div class="carta chica nivel-${nivelCarta(c)}${falta ? " falta" : ""}" data-id="${esc(c.id)}">${cartaHTML(c).replace(`src="${LOGO}"`, "")}${
     cantidad > 1 ? `<span class="copias">×${cantidad}</span>` : ""}</div>`;
 }
 
@@ -237,6 +265,9 @@ function sumarALaColeccion(cartas) {
   return res;
 }
 
+// Orden de revelado: comunes, héroes, promos, íconos
+const rangoCarta = (c) => (c.icono ? 3 : c.promo ? 2 : c.heroe ? 1 : 0);
+
 function sortearDeNivel(nv, excluir) {
   const lista = POR_NIVEL[nv].filter((c) => !excluir.has(c.id));
   const total = lista.reduce((s, c) => s + c.peso, 0);
@@ -247,15 +278,45 @@ function sortearDeNivel(nv, excluir) {
 
 // tipo: "plata" (9 de plata o mejor, 1 oro asegurado) · "oro" (9 oro) · "heroe" (1 héroe + 8 oro/plata)
 //       "icono-baby" / "icono-medio" / "icono-prime" (1 ícono de esa versión) · "carta:<id>" (una carta puntual)
+// Chance de que un Sobre Oro / Plata+ traiga un ícono, un héroe o una promo (cada una por separado)
+const CHANCE_ESPECIAL = {
+  oro: { icono: 0.03, heroe: 0.06, promo: 0.10 },
+  plata: { icono: 0.015, heroe: 0.03, promo: 0.05 },
+};
+
 function generarPremio(tipo) {
   const ids = new Set();
   const tomar = (c) => { ids.add(c.id); return c; };
   if (tipo.startsWith("carta:")) return [CARTA_POR_ID[tipo.slice(6)]];
+  const relleno = (out, n, pOro = 0.5) => { while (out.length < n) out.push(tomar(sortearDeNivel(Math.random() < pOro ? "oro" : "plata", ids))); return out; };
+  const ordenar = (out) => out.sort((a, b) => rangoCarta(a) - rangoCarta(b) || a.val - b.val);
+  // "promo:<tipo>[:<año>]": una carta puntual de esa promo
+  if (tipo.startsWith("promo:")) {
+    const [, pr, anio] = tipo.split(":");
+    return [sortearPromo((c) => c.promo === pr && (!anio || c.anio === Number(anio)))];
+  }
+  if (tipo === "promo") return ordenar(relleno([sortearPromo()], 9));
+  if (tipo === "tots") { const a = anioTotsDeLaSemana(); return ordenar(relleno([sortearPromo((c) => c.promo === "tots" && c.anio === a)], 9)); }
+  if (tipo === "palomita") {
+    const del19 = CARTAS_PROMO.filter((c) => c.promo === "momento" && ["Aldo Poy", "Jorge González", "Rubén Da Silva", "Petaco Carbonari"].includes(c.n));
+    return ordenar(relleno([azar(del19)], 9, 1));
+  }
+  if (tipo === "aniversario") {
+    const an = azar(CARTAS_PROMO.filter((c) => c.promo === "aniversario"));
+    return ordenar(relleno([an, sortearIcono()], 9, 1));
+  }
   if (tipo.startsWith("icono-")) {
     const k = { "icono-baby": 0, "icono-medio": 1, "icono-prime": 2 }[tipo];
     return [cartaIcono(ICONOS[Math.floor(Math.random() * ICONOS.length)], k)];
   }
   const out = [];
+  // Sobre Oro y Plata+: chances bajas de traer alguna carta especial
+  const extra = CHANCE_ESPECIAL[tipo];
+  if (extra) {
+    if (Math.random() < extra.icono) out.push(sortearIcono());
+    if (Math.random() < extra.heroe) out.push(CARTAS_HEROE[Math.floor(Math.random() * CARTAS_HEROE.length)]);
+    if (Math.random() < extra.promo) out.push(sortearPromo());
+  }
   if (tipo === "oro") while (out.length < 9) out.push(tomar(sortearDeNivel("oro", ids)));
   if (tipo === "plata") {
     out.push(tomar(sortearDeNivel("oro", ids)));
@@ -265,13 +326,82 @@ function generarPremio(tipo) {
     out.push(CARTAS_HEROE[Math.floor(Math.random() * CARTAS_HEROE.length)]);
     while (out.length < 9) out.push(tomar(sortearDeNivel(Math.random() < 0.4 ? "oro" : "plata", ids)));
   }
-  const rango = (c) => (c.icono ? 2 : c.heroe ? 1 : 0);
-  return out.sort((a, b) => rango(a) - rango(b) || a.val - b.val);
+  return ordenar(out);
 }
 
 const NOMBRE_PREMIO = { plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
-  "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado" };
-const nombrePremio = (tipo) => (tipo.startsWith("carta:") ? CARTA_POR_ID[tipo.slice(6)].n + (CARTA_POR_ID[tipo.slice(6)].icono ? ` (Ícono ${CARTA_POR_ID[tipo.slice(6)].version})` : " (Héroe)") : NOMBRE_PREMIO[tipo]);
+  "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado",
+  promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario" };
+const nombrePremio = (tipo) => (tipo.startsWith("promo:") ? `Carta ${PROMOS[tipo.split(":")[1]].nombre}${tipo.split(":")[2] ? " " + tipo.split(":")[2] : ""}`
+  : tipo.startsWith("carta:") ? CARTA_POR_ID[tipo.slice(6)].n + (CARTA_POR_ID[tipo.slice(6)].icono ? ` (Ícono ${CARTA_POR_ID[tipo.slice(6)].version})` : " (Héroe)") : NOMBRE_PREMIO[tipo]);
+
+// ---------- monedas y tienda ----------
+const fmtMonedas = (n) => n.toLocaleString("es-AR");
+
+function sumarMonedas(n) {
+  coleccion.monedas = (coleccion.monedas || 0) + n;
+  guardarColeccion();
+  dibujarMonedas();
+  if (typeof registrarEvento === "function") registrarEvento("monedas", { n });
+}
+
+function dibujarMonedas() {
+  document.querySelectorAll(".saldo-monedas").forEach((el) => (el.textContent = fmtMonedas(coleccion.monedas || 0)));
+}
+
+const TIENDA = [
+  { tipo: "plata", precio: 600, desc: "9 cartas de plata o mejor, 1 oro asegurado · chance baja de especiales" },
+  { tipo: "oro", precio: 1500, desc: "9 cartas de oro · chance de ícono, héroe o promo" },
+  { tipo: "heroe", precio: 4000, desc: "1 Héroe asegurado + 8 de oro o plata" },
+  { tipo: "promo", precio: 6000, desc: "1 carta de promo asegurada + 8 de oro o plata" },
+  { tipo: "tots", precio: 5000, desc: "1 TOTS de la temporada de la semana + 8 de oro o plata" },
+  { tipo: "icono-baby", precio: 15000, desc: "1 Ícono Baby al azar" },
+];
+
+function dibujarTienda() {
+  $("#tienda").innerHTML = TIENDA.map((t) => `
+    <button class="tienda-item tienda-${t.tipo}" data-tipo="${t.tipo}"${(coleccion.monedas || 0) < t.precio ? " disabled" : ""}>
+      <span class="tienda-sobre"></span>
+      <b>${esc(NOMBRE_PREMIO[t.tipo])}</b>
+      <small>${esc(t.tipo === "tots" ? t.desc.replace("de la semana", `${anioTotsDeLaSemana()}`) : t.desc)}</small>
+      <span class="tienda-precio">🪙 ${fmtMonedas(t.precio)}</span>
+    </button>`).join("");
+  document.querySelectorAll(".tienda-item").forEach((b) => (b.onclick = () => comprar(b.dataset.tipo)));
+  dibujarMonedas();
+}
+
+async function comprar(tipo) {
+  const t = TIENDA.find((x) => x.tipo === tipo);
+  if (!t || (coleccion.monedas || 0) < t.precio) return;
+  if (!(await confirmar(`${t.desc}. Te quedan 🪙 ${fmtMonedas((coleccion.monedas || 0) - t.precio)}.`, { titulo: `¿Comprar ${NOMBRE_PREMIO[tipo]} por 🪙 ${fmtMonedas(t.precio)}?`, si: "Comprar" }))) return;
+  if ((coleccion.monedas || 0) < t.precio) return;
+  coleccion.monedas -= t.precio;
+  const cartas = sumarALaColeccion(generarPremio(tipo));
+  if (typeof registrarEvento === "function") registrarEvento("compra", { tipo });
+  dibujarTienda();
+  alCerrarApertura = () => { dibujarTienda(); dibujarProgresoSobres(); };
+  mostrarApertura(cartas, NOMBRE_PREMIO[tipo]);
+}
+
+// Precio de venta de una carta repetida
+function precioVenta(c) {
+  if (c.icono) return [2000, 3500, 6000][VERSIONES.indexOf(c.version)];
+  if (c.heroe) return 800;
+  if (c.promo) return PROMOS[c.promo].venta + Math.max(0, c.val - 80) * 40;
+  const nv = nivel(c.val);
+  return nv === "oro" ? 100 + (c.val - 75) * 15 : nv === "plata" ? 40 : 15;
+}
+
+async function venderRepetidas() {
+  const extras = Object.entries(coleccion.cartas).filter(([id, n]) => n > 1 && CARTA_POR_ID[id]);
+  if (!extras.length) return avisar("No tenés cartas repetidas para vender.");
+  const copias = extras.reduce((s, [, n]) => s + n - 1, 0);
+  const total = extras.reduce((s, [id, n]) => s + (n - 1) * precioVenta(CARTA_POR_ID[id]), 0);
+  if (!(await confirmar(`Te quedás con 1 de cada una. Recibís 🪙 ${fmtMonedas(total)}.`, { titulo: `¿Vender ${copias} cartas repetidas?`, si: "Vender" }))) return;
+  extras.forEach(([id]) => (coleccion.cartas[id] = 1));
+  sumarMonedas(total);
+  dibujarAlbum();
+}
 
 // ---------- apertura animada ----------
 let sobreActual = [];
@@ -281,6 +411,7 @@ function mostrarApertura(dadas = null, titulo = "") {
   const cartas = dadas || abrirSobre();
   if (!cartas) return;
   modoApertura = dadas ? "premio" : "sobre";
+  if (dadas && dadas.length > 1 && typeof registrarEvento === "function") registrarEvento("sobre"); // sobres comprados o de premio también cuentan
   tituloPremio = titulo;
   sobreActual = cartas.map((c) => ({ ...c, vista: false }));
   dibujarSobres();
@@ -297,7 +428,7 @@ function mostrarApertura(dadas = null, titulo = "") {
 let tituloPremio = "";
 
 // Cartas que merecen walkout: íconos, héroes y oro de 86 o más
-const tieneWalkout = (c) => c.icono || c.heroe || c.val >= 86;
+const tieneWalkout = (c) => esEspecial(c) || c.val >= 86;
 let revelando = Promise.resolve();
 
 function revelar(i) {
@@ -309,7 +440,7 @@ function revelar(i) {
     c.vista = true;
     const viejo = document.querySelector(`#apertura-cartas [data-i="${i}"]`);
     const nueva = document.createElement("div");
-    nueva.className = `carta revelada nivel-${nivelCarta(c)}${c.val >= 80 || c.icono || c.heroe ? " estrella" : ""}`;
+    nueva.className = `carta revelada nivel-${nivelCarta(c)}${c.val >= 80 || esEspecial(c) ? " estrella" : ""}`;
     nueva.dataset.i = i;
     nueva.innerHTML = cartaHTML(c) + (c.nueva ? `<span class="etiqueta-nueva">NUEVA</span>` : `<span class="etiqueta-repe">REPE</span>`);
     if (viejo) viejo.replaceWith(nueva);
@@ -330,8 +461,8 @@ async function revelarTodas() {
 function walkout(c) {
   return new Promise((listo) => {
     const w = $("#walkout");
-    const tipo = c.icono ? (c.version === "Prime" ? "prime" : "icono") : c.heroe ? "heroe" : "oro";
-    const rotulo = c.icono ? `ÍCONO ${c.version.toUpperCase()}` : c.heroe ? "HÉROE" : "ORO";
+    const tipo = c.icono ? (c.version === "Prime" ? "prime" : "icono") : c.heroe ? "heroe" : c.promo ? "promo wk-" + c.promo : "oro";
+    const rotulo = c.icono ? `ÍCONO ${c.version.toUpperCase()}` : c.heroe ? "HÉROE" : c.promo ? PROMOS[c.promo].nombre.toUpperCase() : "ORO";
     w.className = `walkout abierto wk-${tipo}`;
     w.innerHTML = `
       <div class="wk-rayos"></div>
@@ -385,7 +516,7 @@ let alCerrarApertura = null;
 
 // ---------- respaldo (pasar la colección a otro dispositivo) ----------
 function codigoRespaldo() {
-  const datos = JSON.stringify({ cartas: coleccion.cartas, abiertos: coleccion.abiertos });
+  const datos = JSON.stringify({ cartas: coleccion.cartas, abiertos: coleccion.abiertos, monedas: coleccion.monedas });
   return "DC1-" + btoa(unescape(encodeURIComponent(datos)));
 }
 
@@ -401,6 +532,7 @@ function importarRespaldo(codigo) {
     }
     coleccion.cartas = cartas;
     coleccion.abiertos = Number.isFinite(datos.abiertos) ? datos.abiertos : coleccion.abiertos;
+    if (Number.isFinite(datos.monedas)) coleccion.monedas = datos.monedas;
     guardarColeccion();
     return Object.keys(cartas).length;
   } catch (e) {
@@ -432,6 +564,8 @@ document.addEventListener("DOMContentLoaded", () => {
   filtro("#filtro-texto", "texto");
   $("#btn-mas-cartas").onclick = () => { vista.limite += 120; dibujarAlbum(); };
 
+  $("#btn-vender").onclick = venderRepetidas;
+  dibujarMonedas();
   $("#btn-respaldo").onclick = () => {
     $("#respaldo-codigo").value = codigoRespaldo();
     $("#respaldo-msj").textContent = "";
@@ -442,10 +576,10 @@ document.addEventListener("DOMContentLoaded", () => {
     try { await navigator.clipboard.writeText($("#respaldo-codigo").value); $("#respaldo-msj").textContent = "Código copiado."; }
     catch (e) { $("#respaldo-codigo").select(); $("#respaldo-msj").textContent = "Seleccionalo y copialo a mano."; }
   };
-  $("#btn-importar").onclick = () => {
+  $("#btn-importar").onclick = async () => {
     const codigo = $("#respaldo-importar").value;
     if (!codigo.trim()) return ($("#respaldo-msj").textContent = "Pegá un código primero.");
-    if (!confirm("Esto reemplaza la colección de este dispositivo por la del código. ¿Seguir?")) return;
+    if (!(await confirmar("Esto reemplaza la colección de este dispositivo por la del código.", { titulo: "¿Cargar el respaldo?", si: "Reemplazar", peligro: true }))) return;
     const n = importarRespaldo(codigo);
     $("#respaldo-msj").textContent = n < 0 ? "El código no es válido." : `Listo: se cargaron ${n} cartas.`;
     if (n >= 0) { $("#respaldo-codigo").value = codigoRespaldo(); dibujarAlbum(); if (typeof limpiarEquipo === "function") limpiarEquipo(); }

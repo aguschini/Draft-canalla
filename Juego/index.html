@@ -17,6 +17,7 @@
       <button class="btn chico btn-menu" id="btn-menu" title="Volver al menú principal">☰ Menú</button>
       <button class="marca" id="btn-inicio" title="Volver al menú principal"><img class="escudo" alt="Rosario Central"> <span class="marca-texto">Draft Canalla</span></button>
     </div>
+    <span class="monedas-barra" title="Tus monedas">🪙 <span class="saldo-monedas">0</span></span>
     <div class="progreso" id="progreso">
       <span class="val-equipo" title="Promedio de titulares y suplentes">Equipo <span class="val-num" id="val-equipo">–</span></span>
       <span id="progreso-texto">0 / 23</span>
@@ -31,31 +32,66 @@
       <h1>Draft Canalla</h1>
       <p>Armá tu plantel con jugadores de Rosario Central del siglo XXI.<br>
         11 titulares, 7 suplentes y 5 reservas.</p>
-      <div class="modos">
-        <div class="modo">
-          <button class="btn principal" id="btn-continuar" hidden>Continuar draft</button>
-          <button class="btn principal" id="btn-empezar">Jugar FUT Draft</button>
-          <small>Armá un plantel de 23</small>
+      <div class="menu-secciones">
+        <div class="menu-seccion">
+          <h3>Draft</h3>
+          <div class="modos">
+            <div class="modo">
+              <button class="btn principal" id="btn-continuar" hidden>Continuar draft</button>
+              <button class="btn principal" id="btn-empezar">Jugar FUT Draft</button>
+              <small>23 jugadores, draft del día y después elegís qué jugar</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal fatal-boton" id="btn-fatal">⚡ Modo Fatal</button>
+              <small>Duelo de cartas: ataque contra defensa</small>
+            </div>
+          </div>
         </div>
-        <div class="modo">
-          <button class="btn principal azul" id="btn-sobres">Sobres</button>
-          <small id="inicio-sobres">Abrí sobres y conseguí cartas</small>
+        <div class="menu-seccion">
+          <h3>Tu club</h3>
+          <div class="modos">
+            <div class="modo">
+              <button class="btn principal azul" id="btn-equipo">Squad Builder</button>
+              <small>Armá tu equipo con tus cartas</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal rojinegro" id="btn-clasico">Clásico rosarino</button>
+              <small>Contra un Newell's histórico</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-libertadores">🏆 Copa Libertadores</button>
+              <small>Contra campeones de América</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-temporada">Temporada</button>
+              <small>Torneo de 10 equipos históricos</small>
+            </div>
+          </div>
         </div>
-        <div class="modo">
-          <button class="btn principal azul" id="btn-coleccion">Colección</button>
-          <small>Tu álbum: <span id="inicio-coleccion"></span></small>
-        </div>
-        <div class="modo">
-          <button class="btn principal azul" id="btn-equipo">Squad Builder</button>
-          <small>Armá tu equipo con tus cartas</small>
-        </div>
-        <div class="modo">
-          <button class="btn principal azul" id="btn-sbc">Desafíos (SBC)</button>
-          <small>Canjeá cartas por premios</small>
-        </div>
-        <div class="modo">
-          <button class="btn principal rojinegro" id="btn-clasico">Clásico rosarino</button>
-          <small>Tu equipo vs un Newell's histórico</small>
+        <div class="menu-seccion">
+          <h3>Colección</h3>
+          <div class="modos">
+            <div class="modo">
+              <button class="btn principal azul" id="btn-sobres">Sobres y tienda</button>
+              <small id="inicio-sobres">Abrí sobres y conseguí cartas</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-coleccion">Colección</button>
+              <small>Tu álbum: <span id="inicio-coleccion"></span></small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-sbc">Desafíos (SBC)</button>
+              <small>Canjeá cartas por premios</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-objetivos">🎯 Objetivos <span class="aviso-num" id="aviso-objetivos" hidden>0</span></button>
+              <small>Metas con premio</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-evoluciones">⬆ Evoluciones</button>
+              <small id="inicio-evo">Mejorá tus cartas jugando</small>
+            </div>
+          </div>
         </div>
       </div>
       <small><span id="total-jugadores"></span> jugadores en la base · 2000 a 2026</small>
@@ -72,6 +108,10 @@
   <section class="pantalla" id="pantalla-draft">
     <div class="draft">
       <div class="col-cancha">
+        <div class="herramientas-draft">
+          <button class="btn chico btn-diario-draft" id="btn-draft-diario">📅 Draft del día</button>
+          <button class="btn chico" id="btn-stats-draft">📊 Estadísticas</button>
+        </div>
         <div class="cancha">
           <div class="lineas">
             <div class="mitad"></div><div class="circulo"></div>
@@ -81,8 +121,9 @@
         </div>
         <div class="debajo-cancha">
           <span class="etiqueta-formacion" id="titulo-formacion"></span>
+          <button class="texto-quimica boton-quimica" id="quimica-draft" title="¿Cómo funciona la química?"></button>
           <div>
-            <button class="btn chico principal" id="btn-draft-playoffs" hidden>Jugar playoffs</button>
+            <button class="btn chico principal" id="btn-draft-playoffs" hidden>Jugar</button>
             <button class="btn chico" id="btn-ver-plantel" hidden>Ver plantel</button>
             <button class="btn chico" id="btn-reiniciar">Nuevo draft</button>
           </div>
@@ -94,9 +135,47 @@
         <div class="banco" id="banco-suplentes"></div>
         <h3>Reservas</h3>
         <div class="banco" id="banco-reservas"></div>
-        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro. Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3, puesto parecido) o una <b class="fuera-txt fuera-2">!</b> roja (−6, nada que ver).</p>
+        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro. Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3, puesto parecido) o una <b class="fuera-txt fuera-2">!</b> roja (−6, nada que ver).<br><br><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
       </aside>
     </div>
+  </section>
+
+  <!-- Objetivos -->
+  <section class="pantalla" id="pantalla-objetivos">
+    <h2 class="titulo-pantalla">Objetivos</h2>
+    <p class="sbc-intro">Cumplí metas y reclamá el premio. Las cartas que ya tenés también cuentan.</p>
+    <div class="objetivos-lista" id="objetivos-lista"></div>
+  </section>
+
+  <!-- Modo Fatal -->
+  <section class="pantalla" id="pantalla-fatal">
+    <h2 class="titulo-pantalla">⚡ Modo Fatal</h2>
+    <div id="fatal-contenido"></div>
+  </section>
+
+  <!-- Evoluciones -->
+  <section class="pantalla" id="pantalla-evoluciones">
+    <h2 class="titulo-pantalla">⬆ Evoluciones</h2>
+    <p class="sbc-intro">Elegí una carta tuya que cumpla los requisitos y mejorala cumpliendo tareas. Los partidos cuentan si la carta juega de titular en tu equipo del Squad Builder. Una evolución activa a la vez; cada una se completa una sola vez.</p>
+    <div class="evoluciones-lista" id="evoluciones-lista"></div>
+  </section>
+
+  <!-- Copa Libertadores -->
+  <section class="pantalla" id="pantalla-libertadores">
+    <div class="playoffs-cabecera">
+      <h2 class="titulo-pantalla" id="lib-titulo">🏆 Copa Libertadores</h2>
+      <span class="playoffs-palmares" id="lib-historial"></span>
+    </div>
+    <div id="libertadores-contenido"></div>
+  </section>
+
+  <!-- Temporada -->
+  <section class="pantalla" id="pantalla-temporada">
+    <div class="playoffs-cabecera">
+      <h2 class="titulo-pantalla">Temporada</h2>
+      <span class="playoffs-palmares" id="temp-historial"></span>
+    </div>
+    <div id="temporada-contenido"></div>
   </section>
 
   <!-- Desafíos (SBC) -->
@@ -128,7 +207,7 @@
         <div class="filtros">
           <select id="sbc-nivel" aria-label="Nivel">
             <option value="">Todos los niveles</option>
-            <option value="icono">Íconos</option><option value="heroe">Héroes</option>
+            <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="promo">Todas las promos</option><option value="promo-clasico">Héroes del clásico</option><option value="promo-campeon">Campeones</option><option value="promo-momento">Momentos</option><option value="promo-cantera">Cantera</option><option value="promo-regreso">Regreso a casa</option><option value="promo-tots">Equipo de la temporada</option><option value="promo-aniversario">Aniversario</option><option value="promo-evo">Evoluciones</option>
             <option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
           </select>
           <input id="sbc-texto" type="search" placeholder="Buscar jugador o año">
@@ -177,6 +256,56 @@
   <!-- Walkout (cartas especiales) -->
   <div class="walkout" id="walkout"></div>
 
+  <!-- Ficha de una carta (stats) -->
+  <div class="modal" id="ficha-carta">
+    <div class="modal-caja ficha-caja" id="ficha-caja"></div>
+  </div>
+
+  <!-- Elegir modalidad al terminar el draft -->
+  <div class="modal" id="elegir-modo">
+    <div class="modal-caja modo-caja">
+      <div class="modal-cabecera"><h2>¿Qué jugás con este draft?</h2><button class="cerrar" id="modo-cerrar" aria-label="Cerrar">×</button></div>
+      <div id="modo-opciones" class="modo-opciones"></div>
+    </div>
+  </div>
+
+  <!-- Draft del día (requisitos) -->
+  <div class="modal" id="modal-diario">
+    <div class="modal-caja diario-caja">
+      <div class="modal-cabecera"><h2>📅 Draft del día</h2><button class="cerrar" id="diario-cerrar" aria-label="Cerrar">×</button></div>
+      <div id="diario-contenido"></div>
+    </div>
+  </div>
+
+  <!-- Estadísticas del plantel del draft -->
+  <div class="modal" id="modal-stats-draft">
+    <div class="modal-caja stats-draft-caja">
+      <div class="modal-cabecera"><h2>📊 Estadísticas del plantel</h2><button class="cerrar" id="stats-draft-cerrar" aria-label="Cerrar">×</button></div>
+      <div id="stats-draft-contenido"></div>
+    </div>
+  </div>
+
+  <!-- Cómo funciona la química -->
+  <div class="modal" id="modal-quimica">
+    <div class="modal-caja diario-caja">
+      <div class="modal-cabecera"><h2>Química</h2><button class="cerrar" id="quimica-cerrar" aria-label="Cerrar">×</button></div>
+      <p class="ayuda-quimica"><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
+    </div>
+  </div>
+
+  <!-- Elegir carta para una evolución -->
+  <div class="modal" id="modal-evo">
+    <div class="modal-caja evo-caja">
+      <div class="modal-cabecera"><h2 id="evo-elegir-titulo">Elegí la carta</h2><button class="cerrar" id="evo-cerrar" aria-label="Cerrar">×</button></div>
+      <div class="album" id="evo-elegir-cartas"></div>
+    </div>
+  </div>
+
+  <!-- Relato del partido -->
+  <div class="modal" id="relato">
+    <div class="modal-caja relato-caja" id="relato-caja"></div>
+  </div>
+
   <!-- Resultado de un partido -->
   <div class="modal" id="resultado">
     <div class="modal-caja resultado-caja" id="resultado-caja"></div>
@@ -184,6 +313,7 @@
 
   <!-- Sobres y colección -->
   <section class="pantalla" id="pantalla-sobres">
+    <div class="promo-fecha" id="promo-fecha" hidden></div>
     <div class="zona-sobre">
       <button class="sobre" id="sobre" aria-label="Abrir sobre">
         <img class="escudo" alt="">
@@ -198,6 +328,12 @@
         <small>Se recarga 1 sobre cada 6 minutos (10 por hora).</small>
       </div>
     </div>
+    <div class="tienda-cabecera">
+      <h3>Tienda</h3>
+      <span class="monedas-chip">🪙 <span class="saldo-monedas">0</span> monedas</span>
+    </div>
+    <div class="tienda" id="tienda"></div>
+    <p class="tienda-ayuda">Ganás monedas en los playoffs del draft, la Libertadores, la temporada, los objetivos y vendiendo repetidas (Colección → Repetidas).</p>
     <div class="sobres-pie">
       <p class="album-progreso" id="sobres-progreso"></p>
       <div class="botones-album">
@@ -218,6 +354,7 @@
       <div class="botones-album">
         <button class="btn chico" id="btn-coleccion-a-sobres">Sobres</button>
         <button class="btn chico" id="btn-equipo-sobres">Mi equipo</button>
+        <button class="btn chico" id="btn-vender">Vender repetidas</button>
         <button class="btn chico" id="btn-respaldo">Respaldo</button>
       </div>
     </div>
@@ -236,7 +373,7 @@
       </select>
       <select id="filtro-nivel" aria-label="Nivel">
         <option value="">Todos los niveles</option>
-        <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
+        <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="promo">Todas las promos</option><option value="promo-clasico">Héroes del clásico</option><option value="promo-campeon">Campeones</option><option value="promo-momento">Momentos</option><option value="promo-cantera">Cantera</option><option value="promo-regreso">Regreso a casa</option><option value="promo-tots">Equipo de la temporada</option><option value="promo-aniversario">Aniversario</option><option value="promo-evo">Evoluciones</option><option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
       </select>
       <input id="filtro-texto" type="search" placeholder="Buscar jugador o año">
     </div>
@@ -258,6 +395,7 @@
         <div class="debajo-cancha">
           <select id="equipo-formacion" class="select-formacion" aria-label="Formación"></select>
           <span class="val-equipo">Media <span class="val-num" id="equipo-media">–</span> <small id="equipo-cuenta"></small></span>
+          <span class="texto-quimica" id="quimica-equipo"></span>
         </div>
         <p class="aviso" id="equipo-aviso"></p>
       </div>
@@ -333,6 +471,7 @@
     <div class="modal-caja">
       <div class="modal-cabecera">
         <h2 id="modal-titulo">Elegí</h2>
+        <button class="btn chico" id="btn-ver-stats" title="Mostrar u ocultar estadísticas">📊 Stats</button>
         <button class="cerrar" id="modal-cerrar" aria-label="Cerrar">×</button>
       </div>
       <div class="opciones" id="opciones"></div>
@@ -349,7 +488,7 @@
         <button class="btn" id="btn-copiar">Copiar plantel</button>
         <button class="btn" id="btn-imagen-draft">Compartir imagen</button>
         <button class="btn" id="btn-nuevo">Nuevo draft</button>
-        <button class="btn principal" id="btn-jugar-playoffs">Jugar playoffs</button>
+        <button class="btn principal" id="btn-jugar-playoffs">Jugar</button>
       </div>
     </div>
   </div>
@@ -357,12 +496,22 @@
   <script src="logo.js"></script>
   <script src="datos.js" charset="utf-8"></script>
   <script src="iconos.js" charset="utf-8"></script>
+  <script src="promos.js" charset="utf-8"></script>
+  <script src="evoluciones.js" charset="utf-8"></script>
   <script src="juego.js" charset="utf-8"></script>
+  <script src="avisos.js" charset="utf-8"></script>
+  <script src="quimica.js" charset="utf-8"></script>
+  <script src="stats.js" charset="utf-8"></script>
   <script src="sobres.js" charset="utf-8"></script>
   <script src="equipo.js" charset="utf-8"></script>
   <script src="playoffs.js" charset="utf-8"></script>
+  <script src="motor.js" charset="utf-8"></script>
   <script src="sbc.js" charset="utf-8"></script>
   <script src="clasico.js" charset="utf-8"></script>
   <script src="compartir.js" charset="utf-8"></script>
+  <script src="objetivos.js" charset="utf-8"></script>
+  <script src="diario.js" charset="utf-8"></script>
+  <script src="torneos.js" charset="utf-8"></script>
+  <script src="fatal.js" charset="utf-8"></script>
 </body>
 </html>

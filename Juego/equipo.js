@@ -88,10 +88,24 @@ function fichaEquipo(p, i) {
   if (selEquipo !== null) clases.push(...(i === selEquipo ? ["seleccionada"] : ["destino", `destino-${aptitudMovida(selEquipo, i)}`]));
   const rol = p.grupo === "titular" ? p.rol : c.q[0];
   const apt = aptEquipo(c, p);
-  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span>${selloEspecial(c)}</button>`;
+  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span>${p.grupo === "titular" && qEquipoPorPuesto ? puntosQuimicaHTML(qEquipoPorPuesto[i] ?? 0) : ""}${selloEspecial(c)}${i === selEquipo ? `<span class="ficha-sacar" data-sacar="${i}" title="Sacar del equipo">✕</span>` : ""}</button>`;
 }
 
+// Saca a un solo jugador del equipo (deja el puesto vacío)
+function sacarDelEquipo(i) {
+  ponerEn(i, null);
+  selEquipo = null;
+  guardarEquipo();
+  dibujarEquipo();
+}
+
+let qEquipoPorPuesto = null;
+
 function dibujarEquipo() {
+  const qc = quimicaClub();
+  qEquipoPorPuesto = {};
+  puestosEquipo().map((p, i) => i).filter((i) => i < 11 && equipo.titulares[i]).forEach((i, k) => (qEquipoPorPuesto[i] = qc.porJugador[k]));
+  $("#quimica-equipo").innerHTML = textoQuimica(qc);
   const cancha = $("#equipo-cancha");
   const banco = $("#equipo-banco");
   cancha.innerHTML = "";
@@ -106,7 +120,7 @@ function dibujarEquipo() {
       el.classList.add("en-cancha");
       cancha.appendChild(el);
     } else banco.appendChild(el);
-    el.onclick = () => tocarPuestoEquipo(i);
+    el.onclick = (e) => (e.target.closest("[data-sacar]") ? sacarDelEquipo(i) : tocarPuestoEquipo(i));
   });
 
   const P = puestosEquipo();
@@ -118,10 +132,18 @@ function dibujarEquipo() {
   const tengo = Object.values(coleccion.cartas).filter((n) => n > 0).length;
   let aviso = "";
   if (!tengo) aviso = "Todavía no tenés cartas: abrí sobres para armar tu equipo.";
-  else if (selEquipo !== null) aviso = `Tocá dónde mover a ${cartaDe(idEn(selEquipo)).n} (verde: en su posición · naranja/rojo: fuera de posición), o tocalo de nuevo para cambiarlo o sacarlo.`;
-  else if (hechos) aviso = "Tocá un jugador para moverlo o cambiarlo.";
+  else if (selEquipo !== null) aviso = `Tocá dónde mover a ${cartaDe(idEn(selEquipo)).n} (verde: en su posición · naranja/rojo: fuera de posición), o tocalo de nuevo para cambiarlo.`;
+  else if (hechos) aviso = "Tocá un jugador para moverlo, cambiarlo o sacarlo.";
   else aviso = "Tocá un puesto para elegir una carta de tu colección.";
   $("#equipo-aviso").textContent = aviso;
+  if (selEquipo !== null) {
+    const b = document.createElement("button");
+    b.className = "btn chico btn-sacar";
+    b.id = "btn-sacar-sel";
+    b.textContent = `✕ Sacar a ${apellido(cartaDe(idEn(selEquipo)).n)}`;
+    b.onclick = () => sacarDelEquipo(selEquipo);
+    $("#equipo-aviso").append(" ", b);
+  }
 }
 
 function tocarPuestoEquipo(i) {
@@ -248,8 +270,8 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#selector-texto").oninput = (e) => { filtroEquipo.texto = e.target.value; filtroEquipo.limite = 60; dibujarSelector(); };
   $("#selector-pos").oninput = (e) => { filtroEquipo.pos = e.target.value; filtroEquipo.limite = 60; dibujarSelector(); };
   $("#btn-mas-selector").onclick = () => { filtroEquipo.limite += 120; dibujarSelector(); };
-  $("#btn-vaciar-equipo").onclick = () => {
-    if (!confirm("¿Sacar a todos los jugadores del equipo? Las cartas siguen en tu colección.")) return;
+  $("#btn-vaciar-equipo").onclick = async () => {
+    if (!(await confirmar("Las cartas siguen en tu colección.", { titulo: "¿Sacar a todos los jugadores del equipo?", si: "Vaciar", peligro: true }))) return;
     equipo.titulares = equipo.titulares.map(() => null);
     equipo.suplentes = equipo.suplentes.map(() => null);
     selEquipo = null;
@@ -258,7 +280,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   $("#btn-copiar-equipo").onclick = async () => {
     try { await navigator.clipboard.writeText(textoEquipo()); $("#btn-copiar-equipo").textContent = "¡Copiado!"; }
-    catch (e) { prompt("Copiá tu equipo:", textoEquipo()); }
+    catch (e) { mostrarParaCopiar("Copiá tu equipo", textoEquipo()); }
     setTimeout(() => ($("#btn-copiar-equipo").textContent = "Copiar equipo"), 1500);
   };
   document.addEventListener("keydown", (e) => {

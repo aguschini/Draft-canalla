@@ -10,13 +10,15 @@ const cuantos = (cs, f) => cs.filter(f).length;
 const R = {
   todas: (n) => [`${n} cartas`, (cs) => cs.length === n],
   media: (m) => [`Media del grupo: ${m} o más`, (cs) => cs.length > 0 && Math.round(promedio(cs) * 10) / 10 >= m],
-  minNivel: (n, nv, txt) => [`Mínimo ${n} ${txt}`, (cs) => cuantos(cs, (c) => !c.icono && !c.heroe && nivel(c.val) === nv) >= n],
-  soloNivel: (nv, txt) => [`Todas ${txt}`, (cs) => cs.length > 0 && cs.every((c) => !c.icono && !c.heroe && nivel(c.val) === nv)],
+  minNivel: (n, nv, txt) => [`Mínimo ${n} ${txt}`, (cs) => cuantos(cs, (c) => !esEspecial(c) && nivel(c.val) === nv) >= n],
+  soloNivel: (nv, txt) => [`Todas ${txt}`, (cs) => cs.length > 0 && cs.every((c) => !esEspecial(c) && nivel(c.val) === nv)],
   epoca: (desde, hasta) => [`Todas de ${desde} a ${hasta}`, (cs) => cs.length > 0 && cs.every((c) => c.anio >= desde && c.anio <= hasta)],
   distintos: (n) => [`Mínimo ${n} jugadores distintos`, (cs) => new Set(cs.map(persona)).size >= n],
   mejores: (n) => [`Mínimo ${n} cartas de "Mejor temporada"`, (cs) => cuantos(cs, esMejor) >= n],
   heroes: (n) => [`Mínimo ${n} ${n === 1 ? "Héroe" : "Héroes"}`, (cs) => cuantos(cs, (c) => c.heroe) >= n],
   iconos: (n) => [`Mínimo ${n} ${n === 1 ? "Ícono" : "Íconos"}`, (cs) => cuantos(cs, (c) => c.icono) >= n],
+  temporada: (n, anio) => [`Mínimo ${n} cartas de ${anio}`, (cs) => cuantos(cs, (c) => c.anio === anio) >= n],
+  promos: (n) => [`Mínimo ${n} ${n === 1 ? "carta de promo" : "cartas de promo"}`, (cs) => cuantos(cs, (c) => c.promo) >= n],
   linea: (n, ln, txt) => [`Mínimo ${n} ${txt}`, (cs) => cuantos(cs, (c) => lineaDe(c) === ln) >= n],
 };
 
@@ -36,6 +38,25 @@ const DESAFIOS = [
   { id: "conmebol", nombre: "Noche de la Conmebol", repetible: false, premio: "carta:Rubén Da Silva|Héroe",
     desc: "Para el goleador de la remontada al Mineiro.",
     req: [R.todas(11), R.media(78), R.minNivel(9, "oro", "de oro"), R.linea(3, "DEL", "delanteros"), R.heroes(1), R.distintos(11)] },
+  // --- Promos ---
+  { id: "camp2018", nombre: "Campeones de la Copa Argentina", repetible: true, premio: "promo:campeon:2018",
+    desc: "Mendoza 2018: un Campeón de la Copa Argentina al azar.",
+    req: [R.todas(11), R.temporada(3, 2018), R.media(74), R.distintos(11)] },
+  { id: "camp2023", nombre: "Campeones de la Copa de la Liga", repetible: true, premio: "promo:campeon:2023",
+    desc: "Santiago del Estero 2023: un Campeón de la Copa de la Liga al azar.",
+    req: [R.todas(11), R.temporada(3, 2023), R.media(76), R.distintos(11)] },
+  { id: "camp2025", nombre: "Campeones de Liga 2025", repetible: true, premio: "promo:campeon:2025",
+    desc: "El mejor equipo del año: un Campeón de Liga 2025 al azar.",
+    req: [R.todas(11), R.temporada(3, 2025), R.media(78), R.distintos(11)] },
+  { id: "camp2026", nombre: "Campeones de la Supercopa", repetible: true, premio: "promo:campeon:2026",
+    desc: "Supercopa Internacional 2026: un Campeón de la Supercopa al azar.",
+    req: [R.todas(11), R.temporada(3, 2026), R.media(79), R.distintos(11)] },
+  { id: "clasico", nombre: "Semana del clásico", repetible: true, premio: "promo:clasico",
+    desc: "Un Héroe del clásico al azar.",
+    req: [R.todas(11), R.media(80), R.minNivel(8, "oro", "de oro"), R.heroes(1), R.distintos(11)] },
+  { id: "momento", nombre: "Momento histórico", repetible: true, premio: "promo:momento",
+    desc: "Un Momento al azar (Poy, Kempes, Da Silva, Broun, Ruben...).",
+    req: [R.todas(11), R.media(84), R.promos(2), R.heroes(1), R.iconos(1), R.distintos(11)] },
   { id: "dorado", nombre: "Equipo de oro", repetible: false, premio: "icono-baby",
     desc: "Once de oro de verdad.",
     req: [R.todas(11), R.soloNivel("oro", "de oro"), R.media(80), R.mejores(4), R.distintos(11)] },
@@ -120,7 +141,7 @@ function dibujarArmado() {
   const lista = CARTAS.filter((c) => {
     const tengo = coleccion.cartas[c.id] || 0;
     if (tengo - usadasDe(c.id) <= 0) return false;
-    if (sbcFiltro.niv && nivelCarta(c) !== sbcFiltro.niv) return false;
+    if (sbcFiltro.niv && (sbcFiltro.niv === "promo" ? !c.promo : nivelCarta(c) !== sbcFiltro.niv)) return false;
     if (texto && !c.n.toLowerCase().includes(texto) && String(c.anio) !== texto) return false;
     return true;
   }).sort((a, b) => {
@@ -146,11 +167,11 @@ function dibujarArmado() {
   $("#btn-sbc-mas").textContent = `Mostrar más (${resto})`;
 }
 
-function canjear() {
+async function canjear() {
   const d = sbcActual;
   const cs = cartasElegidas();
   if (!d.req.every(([, f]) => f(cs))) return;
-  if (!confirm(`Vas a entregar estas ${cs.length} cartas (se van de tu colección) a cambio de: ${nombrePremio(d.premio)}. ¿Seguir?`)) return;
+  if (!(await confirmar(`Vas a entregar estas ${cs.length} cartas (se van de tu colección) a cambio de: ${nombrePremio(d.premio)}.`, { titulo: "¿Canjear el desafío?", si: "Canjear" }))) return;
   sbcElegidas.forEach((id) => {
     coleccion.cartas[id] = (coleccion.cartas[id] || 0) - 1;
     if (coleccion.cartas[id] <= 0) delete coleccion.cartas[id];
@@ -159,6 +180,7 @@ function canjear() {
   if (typeof limpiarEquipo === "function") limpiarEquipo();
   sbcHechos[d.id] = (sbcHechos[d.id] || 0) + 1;
   guardarSbc();
+  if (typeof registrarEvento === "function") registrarEvento("sbc");
   const premio = sumarALaColeccion(generarPremio(d.premio));
   sbcElegidas = [];
   alCerrarApertura = abrirDesafios;

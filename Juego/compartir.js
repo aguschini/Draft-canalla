@@ -4,10 +4,22 @@
 
 const ANCHO_IMG = 1080, ALTO_IMG = 1350;
 
+const COLOR_PROMO = {
+  clasico: { fondo: ["#3a3a3a", "#141414", "#000000"], texto: "#ffd200", borde: "#ffd200" },
+  campeon: { fondo: ["#fff0a8", "#d4a017", "#6b4a00"], texto: "#04173f", borde: "#ffffff" },
+  momento: { fondo: ["#fbf3df", "#e2cba0", "#b8966a"], texto: "#2a1a0a", borde: "#6b4a2a" },
+  cantera: { fondo: ["#6be39a", "#1f9d55", "#0b4d2a"], texto: "#ffffff", borde: "#ffd200" },
+  regreso: { fondo: ["#7fdcff", "#1f6fb2", "#0b2e5c"], texto: "#ffffff", borde: "#bfefff" },
+  tots: { fondo: ["#2350b8", "#0a1f4f", "#030a1f"], texto: "#ffd200", borde: "#ffd200" },
+  aniversario: { fondo: ["#c99bff", "#6a2fb5", "#2b0d57"], texto: "#ffd200", borde: "#ffd200" },
+  evo: { fondo: ["#ff9ad5", "#d1307a", "#5a0b33"], texto: "#ffffff", borde: "#ffd200" },
+};
+
 function colorCarta(c) {
   if (c.icono && c.version === "Prime") return { fondo: ["#fff6c8", "#e0a800", "#8a5d00"], texto: "#04173f", borde: "#0a3a8c" };
   if (c.icono) return { fondo: ["#ffffff", "#f7f4e6", "#efe6bd"], texto: "#04173f", borde: "#ffd200", franja: "#ffd200" };
   if (c.heroe) return { fondo: ["#2d6fe0", "#0a3a8c", "#04173f"], texto: "#ffd200", borde: "#ffd200" };
+  if (c.promo && COLOR_PROMO[c.promo]) return COLOR_PROMO[c.promo];
   const nv = nivel(c.val);
   if (nv === "oro") return { fondo: ["#fff6c4", "#ffd200", "#c79100"], texto: "#04173f", borde: "#fff3b0" };
   if (nv === "plata") return { fondo: ["#ffffff", "#d5dbe2", "#9ea8b3"], texto: "#04173f", borde: "#eef2f6" };
@@ -50,10 +62,10 @@ function dibujarFichaImg(ctx, cx, cy, w, h, f) {
   const tw = ctx.measureText(rot).width + 14;
   rectRedondo(ctx, cx - tw / 2, y + h * 0.7, tw, h * 0.17, 6); ctx.fillStyle = "#0a3a8c"; ctx.fill();
   ctx.fillStyle = "#ffffff"; ctx.fillText(rot, cx, y + h * 0.83);
-  if (f.c.icono || f.c.heroe) {
+  if (f.c.icono || f.c.heroe || f.c.promo) {
     ctx.font = `900 ${Math.round(h * 0.09)}px system-ui, sans-serif`;
     ctx.fillStyle = f.c.heroe ? "#ffd200" : "#b07f00";
-    ctx.fillText(f.c.heroe ? "HÉROE" : f.c.version === "Prime" ? "PRIME" : "ÍCONO", cx, y + h * 0.97);
+    ctx.fillText(f.c.promo ? PROMOS[f.c.promo].etiqueta.toUpperCase() : f.c.heroe ? "HÉROE" : f.c.version === "Prime" ? "PRIME" : "ÍCONO", cx, y + h * 0.97);
   }
   if (f.apt) {
     ctx.beginPath(); ctx.arc(x + w - 4, y + 4, 15, 0, Math.PI * 2);

@@ -52,6 +52,13 @@ RENOMBRES = {
     "Omar Medina": "Germán Medina",
     "Guillermo Fernández": "Pol Fernández",  # mismo jugador (2013 y 2026)
     "Franco Farías": "Franco Frías",  # mismo jugador (2020-21 y 2022)
+    "Marco Rubén": "Marco Ruben",  # sin tilde (pedido de Agus)
+}
+
+# Mismo nombre, jugadores distintos según la temporada: ("nombre en el Excel", año): "nombre correcto"
+RENOMBRES_ANIO = {
+    ("Alan Rodríguez", 2023): "Coyote Rodríguez",  # lateral paraguayo (2023-24)
+    ("Alan Rodríguez", 2024): "Coyote Rodríguez",  # el Alan Rodríguez de 2026 es el volante uruguayo
 }
 
 # Nombres distintos en las fuentes web -> nombre de la base
@@ -60,6 +67,8 @@ ALIAS_WEB = {
     "nicolas da campo": "Hernán Da Campo", "victor malcorra": "Ignacio Malcorra", "alex werner": "Axel Werner",
     "kevin facundo gutierrez": "Facundo Gutiérrez", "joel pissano": "Joel López Pissano",
     "agustin coscia": "Coscia", "franco farias": "Franco Frías", "diego matias rodriguez": "Diego Rodríguez", "juan romero": "Juan Pablo Romero",
+    "alan rodriguez": "Coyote Rodríguez",
+    "marco ruben": "Marco Ruben",  # los datos web de Alan Rodríguez son de 2023-24 (el Coyote)
 }
 
 # Reputación internacional (modificador oculto +0..+3): nombre -> [(desde, hasta, puntos)]
@@ -73,7 +82,7 @@ REPUTACION = {
     "Horacio Carbonari": [(2002, 2004, 1)], "Jorge Bava": [(2009, 2010, 1)],
     "Luciano Figueroa": [(2009, 2010, 1)], "César Delgado": [(2015, 2016, 1)],
     "Javier Pinola": [(2015, 2016, 1)], "Walter Montoya": [(2015, 2016, 1)],
-    "Giovani Lo Celso": [(2016, 2016, 1)], "Marco Rubén": [(2015, 2022, 1)],
+    "Giovani Lo Celso": [(2016, 2016, 1)], "Marco Ruben": [(2015, 2022, 1)],
     "Claudio Yacob": [(2022, 2022, 1)], "Abel Hernández": [(2024, 2024, 1)],
     "Franco Cervi": [(2026, 2026, 1)], "Pol Fernández": [(2026, 2026, 1)],
     "Vicente Pizarro": [(2026, 2026, 1)],
@@ -364,6 +373,9 @@ def main(xlsx, salida, ruta_csv=None):
         if not nombre or not anio:
             continue
         nombre = nombre.strip()
+        if (nombre, int(anio)) in RENOMBRES_ANIO:
+            filas.append((RENOMBRES_ANIO[(nombre, int(anio))], int(anio), pos, nac, False, candidatos_excel(r)))
+            continue
         filas.append((RENOMBRES.get(nombre, nombre), int(anio), pos, nac, nombre in RENOMBRES, candidatos_excel(r)))
         if nac:
             nacimientos[nombre].add(nac)
@@ -414,7 +426,7 @@ def main(xlsx, salida, ruta_csv=None):
                 nacio = int(str(nac)[:4])
             except ValueError:
                 pass
-        la, lv = [], []
+        la, lv, ls = [], [], []
         for anio in sorted(anios):
             d = unidos[(clave, anio)]
             edad = anio - nacio if nacio else None
@@ -425,17 +437,19 @@ def main(xlsx, salida, ruta_csv=None):
                 stats = [max(20, min(99, s + ajuste)) for s in stats]
             la.append(anio)
             lv.append(final)
+            ls.append(stats)
             filas_csv.append([nombre, anio, r, final, *stats, justif,
                               d["pj"] if d else "", d["tit"] if d else "", d["g"] if d else "",
                               (d["a"] if d and d["a"] is not None else ""), " + ".join(d["fuentes"]) if d else "",
                               base, f"{ajuste:+d}" if ajuste else ""])
         q = pos_finas.get((nombre, la[0])) or POS_DEFECTO[pos]
-        jugadores.append({"n": nombre, "p": pos, "q": q, "a": la, "v": lv})
+        jugadores.append({"n": nombre, "p": pos, "q": q, "a": la, "v": lv, "s": ls})
 
     jugadores.sort(key=lambda j: j["n"])
     with open(salida, "w", encoding="utf-8") as f:
         f.write("// Generado automáticamente con herramientas/generar_datos.py\n")
         f.write("// p: línea (ARQ, DEF, MED, DEL) · q: posiciones naturales (la 1ª es la principal) · a: temporadas · v: media (OVR)\n")
+        f.write("// s: estadísticas de cada temporada [RIT, TIR, PAS, REG, DEF, FIS] (arqueros: [EST, PAR, SAQ, REF, VEL, POS])\n")
         f.write("const JUGADORES = ")
         json.dump(jugadores, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")

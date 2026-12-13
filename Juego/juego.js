@@ -116,7 +116,7 @@ JUGADORES.forEach((j) => {
   j.v.forEach((v, i) => { if (v >= j.v[k]) k = i; });
   MEJOR_TEMPORADA.add(`${j.n}|${j.a[k]}`);
 });
-const esMejor = (j) => !j.icono && !j.heroe && MEJOR_TEMPORADA.has(`${j.n}|${j.anio}`);
+const esMejor = (j) => !j.icono && !j.heroe && !j.promo && MEJOR_TEMPORADA.has(`${j.n}|${j.anio}`);
 const esPrime = (j) => !!j.icono && j.version === "Prime";
 // Sello invisible que activa el diseño especial (lo usan cartas y fichas)
 const selloEspecial = (j) => (esPrime(j) ? `<span class="sello sello-prime" title="Ícono Prime">★</span>`
@@ -185,6 +185,12 @@ function generarOpciones(rol) {
   };
   if (ops.length && Math.random() < PROB_ICONO_DRAFT) meter(ICONOS, (ic) => cartaIcono(ic, sortearVersion(PESO_VERSION.draft)));
   if (ops.length && Math.random() < PROB_HEROE_DRAFT) meter(HEROES, cartaHeroe);
+  // A veces, una carta de promo (Campeón, TOTS, Momento...) de ese puesto
+  if (ops.length && libresIdx.length && Math.random() < PROB_PROMO_DRAFT) {
+    const enLista = new Set(ops.map(persona));
+    const c = cartaPromoParaDraft((x) => sirve(x) && !estado.usados.has(x.persona) && !enLista.has(x.persona));
+    if (c) ops[libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0]] = { ...c };
+  }
   return ops;
 }
 
@@ -226,6 +232,12 @@ function elegirJugador(op) {
   estado.ultimo = estado.puestoActivo;
   estado.usados.add(persona(op));
   cerrarModal();
+  // draft completo: se cuenta para objetivos y, si es el del día, se guarda el resultado (antes del resumen)
+  if (!estado.contado && estado.puestos.every((p) => p.jugador)) {
+    estado.contado = true;
+    if (typeof registrarEvento === "function") registrarEvento("draft");
+    if (typeof revisarDiario === "function") revisarDiario();
+  }
   dibujarDraft();
 }
 
@@ -250,7 +262,14 @@ function cartaHTML(j, rol = null) {
     <span class="carta-anio">${j.anio}</span>
     <img class="carta-escudo" src="${LOGO}" alt="">
     <span class="carta-nombre">${esc(j.n)}</span>
-    <span class="carta-extra">${q.join(" · ")}</span>${j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}`;
+    <span class="carta-extra">${q.join(" · ")}</span>${typeof statsMiniHTML === "function" ? statsMiniHTML(j) : ""}${j.promo ? `<span class="carta-version promo">${PROMOS[j.promo].rotulo}</span>` : j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}`;
+}
+
+// Recuadro con la media de una carta: color de su nivel o de su promo, con un símbolo si es especial
+function mediaHTML(c, v = c.val, tag = "span") {
+  const sim = c.promo ? PROMOS[c.promo].simbolo : c.icono ? (c.version === "Prime" ? "👑" : "◆") : c.heroe ? "★" : "";
+  const clase = c.icono && c.version === "Prime" ? "nivel-icono prime" : `nivel-${nivelCarta(c)}`;
+  return `<${tag} class="${tag === "span" ? "val-num " : ""}${clase}${sim ? " con-simbolo" : ""}"${sim ? ` data-sim="${sim}"` : ""}>${v}</${tag}>`;
 }
 
 // ---------- dibujo ----------
@@ -265,7 +284,7 @@ function fichaPuesto(p, i) {
       else clases.push("apagada");
     }
     const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
-    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span>${selloEspecial(p.jugador)}</button>`;
+    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span>${p.grupo === "titular" && estado.qPorPuesto ? puntosQuimicaHTML(estado.qPorPuesto[i] ?? 0) : ""}${selloEspecial(p.jugador)}</button>`;
   }
   const rotulo = p.grupo === "titular" ? p.rol : ROTULO_BANCO[p.rol] || "";
   return `<button class="ficha vacia${estado.seleccion !== null ? " apagada" : ""}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;
@@ -326,6 +345,12 @@ function apellido(nombre) {
 
 function dibujarDraft() {
   $("#titulo-formacion").textContent = estado.formacion;
+  // química de los titulares (puntos por ficha)
+  const q = quimicaDraft();
+  estado.qPorPuesto = {};
+  estado.puestos.map((p, i) => i).filter((i) => estado.puestos[i].grupo === "titular" && estado.puestos[i].jugador)
+    .forEach((i, k) => (estado.qPorPuesto[i] = q.porJugador[k]));
+  $("#quimica-draft").innerHTML = textoQuimica(q) + ' <span class="quimica-ayuda-icono">?</span>';
   const cancha = $("#cancha-jugadores");
   cancha.innerHTML = "";
   const banco = { suplente: $("#banco-suplentes"), reserva: $("#banco-reservas") };
@@ -365,8 +390,8 @@ function dibujarDraft() {
   $("#val-equipo").className = ve ? `val-num nivel-${nivel(ve)}` : "val-num";
   $("#btn-ver-plantel").hidden = hechos !== total;
   $("#btn-draft-playoffs").hidden = hechos !== total;
-  $("#btn-draft-playoffs").textContent = estado.playoffs ? "Volver a los playoffs" : "Jugar playoffs";
-  $("#btn-jugar-playoffs").textContent = estado.playoffs ? "Volver a los playoffs" : "Jugar playoffs";
+  actualizarBotonesJugar();
+  if (typeof dibujarBotonDiario === "function") dibujarBotonDiario();
   if (hechos === total && !estado.resumenVisto) {
     estado.resumenVisto = true;
     mostrarResumen();
@@ -377,15 +402,17 @@ function mostrarResumen(demora = 400) {
   const fila = (p) => {
     const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
     const v = valPuesto(p);
-    return `<li><b>${rotuloElegido(p)}</b> <i class="nivel-${nivel(v)}">${v}</i> ${esc(p.jugador.n)}${apt ? ` <em class="fuera-txt fuera-${apt}">fuera de posición</em>` : ""} <span>${p.jugador.anio}</span></li>`;
+    return `<li><b>${rotuloElegido(p)}</b> ${mediaHTML(p.jugador, v, "i")} ${esc(p.jugador.n)}${apt ? ` <em class="fuera-txt fuera-${apt}">fuera de posición</em>` : ""} <span>${p.jugador.anio}</span></li>`;
   };
   const grupo = (g) => estado.puestos.filter((p) => p.grupo === g).map(fila).join("");
   $("#resumen-contenido").innerHTML = `
-    <div class="resumen-val"><span class="val-num nivel-${nivel(valoracionEquipo())}">${valoracionEquipo()}</span><span>Valoración del equipo<small>Promedio de titulares y suplentes</small></span></div>
+    <div class="resumen-val"><span class="val-num nivel-${nivel(valoracionEquipo())}">${valoracionEquipo()}</span><span>Valoración del equipo<small>Promedio de titulares y suplentes · ${textoQuimica(quimicaDraft())}</small></span></div>
+    ${typeof bloqueResumenDiario === "function" ? bloqueResumenDiario() : ""}
     <h3>Titulares (${estado.formacion})</h3><ol>${grupo("titular")}</ol>
     <h3>Suplentes</h3><ol>${grupo("suplente")}</ol>
     <h3>Reservas</h3><ol>${grupo("reserva")}</ol>`;
   setTimeout(() => $("#resumen").classList.add("abierto"), demora);
+  if (typeof conectarResumenDiario === "function") conectarResumenDiario();
 }
 
 function textoPlantel() {
@@ -410,17 +437,19 @@ function irAlInicio() {
   if (typeof resumenColeccion === "function") {
     $("#inicio-coleccion").textContent = `${resumenColeccion().conseguidas} / ${CARTAS.length} cartas`;
     actualizarSobres();
+    if (typeof dibujarAvisoObjetivos === "function") dibujarAvisoObjetivos();
     $("#inicio-sobres").textContent = coleccion.sobres > 0 ? `${coleccion.sobres} ${coleccion.sobres === 1 ? "sobre disponible" : "sobres disponibles"}` : `Próximo sobre en ${mmss(msProximoSobre())}`;
   }
 }
 
 // ---------- eventos ----------
 document.addEventListener("DOMContentLoaded", () => {
-  $("#btn-empezar").onclick = () => (!hayDraft() || confirm("¿Empezar un draft nuevo? Se pierde el actual.")) && nuevoDraft();
+  const confirmarNuevoDraft = () => confirmar("Se pierde el draft actual.", { titulo: "¿Empezar un draft nuevo?", si: "Nuevo draft", peligro: true });
+  $("#btn-empezar").onclick = async () => (!hayDraft() || (await confirmarNuevoDraft())) && nuevoDraft();
   $("#btn-continuar").onclick = () => { mostrarPantalla("pantalla-draft"); dibujarDraft(); };
   $("#btn-inicio").onclick = irAlInicio;
   $("#btn-menu").onclick = irAlInicio;
-  $("#btn-reiniciar").onclick = () => confirm("¿Empezar un draft nuevo? Se pierde el actual.") && nuevoDraft();
+  $("#btn-reiniciar").onclick = async () => (await confirmarNuevoDraft()) && nuevoDraft();
   $("#btn-nuevo").onclick = nuevoDraft;
   $("#btn-ver-cancha").onclick = () => $("#resumen").classList.remove("abierto");
   $("#modal-cerrar").onclick = cerrarModal;
@@ -440,7 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await navigator.clipboard.writeText(textoPlantel());
       $("#btn-copiar").textContent = "¡Copiado!";
     } catch {
-      prompt("Copiá tu plantel:", textoPlantel());
+      mostrarParaCopiar("Copiá tu plantel", textoPlantel());
     }
   };
   $("#total-jugadores").textContent = JUGADORES.length;

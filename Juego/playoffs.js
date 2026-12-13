@@ -46,6 +46,8 @@ const mini = (e) => (e.usuario ? "VOS" : `${SIGLA_CLUB[e.n] || e.s} '${String(e.
 const RONDAS = ["Octavos de final", "Cuartos de final", "Semifinal", "Final"];
 const CLAVE_PALMARES = "draftCanalla.palmares.v1";
 const SOBRES_POR_TITULO = 3;
+// Monedas según hasta dónde llegaste: quedar en octavos, cuartos, semis, perder la final, salir campeón
+const MONEDAS_PLAYOFFS = [150, 300, 600, 1000, 2000];
 
 // ---------- simulación ----------
 function poisson(lambda) {
@@ -76,7 +78,7 @@ function goleadorRival(eq) {
 function goles(eq, n) {
   const mins = new Set();
   while (mins.size < n) mins.add(1 + Math.floor(Math.random() * 90));
-  return [...mins].sort((a, b) => a - b).map((m) => ({ min: m, quien: eq.usuario ? goleadorUsuario() : goleadorRival(eq) }));
+  return [...mins].sort((a, b) => a - b).map((m) => ({ min: m, quien: eq.goleador ? eq.goleador() : eq.usuario ? goleadorUsuario() : goleadorRival(eq) }));
 }
 
 function penales(a, b) {
@@ -102,8 +104,7 @@ function jugarPartido(m) {
 
 // ---------- armado del cuadro ----------
 function iniciarPlayoffs() {
-  const ovr = valoracionEquipo();
-  const tuyo = { n: "Draft Canalla", a: "", c: "Tu equipo", s: "RC", ovr, col: ["#0a3a8c", "#ffd200"], usuario: true, f: [] };
+  const tuyo = equipoDelDraft();
   const rivales = mezclar(EQUIPOS_HISTORICOS).slice(0, 15).map((e) => ({ ...e }));
   const equipos = mezclar([tuyo, ...rivales]);
   const octavos = [];
@@ -120,12 +121,17 @@ function jugarRonda() {
   const po = estado.playoffs;
   const ronda = po.rondas[po.ronda];
   // Si cambiaste jugadores de lugar entre partidos, tu equipo juega con la valoración actual
-  ronda.forEach((m) => [m.a, m.b].forEach((e) => e.usuario && !po.eliminado && (e.ovr = valoracionEquipo())));
+  ronda.forEach((m) => [m.a, m.b].forEach((e) => { if (e.usuario && !po.eliminado) { const n = equipoDelDraft(); e.ovr = n.ovr; e.plantel = n.plantel; } }));
   ronda.forEach((m) => m.jugado || jugarPartido(m));
   const mio = ronda.find((m) => m.a.usuario || m.b.usuario);
   if (mio) {
     po.ultimo = mio;
-    if (!mio.ganador.usuario) po.eliminado = true;
+    if (!mio.ganador.usuario) {
+      po.eliminado = true;
+      po.monedas = MONEDAS_PLAYOFFS[po.ronda];
+      sumarMonedas(po.monedas);
+      if (typeof registrarEvento === "function") registrarEvento("playoffs", { ronda: po.ronda, campeon: false });
+    } else if (typeof registrarEvento === "function") registrarEvento("partidoGanado", {});
   }
   if (po.ronda === 3) {
     po.terminado = true;
@@ -133,6 +139,9 @@ function jugarRonda() {
     if (po.campeon.usuario) {
       sumarTitulo();
       regalarSobres(SOBRES_POR_TITULO);
+      po.monedas = MONEDAS_PLAYOFFS[4];
+      sumarMonedas(po.monedas);
+      if (typeof registrarEvento === "function") registrarEvento("playoffs", { ronda: 4, campeon: true, media: valoracionEquipo() });
     }
   } else {
     const sig = [];
@@ -206,14 +215,14 @@ function dibujarPlayoffs() {
     const gane = po.campeon.usuario;
     panel.innerHTML = gane
       ? `<p class="playoffs-msj campeon-msj">🏆 ¡Campeón! Tu Draft Canalla le ganó a la historia.</p>
-         <p class="playoffs-msj premio">🎁 Ganaste ${SOBRES_POR_TITULO} sobres <button class="btn chico principal" id="btn-ir-sobres">Abrirlos</button></p>`
-      : `<p class="playoffs-msj"><span>Campeón: <b>${esc(po.campeon.n)} ${po.campeon.a}</b>.</span>${po.eliminado ? "<span>Quedaste afuera, ¡la próxima!</span>" : ""}</p>`;
+         <p class="playoffs-msj premio">🎁 Ganaste ${SOBRES_POR_TITULO} sobres y 🪙 ${fmtMonedas(po.monedas || 0)} monedas <button class="btn chico principal" id="btn-ir-sobres">Abrirlos</button></p>`
+      : `<p class="playoffs-msj"><span>Campeón: <b>${esc(po.campeon.n)} ${po.campeon.a}</b>.</span>${po.eliminado ? `<span>Quedaste afuera, ¡la próxima! Premio: 🪙 ${fmtMonedas(po.monedas || 0)} monedas.</span>` : ""}</p>`;
     $("#btn-jugar-partido").hidden = true;
     $("#btn-simular-resto").hidden = true;
     $("#btn-playoffs-nuevo").hidden = false;
     if ($("#btn-ir-sobres")) $("#btn-ir-sobres").onclick = abrirPantallaSobres;
   } else if (po.eliminado) {
-    panel.innerHTML = `<p class="playoffs-msj">Quedaste eliminado en ${RONDAS[po.ronda - 1].toLowerCase()}. ¿Querés ver quién sale campeón?</p>`;
+    panel.innerHTML = `<p class="playoffs-msj">Quedaste eliminado en ${RONDAS[po.ronda - 1].toLowerCase()}. Premio: 🪙 ${fmtMonedas(po.monedas || 0)} monedas. ¿Querés ver quién sale campeón?</p>`;
     $("#btn-jugar-partido").hidden = true;
     $("#btn-simular-resto").hidden = false;
     $("#btn-playoffs-nuevo").hidden = false;
@@ -243,11 +252,70 @@ function mostrarResultado(m) {
       <div class="marcador-equipo">${escudoMini(m.b)}<span>${esc(m.b.usuario ? "Tu equipo" : m.b.c)}</span></div>
     </div>
     <div class="goleadores"><ul>${linea(m.golesA)}</ul><ul>${linea(m.golesB)}</ul></div>
-    ${gane && ronda === "Final" ? `<p class="premio-final">🎁 Premio: ${SOBRES_POR_TITULO} sobres para abrir en Sobres</p>` : ""}
+    ${gane && ronda === "Final" ? `<p class="premio-final">🎁 Premio: ${SOBRES_POR_TITULO} sobres y 🪙 ${fmtMonedas(MONEDAS_PLAYOFFS[4])} monedas</p>` : ""}
+    ${!gane ? `<p class="premio-final">🪙 Premio por llegar a ${ronda.toLowerCase()}: ${fmtMonedas(MONEDAS_PLAYOFFS[RONDAS.indexOf(ronda)])} monedas</p>` : ""}
     <div class="acciones"><button class="btn principal" id="btn-resultado-ok">Ver el cuadro</button></div>`;
   $("#resultado-caja").querySelectorAll(".escudito img").forEach((img) => (img.src = LOGO));
   $("#btn-resultado-ok").onclick = () => $("#resultado").classList.remove("abierto");
   $("#resultado").classList.add("abierto");
+}
+
+// ---------- "Jugar": elegir modalidad con el draft terminado ----------
+// Cada draft se usa para una sola modalidad: los playoffs completos o UN partido de la Libertadores del Draft.
+function textoBotonJugar() {
+  if (estado.modo === "playoffs") return "Volver a los playoffs";
+  if (estado.modo === "libertadores") return "Ver la Libertadores";
+  if (estado.modo === "fatal") return "Volver a Fatal";
+  return "Jugar";
+}
+
+function botonJugarDraft() {
+  if (estado.modo === "playoffs") return abrirPlayoffs();
+  if (estado.modo === "libertadores") { $("#resumen").classList.remove("abierto"); return abrirLibertadores("draft"); }
+  if (estado.modo === "fatal") { $("#resumen").classList.remove("abierto"); return abrirFatal(); }
+  abrirElegirModo();
+}
+
+function proximoPartidoLibDraft() {
+  usarLib("draft");
+  if (!lib || lib.campeon || lib.eliminado) return "Empezás una Libertadores nueva: fecha 1 de 6 de la fase de grupos";
+  if (lib.fase === "grupos") return `Te toca la fecha ${lib.fecha + 1} de 6 de la fase de grupos`;
+  return `Te toca la ${NOMBRE_FASE[lib.fase].toLowerCase()}`;
+}
+
+function abrirElegirModo() {
+  const opcion = (id, titulo, texto, extra) => `<button class="opcion-modo" id="${id}"><strong>${titulo}</strong><span>${texto}</span><small>${extra}</small></button>`;
+  $("#modo-opciones").innerHTML =
+    opcion("modo-playoffs", "🏟️ Playoffs históricos", "Cuadro de 16 desde octavos contra equipos históricos argentinos. Jugás todo el torneo con este draft.",
+      `Premio: 🪙 150 a 🪙 ${fmtMonedas(2000)} + 3 sobres si salís campeón`) +
+    opcion("modo-lib", "🏆 Libertadores del Draft", `Un solo partido con este draft. ${proximoPartidoLibDraft()}; la fecha siguiente la jugás con otro draft.`,
+      `Premio: 🪙 ${fmtMonedas(PREMIO_LIB.grupos)} a 🪙 ${fmtMonedas(PREMIO_LIB.campeon)} + ${SOBRES_LIB} sobres si salís campeón`) +
+    opcion("modo-fatal", "⚡ Draft Fatal", "Duelo de cartas por turnos: ataque contra defensa. 4 partidos contra rivales cada vez más fuertes.",
+      `Premio: 🪙 ${fmtMonedas(PREMIO_FATAL_DRAFT[1])} a 🪙 ${fmtMonedas(PREMIO_FATAL_DRAFT[4])} + Sobre de Promos si ganás los 4`);
+  $("#modo-playoffs").onclick = () => {
+    $("#elegir-modo").classList.remove("abierto");
+    estado.modo = "playoffs";
+    actualizarBotonesJugar();
+    sumarJugado();
+    iniciarPlayoffs();
+  };
+  $("#modo-lib").onclick = () => {
+    $("#elegir-modo").classList.remove("abierto");
+    $("#resumen").classList.remove("abierto");
+    abrirLibertadores("draft");
+    if (!lib || lib.campeon || lib.eliminado) { nuevaLibertadores(); dibujarLibertadores(); }
+  };
+  $("#modo-fatal").onclick = () => {
+    $("#elegir-modo").classList.remove("abierto");
+    $("#resumen").classList.remove("abierto");
+    empezarSerieFatal("draft");
+  };
+  $("#elegir-modo").classList.add("abierto");
+}
+
+function actualizarBotonesJugar() {
+  $("#btn-draft-playoffs").textContent = textoBotonJugar();
+  $("#btn-jugar-playoffs").textContent = textoBotonJugar();
 }
 
 function abrirPlayoffs() {
@@ -257,12 +325,15 @@ function abrirPlayoffs() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  $("#btn-jugar-playoffs").onclick = () => (estado.playoffs ? abrirPlayoffs() : (sumarJugado(), iniciarPlayoffs()));
-  $("#btn-draft-playoffs").onclick = () => (estado.playoffs ? abrirPlayoffs() : (sumarJugado(), iniciarPlayoffs()));
+  $("#modo-cerrar").onclick = () => $("#elegir-modo").classList.remove("abierto");
+  $("#elegir-modo").onclick = (e) => e.target.id === "elegir-modo" && $("#elegir-modo").classList.remove("abierto");
+  $("#btn-jugar-playoffs").onclick = botonJugarDraft;
+  $("#btn-draft-playoffs").onclick = botonJugarDraft;
   $("#btn-jugar-partido").onclick = () => {
+    const ronda = estado.playoffs.ronda;
     const m = jugarRonda();
-    dibujarPlayoffs();
-    if (m) mostrarResultado(m);
+    if (!m) return dibujarPlayoffs();
+    relatarPartido(m, RONDAS[ronda]).then(() => { dibujarPlayoffs(); mostrarResultado(m); });
   };
   $("#btn-simular-resto").onclick = simularResto;
   $("#btn-playoffs-nuevo").onclick = () => nuevoDraft();

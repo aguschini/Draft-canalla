@@ -31,12 +31,12 @@ const ICONOS = [
   { n: "Kily González", base: "Cristian González", p: "MED", q: ["MI", "EI"], a: [1994, 2006, 2008], v: [86, 89, 92] },
   // --- delanteros ---
   { n: "Mario Kempes", p: "DEL", q: ["DC", "MCO"], a: [1974, 1975, 1976], v: [89, 92, 96] },
-  { n: "Marco Ruben", base: "Marco Rubén", p: "DEL", q: ["DC"], a: [2006, 2021, 2015], v: [89, 92, 95] },
+  { n: "Marco Ruben", base: "Marco Ruben", p: "DEL", q: ["DC"], a: [2006, 2021, 2015], v: [89, 92, 95] },
   { n: "Aldo Poy", p: "DEL", q: ["ED", "DC"], a: [1966, 1969, 1971], v: [88, 91, 94] },
   { n: "Waldino Aguirre", p: "DEL", q: ["DC"], a: [1941, 1943, 1945], v: [87, 90, 93] },
   { n: "Harry Hayes", p: "DEL", q: ["DC"], a: [1908, 1911, 1913], v: [88, 91, 94] },
   { n: "Luis Indaco", p: "DEL", q: ["DC"], a: [1923, 1926, 1928], v: [85, 88, 91] },
-  { n: "Juan Antonio Pizzi", base: "Juan Antonio Pizzi", p: "DEL", q: ["DC"], a: [1988, 1989, 1990], v: [86, 89, 91] },
+  { n: "Juan Antonio Pizzi", base: "Juan Pizzi", p: "DEL", q: ["DC"], a: [1988, 1989, 1990], v: [86, 89, 91] },
   { n: "Ramón Bóveda", p: "DEL", q: ["ED", "EI"], a: [1969, 1971, 1973], v: [85, 88, 90] },
 ];
 
@@ -102,7 +102,9 @@ function sortearVersion(pesos) {
 // Persona detrás de una carta: impide tener al mismo jugador dos veces
 // (dos versiones del mismo ícono, o el ícono y su carta común)
 const BASES_ICONO = new Set([...ICONOS, ...HEROES].map((x) => x.base || x.n));
-const persona = (j) => (j.icono || j.heroe ? "P|" + j.base : BASES_ICONO.has(j.n) ? "P|" + j.n : j.n + "|" + j.a.join(","));
+const persona = (j) => (j.promo ? j.persona : j.icono || j.heroe ? "P|" + j.base : BASES_ICONO.has(j.n) ? "P|" + j.n : j.n + "|" + j.a.join(","));
 
 // Clase de nivel de una carta (los íconos tienen su propio diseño)
-const nivelCarta = (j) => (j.icono ? "icono" : j.heroe ? "heroe" : nivel(j.val));
+const nivelCarta = (j) => (j.promo ? "promo-" + j.promo : j.icono ? "icono" : j.heroe ? "heroe" : nivel(j.val));
+// Cartas "especiales" (no son comunes): íconos, héroes y promos
+const esEspecial = (j) => !!(j.icono || j.heroe || j.promo);
