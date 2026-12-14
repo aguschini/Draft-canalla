@@ -281,8 +281,8 @@ function sortearDeNivel(nv, excluir) {
 //       "icono-baby" / "icono-medio" / "icono-prime" (1 ícono de esa versión) · "carta:<id>" (una carta puntual)
 // Chance de que un Sobre Oro / Plata+ traiga un ícono, un héroe o una promo (cada una por separado)
 const CHANCE_ESPECIAL = {
-  oro: { icono: 0.03, heroe: 0.06, promo: 0.10 },
-  plata: { icono: 0.015, heroe: 0.03, promo: 0.05 },
+  oro: { icono: 0.03, heroe: 0.06, promo: 0.15 },
+  plata: { icono: 0.015, heroe: 0.03, promo: 0.08 },
 };
 
 function generarPremio(tipo) {
@@ -302,6 +302,7 @@ function generarPremio(tipo) {
     const del19 = CARTAS_PROMO.filter((c) => c.promo === "momento" && ["Aldo Poy", "Jorge González", "Rubén Da Silva", "Petaco Carbonari"].includes(c.n));
     return ordenar(relleno([azar(del19)], 9, 1));
   }
+  if (tipo === "navidad") return ordenar(relleno([azar(CARTAS_PROMO.filter((c) => c.promo === "navidad"))], 9, 1));
   if (tipo === "abandono") return ordenar(relleno([azar(CARTAS_PROMO.filter((c) => c.promo === "abandono"))], 9, 1));
   if (tipo === "aniversario") {
     const an = azar(CARTAS_PROMO.filter((c) => c.promo === "aniversario"));
@@ -333,7 +334,7 @@ function generarPremio(tipo) {
 
 const NOMBRE_PREMIO = { plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
   "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado",
-  promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario", abandono: "Sobre del Abandono" };
+  promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario", abandono: "Sobre del Abandono", navidad: "Sobre Navideño" };
 const nombrePremio = (tipo) => (typeof esPick === "function" && esPick(tipo) ? nombrePick(tipo) : tipo.startsWith("promo:") ? `Carta ${PROMOS[tipo.split(":")[1]].nombre}${tipo.split(":")[2] ? " " + tipo.split(":")[2] : ""}`
   : tipo.startsWith("carta:") ? (() => { const c = CARTA_POR_ID[tipo.slice(6)]; return c.n + (c.icono ? ` (Ícono ${c.version})` : c.promo ? ` (${PROMOS[c.promo].nombre})` : " (Héroe)"); })() : NOMBRE_PREMIO[tipo]);
 
@@ -363,13 +364,17 @@ const TIENDA = [
   { tipo: "pick-icono", precio: 35000, desc: "Te muestra 3 Íconos (cualquier versión) y te quedás con uno" },
 ];
 
+// Rótulo de cada sobre de la tienda (el diseño de cada uno está en estilos.css)
+const ROTULO_SOBRE = { plata: "PLATA+", oro: "ORO", heroe: "HÉROE", promo: "PROMO", tots: "TOTS", "icono-baby": "ÍCONO",
+  "pick-heroe": "1 DE 3", "pick-promo": "1 DE 3", "pick-icono": "1 DE 3" };
+
 function dibujarTienda() {
   $("#tienda").innerHTML = TIENDA.map((t) => `
     <button class="tienda-item tienda-${t.tipo}" data-tipo="${t.tipo}"${(coleccion.monedas || 0) < t.precio ? " disabled" : ""}>
-      <span class="tienda-sobre"></span>
+      <span class="tienda-sobre"><img src="${LOGO}" alt=""><i>${ROTULO_SOBRE[t.tipo] || ""}</i></span>
       <b>${esc(nombrePremio(t.tipo))}</b>
       <small>${esc(t.tipo === "tots" ? t.desc.replace("de la semana", `${anioTotsDeLaSemana()}`) : t.desc)}</small>
-      <span class="tienda-precio">🪙 ${fmtMonedas(t.precio)}</span>
+      <span class="tienda-precio">${(coleccion.monedas || 0) < t.precio ? "🔒" : "🪙"} ${fmtMonedas(t.precio)}</span>${(coleccion.monedas || 0) < t.precio ? `<span class="tienda-falta">Te faltan ${fmtMonedas(t.precio - (coleccion.monedas || 0))}</span>` : ""}
     </button>`).join("");
   document.querySelectorAll(".tienda-item").forEach((b) => (b.onclick = () => comprar(b.dataset.tipo)));
   dibujarMonedas();
@@ -564,6 +569,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const filtro = (sel, campo) => ($(sel).oninput = (e) => { vista[campo] = e.target.value; vista.limite = 60; dibujarAlbum(); });
   filtro("#filtro-mostrar", "mostrar");
   filtro("#filtro-pos", "pos");
+  // Las promos del filtro salen de PROMOS: así cualquier promo nueva aparece sola
+  $("#filtro-nivel").querySelectorAll('option[value^="promo-"]').forEach((o) => o.remove());
+  const antesOro = $("#filtro-nivel").querySelector('option[value="oro"]');
+  Object.entries(PROMOS).forEach(([k, P]) => {
+    const o = document.createElement("option");
+    o.value = `promo-${k}`; o.textContent = `${P.simbolo} ${P.nombre}`;
+    $("#filtro-nivel").insertBefore(o, antesOro);
+  });
   filtro("#filtro-nivel", "niv");
   filtro("#filtro-texto", "texto");
   $("#btn-mas-cartas").onclick = () => { vista.limite += 120; dibujarAlbum(); };

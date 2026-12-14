@@ -3,17 +3,22 @@
 //   +1 si juega en una de sus posiciones naturales (fuera de posición "roja" = 0 puntos en total)
 //   +1 si comparte temporada con otro titular (jugaron juntos en Central ese año)
 //   +1 si hay al menos 2 titulares más de la misma década
-// Íconos y héroes: tienen asegurado el punto de "leyenda" (+1) aunque no coincidan con nadie.
+// Íconos y héroes (como en el FIFA): química 3 asegurada (salvo fuera de posición "roja") y cuentan doble
+// para la década de sus compañeros: con un ícono o héroe de tu década ya tenés el punto de época.
+// Las cartas de promo tienen asegurado el punto de "leyenda" (+1) aunque no coincidan con nadie.
 // La química suma fuerza para los partidos (no cambia la media que ves): 14+ → +1 · 22+ → +2 · 30+ → +3.
 
 const decada = (anio) => Math.floor(anio / 10) * 10;
 
+const esLeyenda = (c) => !!(c && (c.icono || c.heroe));
+
 function quimicaJugador(c, rol, otros) {
   const apt = aptitud(c, rol);
   if (apt === 2) return 0;
+  if (esLeyenda(c)) return 3;
   let pts = apt === 0 ? 1 : 0;
   const juntos = otros.some((o) => o.anio === c.anio && persona(o) !== persona(c));
-  const epoca = otros.filter((o) => decada(o.anio) === decada(c.anio)).length >= 2;
+  const epoca = otros.filter((o) => decada(o.anio) === decada(c.anio)).reduce((s, o) => s + (esLeyenda(o) ? 2 : 1), 0) >= 2;
   if (juntos) pts++;
   if (epoca) pts++;
   if (esEspecial(c) && pts < 3 && !(juntos && epoca)) pts++;

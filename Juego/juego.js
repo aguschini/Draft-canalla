@@ -201,13 +201,13 @@ function generarOpciones(rol) {
 }
 
 // Chance de que un puesto del draft traiga un héroe entre sus 5 opciones
-const PROB_HEROE_DRAFT = 0.07;
+const PROB_HEROE_DRAFT = 0.10;
 
 // Chance por puesto de que aparezca la carta que estás evolucionando (si es de ese puesto)
 const PROB_EVO_DRAFT = 0.15;
 
 // Chance de que un puesto del draft traiga un ícono entre sus 5 opciones
-const PROB_ICONO_DRAFT = 0.07;
+const PROB_ICONO_DRAFT = 0.10;
 
 function abrirPuesto(i) {
   const puesto = estado.puestos[i];
@@ -267,14 +267,16 @@ function valoracionEquipo() {
 function cartaHTML(j, rol = null) {
   const apt = rol ? aptitud(j, rol) : 0;
   const q = j.q && j.q.length ? j.q : [j.p];
-  return `
+  return `${j.promo ? `<span class="promo-arte promo-arte-${j.promo}"></span>` : ""}
     <span class="carta-val">${apt ? j.val - PENALIZACION[apt] : j.val}</span>${marcaFuera(apt, rol)}
     <span class="carta-pos">${q[0]}</span>
     <span class="carta-anio">${j.anio}</span>
     <img class="carta-escudo" src="${LOGO}" alt="">
     <span class="carta-nombre">${esc(j.n)}</span>
-    <span class="carta-extra">${q.join(" · ")}</span>${typeof statsMiniHTML === "function" ? statsMiniHTML(j) : ""}${j.promo ? `<span class="carta-version promo">${PROMOS[j.promo].rotulo}</span>` : j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}${marcaEvolucion(j)}`;
+    <span class="carta-extra">${q.join(" · ")}</span>${typeof statsMiniHTML === "function" ? statsMiniHTML(j) : ""}${j.promo ? `<span class="carta-version promo">${PROMOS[j.promo].rotulo}</span>` : j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}${marcaEvolucion(j)}${tieneBrillo(j) ? `<span class="brillo"></span>` : ""}`;
 }
+// Brillo animado: íconos, héroes, promos y oros de 86 o más
+const tieneBrillo = (j) => !!(j && (j.icono || j.heroe || j.promo || j.val >= 86));
 
 // La carta que se está evolucionando lleva una marca (evoluciones.js)
 const enEvolucion = (j) => !!(j && j.id && typeof evos !== "undefined" && evos.activa && evos.activa.carta === j.id);

@@ -17,7 +17,12 @@ const sumar = (k, n = 1) => (objetivos.cont[k] = (objetivos.cont[k] || 0) + n);
 
 function registrarEvento(tipo, d = {}) {
   if (tipo === "sobre") sumar("sobres");
-  if (tipo === "draft") sumar("drafts");
+  if (tipo === "draft") {
+    sumar("drafts");
+    if (d.media >= 80) sumar("drafts80");
+    if (d.media >= 83) sumar("drafts83");
+    if (d.quimica >= 30) sumar("draftsQuimica");
+  }
   if (tipo === "playoffs" && d.campeon) { sumar("titulos"); if (d.media && d.media <= 74) sumar("titulosHumildes"); }
   if (tipo === "clasico" && d.res === "G") sumar("clasicosGanados");
   if (tipo === "sbc") sumar("sbc");
@@ -33,6 +38,7 @@ function registrarEvento(tipo, d = {}) {
 }
 
 const tengoCarta = (c) => (coleccion.cartas[c.id] || 0) > 0;
+const cartasDe = (f) => CARTAS.filter((c) => f(c) && tengoCarta(c)).length;
 const personasConseguidas = (lista) => new Set(lista.filter(tengoCarta).map((c) => c.n)).size;
 const ICONOS_7173 = ["Aldo Poy", "Carlos Aimar", "Eduardo Solari", "Ramón Bóveda", "Daniel Killer", "Mario Killer", "Aurelio Pascuttini", "Carlos Biasutto"];
 
@@ -64,6 +70,28 @@ const OBJETIVOS = [
   { id: "fatal5", txt: "Ganá 5 partidos en el modo Fatal", meta: 5, valor: () => objetivos.cont.fatalGanados || 0, premio: { monedas: 1500 } },
   { id: "fatal1", txt: "Ganá una serie Fatal completa (4 de 4)", meta: 1, valor: () => objetivos.cont.fatalTitulos || 0, premio: { tipo: "promo:clasico" } },
   { id: "evo1", txt: "Completá una evolución", meta: 1, valor: () => objetivos.cont.evoluciones || 0, premio: { tipo: "tots" } },
+  // --- valoraciones altas ---
+  { id: "val90", txt: "Conseguí una carta de 90 o más", meta: 1, valor: () => cartasDe((c) => c.val >= 90), premio: { tipo: "promo", monedas: 500 } },
+  { id: "val90x10", txt: "Conseguí 10 cartas de 90 o más", meta: 10, valor: () => cartasDe((c) => c.val >= 90), premio: { tipo: "pick-promo" } },
+  { id: "val95", txt: "Conseguí una carta de 95 o más", meta: 1, valor: () => cartasDe((c) => c.val >= 95), premio: { tipo: "pick-heroe" } },
+  { id: "oro86x10", txt: "Conseguí 10 oros comunes de 86 o más", meta: 10, valor: () => cartasDe((c) => !esEspecial(c) && c.val >= 86), premio: { tipo: "pick-oro86" } },
+  { id: "draft80", txt: "Terminá un FUT Draft con media 80 o más", meta: 1, valor: () => objetivos.cont.drafts80 || 0, premio: { tipo: "promo", monedas: 1000 } },
+  { id: "draft83", txt: "Terminá un FUT Draft con media 83 o más", meta: 1, valor: () => objetivos.cont.drafts83 || 0, premio: { tipo: "pick-promo", monedas: 2000 } },
+  { id: "draftq30", txt: "Terminá 3 FUT Drafts con química 30 o más", meta: 3, valor: () => objetivos.cont.draftsQuimica || 0, premio: { tipo: "promo:dupla" } },
+  { id: "club85", txt: "Armá en el Squad Builder un equipo con media 85 o más", meta: 1,
+    valor: () => (typeof mediaEquipo === "function" && clubCompleto() && mediaEquipo() >= 85 ? 1 : 0), premio: { tipo: "pick-heroe", monedas: 2000 } },
+  // --- tipos de carta ---
+  { id: "tiposPromo6", txt: "Conseguí cartas de 6 promos distintas", meta: 6, valor: () => new Set(CARTAS_PROMO.filter(tengoCarta).map((c) => c.promo)).size, premio: { tipo: "pick-promo" } },
+  { id: "tiposPromo12", txt: "Conseguí cartas de 12 promos distintas", meta: 12, valor: () => new Set(CARTAS_PROMO.filter(tengoCarta).map((c) => c.promo)).size, premio: { tipo: "icono-baby" } },
+  { id: "prime3", txt: "Conseguí 3 Íconos Prime", meta: 3, valor: () => cartasDe((c) => c.icono && c.version === "Prime"), premio: { tipo: "pick-icono" } },
+  { id: "heroes10", txt: "Conseguí 10 Héroes distintos", meta: 10, valor: () => personasConseguidas(CARTAS_HEROE), premio: { tipo: "pick-heroe" } },
+  { id: "momentos3", txt: "Conseguí 3 cartas Momento", meta: 3, valor: () => cartasDe((c) => c.promo === "momento"), premio: { tipo: "pick-momento" } },
+  { id: "tots5", txt: "Conseguí 5 cartas TOTS", meta: 5, valor: () => cartasDe((c) => c.promo === "tots"), premio: { tipo: "tots", monedas: 1000 } },
+  { id: "corazon3", txt: "Conseguí 3 cartas Corazón Canalla", meta: 3, valor: () => cartasDe((c) => c.promo === "corazon"), premio: { tipo: "promo:corazon", monedas: 1000 } },
+  { id: "dupla1", txt: "Completá una dupla (las dos cartas)", meta: 1,
+    valor: () => { const tengo = CARTAS_PROMO.filter((c) => c.promo === "dupla" && tengoCarta(c)); return tengo.some((c) => tengo.some((o) => o !== c && o.par === c.par)) ? 1 : 0; }, premio: { tipo: "promo:dupla", monedas: 1500 } },
+  { id: "cantera5", txt: "Conseguí 5 cartas de Cantera", meta: 5, valor: () => cartasDe((c) => c.promo === "cantera"), premio: { tipo: "promo:debut" } },
+  { id: "afuera1", txt: "Conseguí una carta de Brillaron afuera", meta: 1, valor: () => cartasDe((c) => c.promo === "afuera"), premio: { monedas: 5000 } },
   { id: "evo3", txt: "Completá 3 evoluciones", meta: 3, valor: () => objetivos.cont.evoluciones || 0, premio: { tipo: "promo:regreso", monedas: 2000 } },
 ];
 

@@ -244,6 +244,48 @@ DUPLAS, DÍA DEL ABANDONO Y COUDET (promos.js)
 
 CORAZÓN CANALLA Y MOMENTOS NUEVOS
 - Corazón Canalla (💙💛): Abreu, Musto, Gil, Camacho, Encina, Carrizo, Medina, Quintana, Sández, Mallo,
-  Montoya e Ibarra (82 a 86). Diseño a bastones azul y amarillo.
+  Montoya, Ibarra y Coronel (82 a 86). Diseño a bastones azul y amarillo.
 - Momentos: Germán Rivarola 2005 (el Pirulazo) y Axel Werner 2026 (playoffs del Clausura 2026).
 - Axel Werner 2026: la carta común pasó a 78 (Ajuste +18 en valoraciones.csv; se regeneró datos.js).
+- Rareza de promos: cada tipo de promo conserva su peso total (antes los Momentos casi no salían por tener medias altas).
+  En el draft se sortea primero el tipo de promo y después la carta; Momentos x4 y Abandono x3 en el draft.
+
+REDISEÑO (diseno.js, estilos.css, index.html)
+- Inicio nuevo: bloque grande para jugar el FUT Draft, franja "Hoy" (sobres, Draft del día, próxima promo de fecha,
+  evolución en curso, objetivos para cobrar) y los modos como tarjetas con ícono.
+- Barra de navegación fija abajo: Inicio, Mi club, Sobres (con aviso de sobres disponibles), Colección y Logros.
+  Se oculta durante el draft y los partidos.
+- Sobres de la tienda con diseño propio cada uno; los que no te alcanzan muestran cuánto te falta.
+- Tipografía Anton (licencia OFL, ver fuentes/OFL-Anton.txt) para medias, nombres y títulos; va incrustada en estilos.css,
+  así funciona offline.
+- Brillo animado en íconos, héroes, promos y oros de 86+. Botones con efecto de apretar.
+- Fondo con la silueta del Gigante de Arroyito.
+
+QUÍMICA DE ÍCONOS Y HÉROES (quimica.js)
+- Íconos y héroes tienen química 3 asegurada (salvo fuera de posición roja) y cuentan doble para la década de sus
+  compañeros. Las promos siguen con el +1 de leyenda.
+
+PROMOS NUEVAS (promos.js)
+- 🔄 Cambio de puesto: Ferrari ED, Equi González DC, Di María DC, Lo Celso MCD, Quintana MCD, Campaz DC, Ibarra DFC,
+  Malcorra LI, Sández EI.
+- ✈ Brillaron afuera: Kempes (Valencia), Di María (Real Madrid), Pizzi (Tenerife), Kily (Valencia), Chelito (Monterrey), Lo Celso (Betis).
+- 🌎 Noches coperas: Pizzi y Maceratesi (Libertadores 2001), Montoya (2016), Vecchio (Sudamericana 2021), Di María y Ovando (2026).
+- 🌟 Debut soñado: O'Connor, Nery Domínguez, Vecchio 2005, Gino Infantino, Juan Giménez.
+- 🎄 Navidad canalla (25/12, sobre gratis ese día): Di María, Broun, Ibarra, Campaz, Copetti, Coronel, Pizarro, Sández.
+- El filtro de la colección arma solo la lista de promos (aparecen Corazón Canalla, Duplas, Abandono y las nuevas).
+- Cada promo tiene su silueta en el centro de la carta (espadas, copa, reloj, brote, casa, estrellas, torta, corazón,
+  anillos, bandera, flechas, globo y avión, copa nocturna, estrella fugaz, arbolito, flechas de evolución). Están en estilos.css.
+- Agregados: Clásico (Herrera 2018, Zampedri 2018, Nicolás Ferreyra 2021, Martínez Dupuy 2021); Campeón (Werner Liga 2025
+  y Supercopa 2026); Dupla Véliz-Buonanotte 2022; Corazón Canalla (Damián Martínez 2024, Blanco 2021); Debut soñado (Martínez Dupuy 2021).
+- Draft: chances por puesto subidas a ícono 10%, héroe 10% y promo 9% (antes 7%, 7% y 6%).
+- Dificultad: todos los rivales +1 de media (playoffs, Libertadores, Temporada, Clásico y Modo Historia).
+  Fatal: rivales del draft 71/75/79/82 (antes 70/74/78/81) y con tu club +1.
+
+MÁS PROMOS, OBJETIVOS Y SBC NUEVOS
+- Promos: draft 13% por puesto (antes 9%); sobre gratis 1 de cada 7 (antes 1 de cada 10); Sobre Oro 15% y Plata+ 8% (antes 10% y 5%).
+- Objetivos nuevos de valoraciones altas (cartas de 90+, 95+, oros 86+, draft con media 80/83, química 30, club 85) y de tipos de carta
+  (6 y 12 promos distintas, Íconos Prime, Héroes, Momentos, TOTS, Corazón Canalla, completar una dupla, Cantera, Brillaron afuera).
+- SBC nuevos: Corazón canalla, Hechos en Arroyito, Primera vez, Vuelta a casa, Socios, Todoterreno, Noche de Copa,
+  La década del 2010, Elegí tu TOTS, Club de los 90 y Brillaron afuera.
+- Diseños nuevos: Duplas (diagonal fuego), Campeones (rayos y papelitos), Corazón (latido), Brillaron afuera (mapa y vuelo), Momentos (película), Aniversario (fuegos artificiales), Cambio de puesto (pizarrón), Regreso a casa (atardecer), Cantera (semillero).
+- Día del Abandono: marcador de LED del Gigante (RC 4-0 NOB, 65' suspendido) y la bandera blanca flameando.

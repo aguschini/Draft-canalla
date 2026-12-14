@@ -8,10 +8,10 @@ const PREMIO_CLASICO = { G: 2, E: 1, P: 0 };
 
 // ovr en la escala de la media del equipo (como los playoffs, pero un poco más difíciles)
 const NEWELLS = [
-  { n: "Newell's", a: 1974, ovr: 77, f: ["Obberti", "Zanabria", "Santamaría", "Capurro", "Rocha"] },
-  { n: "Newell's", a: 1988, ovr: 79, f: ["Balbo", "Almirón", "Alfaro", "Rossi", "Martino"] },
-  { n: "Newell's", a: 1991, ovr: 78, f: ["Zamora", "Martino", "Berizzo", "Pochettino", "Gamboa"] },
-  { n: "Newell's", a: 2013, ovr: 78, f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
+  { n: "Newell's", a: 1974, ovr: 78, f: ["Obberti", "Zanabria", "Santamaría", "Capurro", "Rocha"] },
+  { n: "Newell's", a: 1988, ovr: 80, f: ["Balbo", "Almirón", "Alfaro", "Rossi", "Martino"] },
+  { n: "Newell's", a: 1991, ovr: 79, f: ["Zamora", "Martino", "Berizzo", "Pochettino", "Gamboa"] },
+  { n: "Newell's", a: 2013, ovr: 79, f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
 ];
 
 let clasico = cargarClasico();

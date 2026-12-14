@@ -3,38 +3,39 @@
 // 15 equipos históricos del fútbol argentino elegidos al azar. Partido único y, si hay
 // empate, penales. La fuerza de tu equipo es la valoración del draft (titulares + suplentes).
 
-// ovr: en la misma escala que la valoración del equipo del draft (un buen draft ronda 72-76).
+// ovr: en la misma escala que la valoración del equipo del draft (un buen draft ronda 74-78).
+// (dic-2026: todos los rivales +1, porque los drafts traen más especiales)
 // Con 75 salís campeón ~5% de las veces; con 77, ~12%; con 79, ~22%; con 82, ~44%.
 // figuras: jugadores que pueden aparecer en el marcador cuando ese equipo hace un gol
 const EQUIPOS_HISTORICOS = [
-  { n: "Boca Juniors", a: 2000, c: "Boca '00", s: "CABJ", ovr: 78, col: ["#0b3d91", "#f5c400"], f: ["Palermo", "Riquelme", "Guillermo Barros Schelotto", "Bermúdez"] },
-  { n: "Boca Juniors", a: 2003, c: "Boca '03", s: "CABJ", ovr: 77, col: ["#0b3d91", "#f5c400"], f: ["Tevez", "Marcelo Delgado", "Schiavi", "Battaglia"] },
-  { n: "Boca Juniors", a: 2007, c: "Boca '07", s: "CABJ", ovr: 77, col: ["#0b3d91", "#f5c400"], f: ["Riquelme", "Palermo", "Palacio", "Banega"] },
-  { n: "River Plate", a: 1986, c: "River '86", s: "CARP", ovr: 78, col: ["#ffffff", "#d3121b"], f: ["Alzamendi", "Norberto Alonso", "Funes", "Ruggeri"] },
-  { n: "River Plate", a: 1996, c: "River '96", s: "CARP", ovr: 78, col: ["#ffffff", "#d3121b"], f: ["Francescoli", "Crespo", "Ortega", "Gallardo"] },
-  { n: "River Plate", a: 2015, c: "River '15", s: "CARP", ovr: 76, col: ["#ffffff", "#d3121b"], f: ["Alario", "Mora", "Carlos Sánchez", "Kranevitter"] },
-  { n: "River Plate", a: 2018, c: "River '18", s: "CARP", ovr: 77, col: ["#ffffff", "#d3121b"], f: ["Pity Martínez", "Pratto", "Quintero", "Borré"] },
-  { n: "Vélez Sarsfield", a: 1994, c: "Vélez '94", s: "CAVS", ovr: 77, col: ["#ffffff", "#1d4fa3"], f: ["Turu Flores", "Asad", "Chilavert", "Trotta"] },
-  { n: "Vélez Sarsfield", a: 2011, c: "Vélez '11", s: "CAVS", ovr: 74, col: ["#ffffff", "#1d4fa3"], f: ["Santiago Silva", "Juan Manuel Martínez", "Moralez", "Augusto Fernández"] },
-  { n: "Estudiantes", a: 1968, c: "Estud. '68", s: "EDLP", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Conigliaro", "Juan Ramón Verón", "Bilardo", "Madero"] },
-  { n: "Estudiantes", a: 2006, c: "Estud. '06", s: "EDLP", ovr: 72, col: ["#d71920", "#ffffff"], f: ["Pavone", "Juan Sebastián Verón", "José Sosa", "Calderón"] },
-  { n: "Estudiantes", a: 2009, c: "Estud. '09", s: "EDLP", ovr: 76, col: ["#d71920", "#ffffff"], f: ["Boselli", "Juan Sebastián Verón", "Leandro Benítez", "Desábato"] },
-  { n: "Independiente", a: 1973, c: "Indep. '73", s: "CAI", ovr: 75, col: ["#d71920", "#d71920"], f: ["Bochini", "Bertoni", "Pastoriza"] },
-  { n: "Independiente", a: 1984, c: "Indep. '84", s: "CAI", ovr: 77, col: ["#d71920", "#d71920"], f: ["Bochini", "Burruchaga", "Percudani", "Marangoni"] },
-  { n: "Independiente", a: 2017, c: "Indep. '17", s: "CAI", ovr: 73, col: ["#d71920", "#d71920"], f: ["Gigliotti", "Meza", "Barco"] },
-  { n: "Racing Club", a: 1967, c: "Racing '67", s: "RAC", ovr: 75, col: ["#6cb4e4", "#ffffff"], f: ["Cárdenas", "Raffo", "Perfumo"] },
-  { n: "Racing Club", a: 2001, c: "Racing '01", s: "RAC", ovr: 71, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Chatruc", "Bastía"] },
-  { n: "Racing Club", a: 2014, c: "Racing '14", s: "RAC", ovr: 72, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Bou", "Hauche"] },
-  { n: "Racing Club", a: 2019, c: "Racing '19", s: "RAC", ovr: 73, col: ["#6cb4e4", "#ffffff"], f: ["Lisandro López", "Cvitanich", "Zaracho"] },
-  { n: "San Lorenzo", a: 2014, c: "S. Lorenzo '14", s: "CASLA", ovr: 74, col: ["#1d2d6b", "#c8102e"], f: ["Cauteruccio", "Romagnoli", "Ortigoza", "Mercier"] },
-  { n: "Lanús", a: 2017, c: "Lanús '17", s: "CAL", ovr: 73, col: ["#7a1f2b", "#7a1f2b"], f: ["Sand", "Lautaro Acosta", "Alejandro Silva"] },
-  { n: "Newell's Old Boys", a: 1992, c: "Newell's '92", s: "NOB", ovr: 74, col: ["#d71920", "#111111"], f: ["Martino", "Berizzo", "Pochettino"] },
-  { n: "Newell's Old Boys", a: 2013, c: "Newell's '13", s: "NOB", ovr: 73, col: ["#d71920", "#111111"], f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
-  { n: "Argentinos Juniors", a: 1985, c: "Argentinos '85", s: "AAAJ", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Borghi", "Batista", "Olguín"] },
-  { n: "Huracán", a: 1973, c: "Huracán '73", s: "CAH", ovr: 75, col: ["#ffffff", "#d71920"], f: ["Houseman", "Babington", "Brindisi"] },
-  { n: "Arsenal de Sarandí", a: 2007, c: "Arsenal '07", s: "ARS", ovr: 69, col: ["#6cb4e4", "#d71920"], f: ["José Luis Calderón", "Papu Gómez", "Yacuzzi"] },
-  { n: "Banfield", a: 2009, c: "Banfield '09", s: "CAB", ovr: 70, col: ["#118c4f", "#ffffff"], f: ["Santiago Silva", "Erviti", "Lucchetti"] },
-  { n: "Defensa y Justicia", a: 2020, c: "Defensa '20", s: "DyJ", ovr: 71, col: ["#118c4f", "#f5c400"], f: ["Braian Romero", "Pizzini", "Unsain"] },
+  { n: "Boca Juniors", a: 2000, c: "Boca '00", s: "CABJ", ovr: 79, col: ["#0b3d91", "#f5c400"], f: ["Palermo", "Riquelme", "Guillermo Barros Schelotto", "Bermúdez"] },
+  { n: "Boca Juniors", a: 2003, c: "Boca '03", s: "CABJ", ovr: 78, col: ["#0b3d91", "#f5c400"], f: ["Tevez", "Marcelo Delgado", "Schiavi", "Battaglia"] },
+  { n: "Boca Juniors", a: 2007, c: "Boca '07", s: "CABJ", ovr: 78, col: ["#0b3d91", "#f5c400"], f: ["Riquelme", "Palermo", "Palacio", "Banega"] },
+  { n: "River Plate", a: 1986, c: "River '86", s: "CARP", ovr: 79, col: ["#ffffff", "#d3121b"], f: ["Alzamendi", "Norberto Alonso", "Funes", "Ruggeri"] },
+  { n: "River Plate", a: 1996, c: "River '96", s: "CARP", ovr: 79, col: ["#ffffff", "#d3121b"], f: ["Francescoli", "Crespo", "Ortega", "Gallardo"] },
+  { n: "River Plate", a: 2015, c: "River '15", s: "CARP", ovr: 77, col: ["#ffffff", "#d3121b"], f: ["Alario", "Mora", "Carlos Sánchez", "Kranevitter"] },
+  { n: "River Plate", a: 2018, c: "River '18", s: "CARP", ovr: 78, col: ["#ffffff", "#d3121b"], f: ["Pity Martínez", "Pratto", "Quintero", "Borré"] },
+  { n: "Vélez Sarsfield", a: 1994, c: "Vélez '94", s: "CAVS", ovr: 78, col: ["#ffffff", "#1d4fa3"], f: ["Turu Flores", "Asad", "Chilavert", "Trotta"] },
+  { n: "Vélez Sarsfield", a: 2011, c: "Vélez '11", s: "CAVS", ovr: 75, col: ["#ffffff", "#1d4fa3"], f: ["Santiago Silva", "Juan Manuel Martínez", "Moralez", "Augusto Fernández"] },
+  { n: "Estudiantes", a: 1968, c: "Estud. '68", s: "EDLP", ovr: 76, col: ["#d71920", "#ffffff"], f: ["Conigliaro", "Juan Ramón Verón", "Bilardo", "Madero"] },
+  { n: "Estudiantes", a: 2006, c: "Estud. '06", s: "EDLP", ovr: 73, col: ["#d71920", "#ffffff"], f: ["Pavone", "Juan Sebastián Verón", "José Sosa", "Calderón"] },
+  { n: "Estudiantes", a: 2009, c: "Estud. '09", s: "EDLP", ovr: 77, col: ["#d71920", "#ffffff"], f: ["Boselli", "Juan Sebastián Verón", "Leandro Benítez", "Desábato"] },
+  { n: "Independiente", a: 1973, c: "Indep. '73", s: "CAI", ovr: 76, col: ["#d71920", "#d71920"], f: ["Bochini", "Bertoni", "Pastoriza"] },
+  { n: "Independiente", a: 1984, c: "Indep. '84", s: "CAI", ovr: 78, col: ["#d71920", "#d71920"], f: ["Bochini", "Burruchaga", "Percudani", "Marangoni"] },
+  { n: "Independiente", a: 2017, c: "Indep. '17", s: "CAI", ovr: 74, col: ["#d71920", "#d71920"], f: ["Gigliotti", "Meza", "Barco"] },
+  { n: "Racing Club", a: 1967, c: "Racing '67", s: "RAC", ovr: 76, col: ["#6cb4e4", "#ffffff"], f: ["Cárdenas", "Raffo", "Perfumo"] },
+  { n: "Racing Club", a: 2001, c: "Racing '01", s: "RAC", ovr: 72, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Chatruc", "Bastía"] },
+  { n: "Racing Club", a: 2014, c: "Racing '14", s: "RAC", ovr: 73, col: ["#6cb4e4", "#ffffff"], f: ["Diego Milito", "Bou", "Hauche"] },
+  { n: "Racing Club", a: 2019, c: "Racing '19", s: "RAC", ovr: 74, col: ["#6cb4e4", "#ffffff"], f: ["Lisandro López", "Cvitanich", "Zaracho"] },
+  { n: "San Lorenzo", a: 2014, c: "S. Lorenzo '14", s: "CASLA", ovr: 75, col: ["#1d2d6b", "#c8102e"], f: ["Cauteruccio", "Romagnoli", "Ortigoza", "Mercier"] },
+  { n: "Lanús", a: 2017, c: "Lanús '17", s: "CAL", ovr: 74, col: ["#7a1f2b", "#7a1f2b"], f: ["Sand", "Lautaro Acosta", "Alejandro Silva"] },
+  { n: "Newell's Old Boys", a: 1992, c: "Newell's '92", s: "NOB", ovr: 75, col: ["#d71920", "#111111"], f: ["Martino", "Berizzo", "Pochettino"] },
+  { n: "Newell's Old Boys", a: 2013, c: "Newell's '13", s: "NOB", ovr: 74, col: ["#d71920", "#111111"], f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
+  { n: "Argentinos Juniors", a: 1985, c: "Argentinos '85", s: "AAAJ", ovr: 76, col: ["#d71920", "#ffffff"], f: ["Borghi", "Batista", "Olguín"] },
+  { n: "Huracán", a: 1973, c: "Huracán '73", s: "CAH", ovr: 76, col: ["#ffffff", "#d71920"], f: ["Houseman", "Babington", "Brindisi"] },
+  { n: "Arsenal de Sarandí", a: 2007, c: "Arsenal '07", s: "ARS", ovr: 70, col: ["#6cb4e4", "#d71920"], f: ["José Luis Calderón", "Papu Gómez", "Yacuzzi"] },
+  { n: "Banfield", a: 2009, c: "Banfield '09", s: "CAB", ovr: 71, col: ["#118c4f", "#ffffff"], f: ["Santiago Silva", "Erviti", "Lucchetti"] },
+  { n: "Defensa y Justicia", a: 2020, c: "Defensa '20", s: "DyJ", ovr: 72, col: ["#118c4f", "#f5c400"], f: ["Braian Romero", "Pizzini", "Unsain"] },
 ];
 
 // Abreviatura para pantallas chicas (ej. "BOC '00")

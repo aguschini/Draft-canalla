@@ -6,15 +6,20 @@ const ANCHO_IMG = 1080, ALTO_IMG = 1350;
 
 const COLOR_PROMO = {
   clasico: { fondo: ["#3a3a3a", "#141414", "#000000"], texto: "#ffd200", borde: "#ffd200" },
-  campeon: { fondo: ["#fff0a8", "#d4a017", "#6b4a00"], texto: "#04173f", borde: "#ffffff" },
-  momento: { fondo: ["#fbf3df", "#e2cba0", "#b8966a"], texto: "#2a1a0a", borde: "#6b4a2a" },
-  cantera: { fondo: ["#6be39a", "#1f9d55", "#0b4d2a"], texto: "#ffffff", borde: "#ffd200" },
-  regreso: { fondo: ["#7fdcff", "#1f6fb2", "#0b2e5c"], texto: "#ffffff", borde: "#bfefff" },
+  campeon: { fondo: ["#fff3a8", "#f2b705", "#6b4a00"], texto: "#3d2600", borde: "#fff6c4" },
+  momento: { fondo: ["#f6ead0", "#d9bf91", "#a8875c"], texto: "#2a1a0a", borde: "#6b4a2a" },
+  cantera: { fondo: ["#7ee08a", "#2fa65a", "#0f6b38"], texto: "#ffffff", borde: "#d9ff8a" },
+  regreso: { fondo: ["#6fb7ff", "#ff9ec2", "#6a3c6e"], texto: "#1a1440", borde: "#ffe0b5" },
   tots: { fondo: ["#2350b8", "#0a1f4f", "#030a1f"], texto: "#ffd200", borde: "#ffd200" },
-  aniversario: { fondo: ["#c99bff", "#6a2fb5", "#2b0d57"], texto: "#ffd200", borde: "#ffd200" },
+  aniversario: { fondo: ["#3d1580", "#24094f", "#120326"], texto: "#ffffff", borde: "#ffd200" },
+  cambio: { fondo: ["#1f4f4a", "#143633", "#0b2220"], texto: "#ffffff", borde: "#c9b48a" },
+  afuera: { fondo: ["#2a4a8a", "#101c45", "#070b1f"], texto: "#ffffff", borde: "#d7dde8" },
+  copera: { fondo: ["#1a1450", "#0b0f2e", "#050510"], texto: "#ffffff", borde: "#7fe7ff" },
+  debut: { fondo: ["#ffd6f5", "#c9f2ff", "#e3d4ff"], texto: "#2b1a5c", borde: "#ffffff" },
+  navidad: { fondo: ["#f4fbff", "#cfeaff", "#8cc4ee"], texto: "#0d3b24", borde: "#ffd200" },
   corazon: { fondo: ["#ffe45c", "#ffd200", "#0a3a8c"], texto: "#04173f", borde: "#0a3a8c" },
-  dupla: { fondo: ["#ffe08a", "#ff7a1a", "#7a2a00"], texto: "#ffffff", borde: "#ffe08a" },
-  abandono: { fondo: ["#ffffff", "#9fb7d9", "#0a3a8c"], texto: "#04173f", borde: "#ffd200" },
+  dupla: { fondo: ["#ffb347", "#ff6a00", "#6a0b3d"], texto: "#ffffff", borde: "#ffe08a" },
+  abandono: { fondo: ["#2b66c9", "#0a3a8c", "#04173f"], texto: "#ffffff", borde: "#ffffff" },
   evo: { fondo: ["#ff9ad5", "#d1307a", "#5a0b33"], texto: "#ffffff", borde: "#ffd200" },
 };
 

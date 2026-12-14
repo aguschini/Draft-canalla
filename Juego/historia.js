@@ -8,7 +8,9 @@ let historia = (() => { try { return JSON.parse(localStorage.getItem(CLAVE_HISTO
 const guardarHistoria = () => { try { localStorage.setItem(CLAVE_HISTORIA, JSON.stringify(historia)); } catch (e) {} };
 
 // rivales: { n (nombre), c (como se muestra), s (sigla), col, ovr, f (goleadores del relato) }
-const R_ = (c, s, col, ovr, f) => ({ n: c, c, s, col, ovr, f });
+// DIFICULTAD_HISTORIA: los rivales del modo historia juegan con +1 (se subió la dificultad en dic-2026)
+const DIFICULTAD_HISTORIA = 1;
+const R_ = (c, s, col, ovr, f) => ({ n: c, c, s, col, ovr: ovr + DIFICULTAD_HISTORIA, f });
 
 // objetivo: tipo ganar | ganarPor n | noPerder | golesMin n | vallaInvicta | noPerderPorMas n
 // penales: true = si empatan, se define por penales (cuenta como ganar si ganás la tanda)
