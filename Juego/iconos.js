@@ -14,6 +14,7 @@ const ICONOS = [
   { n: "Daniel Carnevali", p: "ARQ", q: ["POR"], a: [1969, 1978, 1980], v: [85, 88, 91] },
   { n: "Roberto Bonano", p: "ARQ", q: ["POR"], a: [1992, 1994, 1995], v: [85, 88, 91] },
   { n: "Roberto Abbondanzieri", p: "ARQ", q: ["POR"], a: [1994, 1995, 1996], v: [86, 89, 91] },
+  { n: "Gato Andrada", p: "ARQ", q: ["POR"], a: [1962, 1965, 1968], v: [86, 89, 92] }, // el arquero con más partidos (284)
   // --- defensores ---
   { n: "Edgardo Bauza", p: "DEF", q: ["DFC"], a: [1977, 1980, 1987], v: [87, 90, 93] },
   { n: "Daniel Killer", p: "DEF", q: ["DFC", "LD"], a: [1968, 1971, 1973], v: [85, 88, 91] },
@@ -38,6 +39,9 @@ const ICONOS = [
   { n: "Luis Indaco", p: "DEL", q: ["DC"], a: [1923, 1926, 1928], v: [85, 88, 91] },
   { n: "Juan Antonio Pizzi", base: "Juan Pizzi", p: "DEL", q: ["DC"], a: [1988, 1989, 1990], v: [86, 89, 91] },
   { n: "Ramón Bóveda", p: "DEL", q: ["ED", "EI"], a: [1969, 1971, 1973], v: [85, 88, 90] },
+  // agregados: récords de presencias
+  { n: "Jorge González", p: "DEF", q: ["LD"], a: [1971, 1973, 1976], v: [85, 88, 91] }, // José Jorge González: el que más partidos jugó (521). Antes era héroe
+  { n: "Alfredo Fogel", p: "MED", q: ["MCD", "MC"], a: [1948, 1952, 1956], v: [84, 87, 90] }, // 423 partidos (2.º)
 ];
 
 // ===================== HÉROES =====================
@@ -50,7 +54,6 @@ const HEROES = [
   { n: "Miguel Juárez", p: "DEL", q: ["DC"], a: 1960, v: 87 },
   // campeones 71 y 73
   { n: "Norberto Menutti", p: "ARQ", q: ["POR"], a: 1971, v: 85 },
-  { n: "Jorge González", p: "DEF", q: ["LD"], a: 1971, v: 84 },
   { n: "Alberto Fanesi", p: "DEF", q: ["DFC"], a: 1971, v: 84 },
   { n: "Ángel Landucci", p: "MED", q: ["MC"], a: 1971, v: 85 },
   { n: "Carlos Colman", p: "MED", q: ["MC"], a: 1971, v: 84 },
@@ -76,6 +79,11 @@ const HEROES = [
   { n: "Hernán Castellano", base: "Hernán Castellano", p: "ARQ", q: ["POR"], a: 2005, v: 86 },
   { n: "Jorge Broun", base: "Jorge Broun", p: "ARQ", q: ["POR"], a: 2023, v: 87 },
   { n: "Ignacio Malcorra", base: "Ignacio Malcorra", p: "MED", q: ["MCO", "MI", "EI", "MC"], a: 2023, v: 89 },
+  // agregados
+  { n: "Paulo Ferrari", base: "Paulo Ferrari", p: "DEF", q: ["LD", "MD"], a: 2013, v: 84 },
+  { n: "Mauricio Caranta", base: "Mauricio Caranta", p: "ARQ", q: ["POR"], a: 2013, v: 84 },
+  { n: "Alejandro Donatti", base: "Alejandro Donatti", p: "DEF", q: ["DFC", "LI"], a: 2013, v: 84 },
+  { n: "Germán Herrera", base: "Germán Herrera", p: "DEL", q: ["DC", "EI", "ED"], a: 2016, v: 85 },
 ];
 
 function cartaHeroe(h) {

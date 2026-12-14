@@ -3,6 +3,7 @@
 //   · Cada carta tiene ATAQUE (⚔) y DEFENSA (🛡), que salen de sus stats.
 //   · 10 turnos alternados: 5 veces atacás vos y 5 ataca el rival.
 //   · El que ataca elige una carta; el que defiende responde con otra. Si el ataque supera a la defensa, es gol.
+//     Cuando ataca el rival, su carta queda oculta hasta que elegís quién defiende.
 //   · Cada carta se usa una sola vez por partido (de tus 11 titulares, una queda sin jugar).
 //   · Si terminan empatados, se define por penales.
 // Dos formas de jugar:
@@ -65,7 +66,7 @@ function topeDeLaSemana() {
   const semana = Math.floor((Date.now() - Date.UTC(2026, 0, 5)) / (7 * 24 * 3600e3));
   return TOPES_SEMANA[((semana % TOPES_SEMANA.length) + TOPES_SEMANA.length) % TOPES_SEMANA.length];
 }
-const hoyFatal = () => new Date().toISOString().slice(0, 10);
+const hoyFatal = () => hoyISO();
 function seriesClubHoy() { const h = leerFatal(); return h.dia === hoyFatal() ? h.seriesHoy || 0 : 0; }
 
 let fatal = null; // serie en curso (en memoria)
@@ -281,8 +282,10 @@ function dibujarFatal() {
   } else if (yoAtaco()) {
     centro = `${duelo}<p class="fatal-turno ataco">⚔ Te toca ATACAR: elegí una carta de tu equipo</p>`;
   } else {
+    // El atacante del rival queda oculto hasta que elegís quién defiende
     centro = `${duelo}<div class="fatal-ataque-rival"><p class="fatal-turno defiendo">🛡 Ataca el rival: elegí quién defiende</p>
-      ${cartaFatalHTML(r.cartas[p.ataqueRival], "grande")}</div>`;
+      <div class="fatal-item grande"><div class="carta chica fatal-oculta"><span class="fatal-oculta-signo">?</span><img class="carta-escudo" src="" alt=""></div>
+      <span class="fatal-stats"><b class="f-atq">⚔ ??</b></span></div><small class="fatal-pista">No sabés con quién ataca: ${r.cartas.length - p.usadosRival.length} cartas le quedan</small></div>`;
   }
   const manoRival = r.cartas.map((c, i) => `<span class="fatal-ficha-rival${p.usadosRival.includes(i) ? " usada" : ""}" title="${esc(c.n)}">${c.rol}</span>`).join("");
   const miMano = fatal.mios.map((c, i) => cartaFatalHTML(c, p.usadosYo.includes(i) ? "usada" : "", `data-i="${i}"`)).join("");

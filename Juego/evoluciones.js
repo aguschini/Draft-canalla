@@ -17,7 +17,8 @@ function guardarEvos() {
 }
 
 // Las cartas evolucionadas se guardan enteras (se suman al álbum al cargar el juego, en sobres.js)
-const cartasEvolucionadas = () => evos.cartas.map((c) => ({ ...c }));
+// (la persona se recalcula por si el jugador pasó a tener ícono o héroe después de evolucionar)
+const cartasEvolucionadas = () => evos.cartas.map((c) => ({ ...c, persona: BASES_ICONO.has(c.base) ? "P|" + c.base : c.persona }));
 
 const esComunEvo = (c) => !c.icono && !c.heroe && !c.promo;
 const titularesClub = () => (typeof puestosEquipo === "function" ? puestosEquipo().filter((p) => p.grupo === "titular" && p.id).map((p) => p.id) : []);

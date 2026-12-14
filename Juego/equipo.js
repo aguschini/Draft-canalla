@@ -50,7 +50,9 @@ function personaEnEquipo(carta, salvo) {
 
 // En la cancha cualquiera puede ir a cualquier puesto, pero fuera de posición pierde media
 const aptEquipo = (carta, puesto) => (!carta || puesto.grupo !== "titular" ? 0 : aptitud(carta, puesto.rol));
-const valEquipo = (carta, puesto) => carta.val - PENALIZACION[aptEquipo(carta, puesto)];
+const cartasTitularesClub = () => puestosEquipo().filter((p) => p.grupo === "titular" && p.id).map((p) => cartaDe(p.id));
+const duplaEnClub = (carta, puesto) => puesto.grupo === "titular" && duplaActiva(carta, cartasTitularesClub());
+const valEquipo = (carta, puesto) => carta.val - PENALIZACION[aptEquipo(carta, puesto)] + (duplaEnClub(carta, puesto) ? BONUS_DUPLA : 0);
 const puedeMover = (a, b) => a !== b;
 
 function aptitudMovida(a, b) {
@@ -88,7 +90,7 @@ function fichaEquipo(p, i) {
   if (selEquipo !== null) clases.push(...(i === selEquipo ? ["seleccionada"] : ["destino", `destino-${aptitudMovida(selEquipo, i)}`]));
   const rol = p.grupo === "titular" ? p.rol : c.q[0];
   const apt = aptEquipo(c, p);
-  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span>${p.grupo === "titular" && qEquipoPorPuesto ? puntosQuimicaHTML(qEquipoPorPuesto[i] ?? 0) : ""}${selloEspecial(c)}${i === selEquipo ? `<span class="ficha-sacar" data-sacar="${i}" title="Sacar del equipo">✕</span>` : ""}</button>`;
+  return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(c.n)} ${c.anio}"><span class="ficha-val">${valEquipo(c, p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(c.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rol}</span><span class="ficha-anio">${String(c.anio).slice(2)}</span></span>${p.grupo === "titular" && qEquipoPorPuesto ? puntosQuimicaHTML(qEquipoPorPuesto[i] ?? 0) : ""}${selloEspecial(c)}${marcaEvolucion(c)}${marcaDupla(duplaEnClub(c, p))}${i === selEquipo ? `<span class="ficha-sacar" data-sacar="${i}" title="Sacar del equipo">✕</span>` : ""}</button>`;
 }
 
 // Saca a un solo jugador del equipo (deja el puesto vacío)

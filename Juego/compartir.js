@@ -12,6 +12,9 @@ const COLOR_PROMO = {
   regreso: { fondo: ["#7fdcff", "#1f6fb2", "#0b2e5c"], texto: "#ffffff", borde: "#bfefff" },
   tots: { fondo: ["#2350b8", "#0a1f4f", "#030a1f"], texto: "#ffd200", borde: "#ffd200" },
   aniversario: { fondo: ["#c99bff", "#6a2fb5", "#2b0d57"], texto: "#ffd200", borde: "#ffd200" },
+  corazon: { fondo: ["#ffe45c", "#ffd200", "#0a3a8c"], texto: "#04173f", borde: "#0a3a8c" },
+  dupla: { fondo: ["#ffe08a", "#ff7a1a", "#7a2a00"], texto: "#ffffff", borde: "#ffe08a" },
+  abandono: { fondo: ["#ffffff", "#9fb7d9", "#0a3a8c"], texto: "#04173f", borde: "#ffd200" },
   evo: { fondo: ["#ff9ad5", "#d1307a", "#5a0b33"], texto: "#ffffff", borde: "#ffd200" },
 };
 

@@ -1108,6 +1108,9 @@ html { background: var(--azul-noche, #020b1f); }
 .nivel-promo-regreso { --p1: #7fdcff; --p2: #1f6fb2; --p3: #0b2e5c; --pt: #fff; --pb: #bfefff; --pv: #bfefff; --pvt: #0b2e5c; }
 .nivel-promo-tots { --p1: #2350b8; --p2: #0a1f4f; --p3: #030a1f; --pt: #ffd200; --pb: #ffd200; --pv: #ffd200; --pvt: #030a1f; }
 .nivel-promo-aniversario { --p1: #c99bff; --p2: #6a2fb5; --p3: #2b0d57; --pt: #ffd200; --pb: #ffd200; --pv: #ffd200; --pvt: #2b0d57; }
+.nivel-promo-corazon { --p1: #ffe45c; --p2: #ffd200; --p3: #0a3a8c; --pt: #fff; --pb: #ffd200; --pv: #0a3a8c; --pvt: #ffd200; }
+.nivel-promo-dupla { --p1: #ffe08a; --p2: #ff7a1a; --p3: #7a2a00; --pt: #fff; --pb: #ffe08a; --pv: #ffe08a; --pvt: #7a2a00; }
+.nivel-promo-abandono { --p1: #ffffff; --p2: #9fb7d9; --p3: #0a3a8c; --pt: #04173f; --pb: #ffd200; --pv: #0a3a8c; --pvt: #ffd200; }
 .nivel-promo-evo { --p1: #ff9ad5; --p2: #d1307a; --p3: #5a0b33; --pt: #fff; --pb: #ffd200; --pv: #ffd200; --pvt: #5a0b33; }
 
 .carta[class*="nivel-promo-"], .ficha.llena[class*="nivel-promo-"] {
@@ -1315,3 +1318,94 @@ html { background: var(--azul-noche, #020b1f); }
   .fatal-stats b { font-size: .68rem; padding: 1px 3px; }
   .fatal-marcador b { font-size: 1.6rem; }
 }
+
+.fatal-oculta { aspect-ratio: 3 / 4; display: grid; place-items: center; border: 2px solid var(--amarillo); border-radius: 12px; width: 100%;
+  background: repeating-linear-gradient(90deg, #0a3a8c 0 18%, #ffd200 18% 24%, #0a3a8c 24% 76%, #ffd200 76% 82%, #0a3a8c 82%);
+  box-shadow: 0 0 18px rgba(215,25,32,.55); animation: latidoOculta 1.4s ease-in-out infinite; }
+.fatal-oculta .carta-escudo { position: absolute; width: 46%; opacity: .9; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.fatal-oculta-signo { position: absolute; z-index: 2; font-size: 2.6rem; font-weight: 900; color: #fff; text-shadow: 0 2px 8px #000; }
+.fatal-pista { opacity: .75; }
+@keyframes latidoOculta { 50% { box-shadow: 0 0 26px rgba(215,25,32,.9); } }
+
+/* Carta que se está evolucionando */
+.marca-evo { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); z-index: 6; white-space: nowrap;
+  background: linear-gradient(90deg, #d1307a, #ff8a00); color: #fff; font-weight: 900; letter-spacing: .3px;
+  font-size: max(8px, 6.5cqi); padding: .4cqi 2.5cqi; border-radius: 8px; border: 1px solid #fff; box-shadow: 0 0 10px rgba(209,48,122,.9); }
+.carta:has(.marca-evo) > .marca-evo, .ficha:has(.marca-evo) > .marca-evo, .carta:has(.sello) > .marca-evo, .ficha:has(.sello) > .marca-evo { position: absolute; }
+/* el borde no pisa las animaciones propias de la carta (repartir, brillo de héroes/promos): el latido va en la etiqueta */
+.carta:has(.marca-evo), .ficha:has(.marca-evo) { outline: 3px solid #d1307a; outline-offset: 2px; }
+.marca-evo { animation: latidoMarcaEvo 1.6s ease-in-out infinite; }
+.ficha .marca-evo { font-size: max(6px, 11cqi); top: -7px; padding: 0 3cqi; }
+@keyframes latidoMarcaEvo { 50% { box-shadow: 0 0 16px 3px rgba(255,138,0,.95); background: linear-gradient(90deg, #ff8a00, #d1307a); } }
+
+/* ---------- Elegí 1 de 3 ---------- */
+#modal-pick { z-index: 40; }
+.pick-caja { max-width: 640px; width: 100%; text-align: center; }
+.pick-cartas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+.pick-opcion { background: none; border: 0; padding: 0; cursor: pointer; display: grid; gap: 12px; justify-items: center; color: inherit; font: inherit; }
+.pick-opcion .carta { width: 100%; transition: transform .2s; }
+.pick-opcion:hover .carta { transform: translateY(-6px) scale(1.03); }
+.pick-tengo { font-size: .8rem; opacity: .85; }
+.tienda-pick-heroe .tienda-sobre, .tienda-pick-promo .tienda-sobre, .tienda-pick-icono .tienda-sobre { position: relative; }
+.tienda-pick-heroe .tienda-sobre { background: linear-gradient(160deg, #2d6fe0, #04173f); }
+.tienda-pick-promo .tienda-sobre { background: linear-gradient(160deg, #d4a017, #1f9d55 35%, #2350b8 65%, #d1307a); }
+.tienda-pick-icono .tienda-sobre { background: linear-gradient(160deg, #fff6c8, #e0a800 55%, #8a5d00); }
+.tienda-pick-heroe .tienda-sobre::after, .tienda-pick-promo .tienda-sobre::after, .tienda-pick-icono .tienda-sobre::after {
+  content: "1/3"; position: absolute; inset: auto 0 6px; text-align: center; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000; font-size: .8rem; }
+
+/* ---------- Logros ---------- */
+.logros-resumen { text-align: center; font-size: 1.05rem; }
+.logros-cat { max-width: 900px; margin: 14px auto 6px; color: var(--amarillo); }
+.logros-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; max-width: 900px; margin: 0 auto; }
+.insignia { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); filter: grayscale(.85); opacity: .75; }
+.insignia.hecha { filter: none; opacity: 1; }
+.insignia-ico { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 1.5rem; border: 3px solid; }
+.insignia.bronce .insignia-ico { background: radial-gradient(#e7a96d, #8a4b1d); border-color: #f0c08f; }
+.insignia.plata .insignia-ico { background: radial-gradient(#ffffff, #9aa7b6); border-color: #e5ecf3; }
+.insignia.oro .insignia-ico { background: radial-gradient(#fff3a8, #d4a017); border-color: #fff6c8; }
+.insignia.hecha.oro { border-color: #ffd200; box-shadow: 0 0 12px rgba(255,210,0,.3); }
+.insignia b { display: block; } .insignia small { display: block; opacity: .8; font-size: .82rem; }
+.insignia em { display: block; font-style: normal; font-size: .75rem; color: var(--amarillo); margin-top: 3px; }
+.insignia .objetivo-pista { margin-top: 5px; }
+
+/* ---------- Modo Historia ---------- */
+.historia-boton { background: linear-gradient(135deg, #f1e2bf, #b08d5e); color: #2a1a0a; }
+.historia-lista { display: grid; gap: 10px; max-width: 760px; margin: 10px auto; }
+.historia-cap { display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; cursor: pointer;
+  border-radius: 12px; border: 1px solid #b08d5e; background: linear-gradient(90deg, rgba(241,226,191,.16), rgba(10,58,140,.35)); color: inherit; font: inherit; }
+.historia-cap.hecho { border-color: #4ade80; }
+.historia-cap.bloqueado { opacity: .45; cursor: default; filter: grayscale(.7); }
+.historia-cap b { display: block; font-size: 1.05rem; } .historia-cap small { opacity: .8; }
+.historia-anio { display: grid; place-items: center; height: 52px; border-radius: 10px; background: #f1e2bf; color: #2a1a0a; font-weight: 900; font-size: 1.25rem; }
+.historia-anio.grande { width: 92px; height: 64px; font-size: 1.6rem; }
+.historia-cabecera { display: flex; gap: 12px; align-items: center; max-width: 760px; margin: 0 auto; }
+.historia-cabecera h3 { margin: 0; color: var(--amarillo); }
+.historia-intro { max-width: 760px; margin: 10px auto; line-height: 1.45; font-style: italic; opacity: .92; }
+.historia-partidos { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+.historia-partido { padding: 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.historia-partido.ok { border-color: #4ade80; background: rgba(34,197,94,.1); }
+.historia-partido-cab { display: flex; gap: 10px; align-items: center; }
+.historia-partido-cab b { display: block; } .historia-partido-cab small { opacity: .8; }
+.historia-dato { margin: 8px 0 4px; font-size: .9rem; opacity: .9; }
+.historia-obj { margin: 0 0 8px; font-weight: 800; color: var(--amarillo); }
+.historia-premio { text-align: center; max-width: 760px; margin: 12px auto; }
+
+/* ---------- Duplas: marca cuando las dos cartas juegan juntas ---------- */
+.marca-dupla { position: absolute; top: -8px; right: -6px; z-index: 6; white-space: nowrap;
+  background: #ff7a1a; color: #fff; border: 1px solid #ffe08a; border-radius: 8px; font-weight: 800; line-height: 1.3;
+  font-size: max(7px, 12cqi); padding: 0 4cqi; box-shadow: 0 0 8px rgba(255,122,26,.8); pointer-events: none; }
+.ficha:has(.sello) > .marca-dupla { position: absolute; }
+
+/* ---------- Corazón Canalla: bastones azul y amarillo, como la camiseta ---------- */
+.carta.nivel-promo-corazon, .ficha.llena.nivel-promo-corazon {
+  background:
+    linear-gradient(115deg, transparent 0 40%, rgba(255,255,255,.3) 48%, transparent 56%) 0 0 / 250% 100%,
+    linear-gradient(180deg, rgba(4,23,63,0) 45%, rgba(4,23,63,.88) 72%, rgba(4,23,63,.95) 100%),
+    repeating-linear-gradient(90deg, #ffd200 0 14%, #0a3a8c 14% 28%);
+  border-color: #ffd200; color: #fff;
+}
+.carta.nivel-promo-corazon .carta-val, .carta.nivel-promo-corazon .carta-nombre { color: #fff; text-shadow: 0 1px 0 #04173f, 0 0 6px #04173f, 0 0 2px #04173f; }
+.carta.nivel-promo-corazon .carta-escudo { opacity: .35; }
+.ficha.llena.nivel-promo-corazon .ficha-val, .ficha.llena.nivel-promo-corazon .ficha-nombre { color: #fff; text-shadow: 0 0 3px #04173f, 0 0 3px #04173f; }
+.carta.nivel-promo-corazon .carta-version { background: #0a3a8c; color: #ffd200; border: 1px solid #ffd200; }

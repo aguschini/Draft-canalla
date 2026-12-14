@@ -185,6 +185,12 @@ function generarOpciones(rol) {
   };
   if (ops.length && Math.random() < PROB_ICONO_DRAFT) meter(ICONOS, (ic) => cartaIcono(ic, sortearVersion(PESO_VERSION.draft)));
   if (ops.length && Math.random() < PROB_HEROE_DRAFT) meter(HEROES, cartaHeroe);
+  // La carta que estás evolucionando aparece más seguido (si sirve para el puesto)
+  const evoC = typeof evos !== "undefined" && evos.activa ? CARTA_POR_ID[evos.activa.carta] : null;
+  if (evoC && ops.length && libresIdx.length && Math.random() < PROB_EVO_DRAFT && sirve(evoC) && !estado.usados.has(persona(evoC))) {
+    const k = ops.findIndex((o) => persona(o) === persona(evoC));
+    ops[k >= 0 ? k : libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0]] = { ...evoC };
+  }
   // A veces, una carta de promo (Campeón, TOTS, Momento...) de ese puesto
   if (ops.length && libresIdx.length && Math.random() < PROB_PROMO_DRAFT) {
     const enLista = new Set(ops.map(persona));
@@ -196,6 +202,9 @@ function generarOpciones(rol) {
 
 // Chance de que un puesto del draft traiga un héroe entre sus 5 opciones
 const PROB_HEROE_DRAFT = 0.07;
+
+// Chance por puesto de que aparezca la carta que estás evolucionando (si es de ese puesto)
+const PROB_EVO_DRAFT = 0.15;
 
 // Chance de que un puesto del draft traiga un ícono entre sus 5 opciones
 const PROB_ICONO_DRAFT = 0.07;
@@ -235,7 +244,7 @@ function elegirJugador(op) {
   // draft completo: se cuenta para objetivos y, si es el del día, se guarda el resultado (antes del resumen)
   if (!estado.contado && estado.puestos.every((p) => p.jugador)) {
     estado.contado = true;
-    if (typeof registrarEvento === "function") registrarEvento("draft");
+    if (typeof registrarEvento === "function") registrarEvento("draft", { quimica: quimicaDraft().total, media: valoracionEquipo() });
     if (typeof revisarDiario === "function") revisarDiario();
   }
   dibujarDraft();
@@ -245,7 +254,9 @@ function elegirJugador(op) {
 const nivel = (val) => (val >= 75 ? "oro" : val >= 65 ? "plata" : "bronce");
 
 // Media de un jugador en su lugar: en la cancha se descuenta si está fuera de posición
-const valPuesto = (p) => (p.grupo === "titular" ? valEn(p.jugador, p.rol) : p.jugador.val);
+const titularesDraft = () => estado.puestos.filter((p) => p.grupo === "titular" && p.jugador).map((p) => p.jugador);
+const duplaEnDraft = (p) => p.grupo === "titular" && duplaActiva(p.jugador, titularesDraft());
+const valPuesto = (p) => (p.grupo === "titular" ? valEn(p.jugador, p.rol) + (duplaEnDraft(p) ? BONUS_DUPLA : 0) : p.jugador.val);
 
 function valoracionEquipo() {
   const vals = estado.puestos.filter((p) => p.grupo !== "reserva" && p.jugador).map(valPuesto);
@@ -262,8 +273,12 @@ function cartaHTML(j, rol = null) {
     <span class="carta-anio">${j.anio}</span>
     <img class="carta-escudo" src="${LOGO}" alt="">
     <span class="carta-nombre">${esc(j.n)}</span>
-    <span class="carta-extra">${q.join(" · ")}</span>${typeof statsMiniHTML === "function" ? statsMiniHTML(j) : ""}${j.promo ? `<span class="carta-version promo">${PROMOS[j.promo].rotulo}</span>` : j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}`;
+    <span class="carta-extra">${q.join(" · ")}</span>${typeof statsMiniHTML === "function" ? statsMiniHTML(j) : ""}${j.promo ? `<span class="carta-version promo">${PROMOS[j.promo].rotulo}</span>` : j.icono ? `<span class="carta-version">ÍCONO · ${j.version.toUpperCase()}</span>` : j.heroe ? `<span class="carta-version heroe">★ HÉROE ★</span>` : esMejor(j) ? `<span class="carta-version mejor">★ MEJOR TEMPORADA</span>` : ""}${selloEspecial(j)}${marcaEvolucion(j)}`;
 }
+
+// La carta que se está evolucionando lleva una marca (evoluciones.js)
+const enEvolucion = (j) => !!(j && j.id && typeof evos !== "undefined" && evos.activa && evos.activa.carta === j.id);
+const marcaEvolucion = (j) => (enEvolucion(j) ? `<span class="marca-evo" title="Evolucionando">⬆ EVOLUCIONANDO</span>` : "");
 
 // Recuadro con la media de una carta: color de su nivel o de su promo, con un símbolo si es especial
 function mediaHTML(c, v = c.val, tag = "span") {
@@ -284,7 +299,7 @@ function fichaPuesto(p, i) {
       else clases.push("apagada");
     }
     const apt = p.grupo === "titular" ? aptitud(p.jugador, p.rol) : 0;
-    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span>${p.grupo === "titular" && estado.qPorPuesto ? puntosQuimicaHTML(estado.qPorPuesto[i] ?? 0) : ""}${selloEspecial(p.jugador)}</button>`;
+    return `<button class="${clases.join(" ")}" data-i="${i}" title="${esc(p.jugador.n)}"><span class="ficha-val">${valPuesto(p)}</span>${marcaFuera(apt, p.rol)}<span class="ficha-nombre">${esc(apellido(p.jugador.n))}</span><span class="ficha-pie"><span class="ficha-rol">${rotuloElegido(p)}</span><span class="ficha-anio">${String(p.jugador.anio).slice(2)}</span></span>${p.grupo === "titular" && estado.qPorPuesto ? puntosQuimicaHTML(estado.qPorPuesto[i] ?? 0) : ""}${selloEspecial(p.jugador)}${marcaDupla(duplaEnDraft(p))}</button>`;
   }
   const rotulo = p.grupo === "titular" ? p.rol : ROTULO_BANCO[p.rol] || "";
   return `<button class="ficha vacia${estado.seleccion !== null ? " apagada" : ""}" data-i="${i}"><span class="ficha-mas">+</span><span class="ficha-rol">${rotulo}</span></button>`;

@@ -9,7 +9,8 @@ const CLAVE_GUARDADO = "draftCanalla.coleccion.v1";
 // Jugadores que se unificaron en la base: las cartas viejas pasan al nombre nuevo
 const RENOMBRES_CARTAS = { "Franco Farías": "Franco Frías", "Marco Rubén": "Marco Ruben" };
 // Renombres de una sola carta (mismo nombre, otro jugador): "id viejo": "id nuevo"
-const RENOMBRES_ID = { "Alan Rodríguez|2023": "Coyote Rodríguez|2023", "Alan Rodríguez|2024": "Coyote Rodríguez|2024" };
+const RENOMBRES_ID = { "Alan Rodríguez|2023": "Coyote Rodríguez|2023", "Alan Rodríguez|2024": "Coyote Rodríguez|2024",
+  "Jorge González|Héroe": "Jorge González|Baby" }; // Jorge González pasó de héroe a ícono
 
 // Probabilidad de cada nivel por carta. Dentro de cada nivel, las de más media salen menos.
 const PROB_NIVEL = { bronce: 0.62, plata: 0.30, oro: 0.08 };
@@ -143,7 +144,7 @@ function abrirSobre() {
 let vista = { pestana: "coleccion", mostrar: "tengo", pos: "", niv: "", texto: "", limite: 60 };
 let reloj = null;
 
-// Promo del día (19/12 Palomita, 24/12 Aniversario): un sobre gratis por año
+// Promo del día (23/11 Abandono, 19/12 Palomita, 24/12 Aniversario): un sobre gratis por año
 function dibujarPromoFecha() {
   const el = $("#promo-fecha");
   const p = promoDeHoy();
@@ -301,6 +302,7 @@ function generarPremio(tipo) {
     const del19 = CARTAS_PROMO.filter((c) => c.promo === "momento" && ["Aldo Poy", "Jorge González", "Rubén Da Silva", "Petaco Carbonari"].includes(c.n));
     return ordenar(relleno([azar(del19)], 9, 1));
   }
+  if (tipo === "abandono") return ordenar(relleno([azar(CARTAS_PROMO.filter((c) => c.promo === "abandono"))], 9, 1));
   if (tipo === "aniversario") {
     const an = azar(CARTAS_PROMO.filter((c) => c.promo === "aniversario"));
     return ordenar(relleno([an, sortearIcono()], 9, 1));
@@ -331,9 +333,9 @@ function generarPremio(tipo) {
 
 const NOMBRE_PREMIO = { plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
   "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado",
-  promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario" };
-const nombrePremio = (tipo) => (tipo.startsWith("promo:") ? `Carta ${PROMOS[tipo.split(":")[1]].nombre}${tipo.split(":")[2] ? " " + tipo.split(":")[2] : ""}`
-  : tipo.startsWith("carta:") ? CARTA_POR_ID[tipo.slice(6)].n + (CARTA_POR_ID[tipo.slice(6)].icono ? ` (Ícono ${CARTA_POR_ID[tipo.slice(6)].version})` : " (Héroe)") : NOMBRE_PREMIO[tipo]);
+  promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario", abandono: "Sobre del Abandono" };
+const nombrePremio = (tipo) => (typeof esPick === "function" && esPick(tipo) ? nombrePick(tipo) : tipo.startsWith("promo:") ? `Carta ${PROMOS[tipo.split(":")[1]].nombre}${tipo.split(":")[2] ? " " + tipo.split(":")[2] : ""}`
+  : tipo.startsWith("carta:") ? (() => { const c = CARTA_POR_ID[tipo.slice(6)]; return c.n + (c.icono ? ` (Ícono ${c.version})` : c.promo ? ` (${PROMOS[c.promo].nombre})` : " (Héroe)"); })() : NOMBRE_PREMIO[tipo]);
 
 // ---------- monedas y tienda ----------
 const fmtMonedas = (n) => n.toLocaleString("es-AR");
@@ -352,17 +354,20 @@ function dibujarMonedas() {
 const TIENDA = [
   { tipo: "plata", precio: 600, desc: "9 cartas de plata o mejor, 1 oro asegurado · chance baja de especiales" },
   { tipo: "oro", precio: 1500, desc: "9 cartas de oro · chance de ícono, héroe o promo" },
-  { tipo: "heroe", precio: 4000, desc: "1 Héroe asegurado + 8 de oro o plata" },
+  { tipo: "heroe", precio: 6000, desc: "1 Héroe asegurado + 8 de oro o plata" },
   { tipo: "promo", precio: 6000, desc: "1 carta de promo asegurada + 8 de oro o plata" },
   { tipo: "tots", precio: 5000, desc: "1 TOTS de la temporada de la semana + 8 de oro o plata" },
   { tipo: "icono-baby", precio: 15000, desc: "1 Ícono Baby al azar" },
+  { tipo: "pick-heroe", precio: 10000, desc: "Te muestra 3 Héroes y te quedás con uno" },
+  { tipo: "pick-promo", precio: 12000, desc: "Te muestra 3 cartas de promo y te quedás con una" },
+  { tipo: "pick-icono", precio: 35000, desc: "Te muestra 3 Íconos (cualquier versión) y te quedás con uno" },
 ];
 
 function dibujarTienda() {
   $("#tienda").innerHTML = TIENDA.map((t) => `
     <button class="tienda-item tienda-${t.tipo}" data-tipo="${t.tipo}"${(coleccion.monedas || 0) < t.precio ? " disabled" : ""}>
       <span class="tienda-sobre"></span>
-      <b>${esc(NOMBRE_PREMIO[t.tipo])}</b>
+      <b>${esc(nombrePremio(t.tipo))}</b>
       <small>${esc(t.tipo === "tots" ? t.desc.replace("de la semana", `${anioTotsDeLaSemana()}`) : t.desc)}</small>
       <span class="tienda-precio">🪙 ${fmtMonedas(t.precio)}</span>
     </button>`).join("");
@@ -373,14 +378,13 @@ function dibujarTienda() {
 async function comprar(tipo) {
   const t = TIENDA.find((x) => x.tipo === tipo);
   if (!t || (coleccion.monedas || 0) < t.precio) return;
-  if (!(await confirmar(`${t.desc}. Te quedan 🪙 ${fmtMonedas((coleccion.monedas || 0) - t.precio)}.`, { titulo: `¿Comprar ${NOMBRE_PREMIO[tipo]} por 🪙 ${fmtMonedas(t.precio)}?`, si: "Comprar" }))) return;
+  if (!(await confirmar(`${t.desc}. Te quedan 🪙 ${fmtMonedas((coleccion.monedas || 0) - t.precio)}.`, { titulo: `¿Comprar ${nombrePremio(tipo)} por 🪙 ${fmtMonedas(t.precio)}?`, si: "Comprar" }))) return;
   if ((coleccion.monedas || 0) < t.precio) return;
   coleccion.monedas -= t.precio;
-  const cartas = sumarALaColeccion(generarPremio(tipo));
+  guardarColeccion();
   if (typeof registrarEvento === "function") registrarEvento("compra", { tipo });
   dibujarTienda();
-  alCerrarApertura = () => { dibujarTienda(); dibujarProgresoSobres(); };
-  mostrarApertura(cartas, NOMBRE_PREMIO[tipo]);
+  entregarPremio(tipo, nombrePremio(tipo), () => { dibujarTienda(); dibujarProgresoSobres(); });
 }
 
 // Precio de venta de una carta repetida

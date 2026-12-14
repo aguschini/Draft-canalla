@@ -15,6 +15,9 @@ const PROMOS = {
   regreso: { simbolo: "↩", nombre: "Regreso a casa", rotulo: "↩ REGRESO A CASA", etiqueta: "Regreso", peso: 14, venta: 900 },
   tots: { simbolo: "★", nombre: "Equipo de la temporada", rotulo: "TOTS", etiqueta: "TOTS", peso: 46, venta: 500 },
   aniversario: { simbolo: "🎂", nombre: "Aniversario", rotulo: "🎂 ANIVERSARIO", etiqueta: "Aniversario", peso: 0, venta: 3000 },
+  corazon: { simbolo: "💙", nombre: "Corazón Canalla", rotulo: "💛 CORAZÓN CANALLA", etiqueta: "Corazón", peso: 8, venta: 1500 },
+  dupla: { simbolo: "🔗", nombre: "Duplas", rotulo: "🔗 DUPLA", etiqueta: "Dupla", peso: 8, venta: 1500 },
+  abandono: { simbolo: "🏳", nombre: "Día del Abandono", rotulo: "🏳 DÍA DEL ABANDONO", etiqueta: "Abandono", peso: 2, venta: 2500 },
   evo: { simbolo: "⬆", nombre: "Evoluciones", rotulo: "⬆ EVOLUCIÓN", etiqueta: "Evolución", peso: 0, venta: 1500 },
 };
 
@@ -32,6 +35,7 @@ const DEF_PROMOS = [
   ["clasico", "Jaminton Campaz", "Jaminton Campaz", 2025, 4, "El otro gol del 2-1 en el Coloso"],
   ["clasico", "Ángel Di María", "Ángel Di María", 2026, 4, "Tiro libre en el 1-0 de 2025 y volea en el 2-0 de 2026"],
   ["clasico", "Enzo Copetti", "Enzo Copetti", 2026, 4, "Gol en el 2-0 del Apertura 2026 (sexto clásico seguido)"],
+  ["clasico", "Chacho Coudet", "Chacho Coudet", 1997, 90, "Gol en el 4-0 del Día del Abandono (1997) y referente en los clásicos de los 90"],
 
   // --- Campeones (temporada +3) ---
   ...[["Jeremías Ledesma", "figura de la final, atajó un penal"], ["Fernando Zampedri", "gol de la final"],
@@ -68,6 +72,8 @@ const DEF_PROMOS = [
   ["momento", "Jorge Broun", "Jorge Broun", 2023, 7, "Atajó 3 penales a River en la semifinal de la Copa de la Liga 2023"],
   ["momento", "Maximiliano Lovera", "Maximiliano Lovera", 2023, 9, "Golazo individual en la final de la Copa de la Liga 2023"],
   ["momento", "Ignacio Malcorra", "Ignacio Malcorra", 2023, 6, "Tiro libre al final del clásico de 2023"],
+  ["momento", "Germán Rivarola", "Germán Rivarola", 2005, 7, "El Pirulazo: el 1-0 a Newell's del 29/08/2005 que lo eliminó de la Copa Sudamericana"],
+  ["momento", "Axel Werner", "Axel Werner", 2026, 6, "Clave en los playoffs del Clausura 2026"],
 
   // --- Cantera: primera temporada ---
   ["cantera", "Ángel Di María", "Ángel Di María", 2005, 6, "Debutó en Central en 2005"],
@@ -86,6 +92,10 @@ const DEF_PROMOS = [
   ["cantera", "Giovanni Cantizano", "Giovanni Cantizano", 2025, 6, "La nueva joya de las inferiores"],
   ["cantera", "Ignacio Ovando", "Ignacio Ovando", 2025, 7, "Zaguero surgido de las inferiores; titular y campeón de la Supercopa 2026"],
   ["cantera", "Juan Giménez", "Juan Giménez", 2024, 5, "Zaguero surgido de las inferiores"],
+  ["cantera", "Equi González", "Ezequiel González", 2000, 1, "Enganche surgido de las inferiores"],
+  ["cantera", "Paulo Ferrari", "Paulo Ferrari", 2001, 6, "Lateral de las inferiores; después jugó más de 300 partidos en el club"],
+  ["cantera", "Marco Ruben", "Marco Ruben", 2004, 7, "Debutó en 2004; terminó siendo el máximo goleador de la historia"],
+  ["cantera", "Lautaro Blanco", "Lautaro Blanco", 2020, 1, "Lateral izquierdo de las inferiores, vendido a Europa"],
 
   // --- Regreso a casa: temporada de la vuelta +3 ---
   ...[["Ángel Di María", 2025], ["Marco Ruben", 2015], ["Emiliano Vecchio", 2020], ["Franco Cervi", 2026], ["Gastón Ávila", 2026],
@@ -94,6 +104,21 @@ const DEF_PROMOS = [
     ["Germán Rivarola", 2010], ["Maximiliano Lovera", 2023], ["Jeremías Ledesma", 2026]]
     .map(([n, a]) => ["regreso", n, n, a, 3, `Volvió al club en ${a}`]),
   ["regreso", "Kily González", "Cristian González", 2006, 3, "El Kily volvió a Central en 2006"],
+
+  // --- Corazón Canalla: muy queridos por la hinchada, a un paso de ídolos (media final 82-86) ---
+  ...[["Sebastián Abreu", 2013, 7, "El Loco del regreso a Primera"], ["Damián Musto", 2015, 5, "El 5 que dejaba todo"],
+    ["Leonardo Gil", 2018, 3, "El motor del campeón de la Copa Argentina"], ["Washington Camacho", 2018, 9, "Gambeta y entrega en el campeón 2018"],
+    ["Hernán Encina", 2013, 5, "Referente de la vuelta a Primera"], ["Federico Carrizo", 2016, 6, "Gol en el 3-1 en el Parque y muchos años en el club"],
+    ["Antonio Medina", 2012, 7, "Goles en el ascenso"], ["Carlos Quintana", 2025, 8, "Un fijo de la defensa de dos títulos"],
+    ["Agustín Sández", 2026, 5, "El que más jugó en el campeón 2025"], ["Facundo Mallo", 2023, 4, "Central del campeón 2023 y gol en el clásico"],
+    ["Walter Montoya", 2016, 4, "Volante del equipo del Chacho"], ["Franco Ibarra", 2025, 2, "El equilibrio del campeón 2025"]]
+    .map(([n, a, b, m]) => ["corazon", n, n, a, b, m]),
+
+  // --- Día del Abandono (23/11/1997): los goleadores del 4-0 a Newell's ---
+  ["abandono", "Rubén Da Silva", "Rubén Da Silva", 1997, 90, "Día del Abandono (23/11/1997): abrió el 4-0 a Newell's a los 2'"],
+  ["abandono", "Chacho Coudet", "Chacho Coudet", 1997, 88, "Día del Abandono (23/11/1997): el 2-0 a los 35'"],
+  ["abandono", "Marcelo Carracedo", "Marcelo Carracedo", 1997, 82, "Día del Abandono (23/11/1997): el 3-0 a los 47'"],
+  ["abandono", "Petaco Carbonari", "Petaco Carbonari", 1997, 89, "Día del Abandono (23/11/1997): el 4-0 con un remate de lejos"],
 
   // --- Aniversario (solo el 24 de diciembre): versión Prime +1 ---
   ["aniversario", "Mario Kempes", "Mario Kempes", 1975, 97, "Aniversario del club"],
@@ -108,6 +133,8 @@ const JUG_POR_NOMBRE = {};
 JUGADORES.forEach((j) => { if (!JUG_POR_NOMBRE[j.n]) JUG_POR_NOMBRE[j.n] = j; });
 const ESPECIAL_POR_NOMBRE = {};
 [...ICONOS, ...HEROES].forEach((x) => (ESPECIAL_POR_NOMBRE[x.n] = x));
+// jugadores que solo tienen cartas de promo (no están en la base común)
+ESPECIAL_POR_NOMBRE["Marcelo Carracedo"] = { n: "Marcelo Carracedo", p: "MED", q: ["MCD", "MC"] };
 
 function cartaPromo([promo, n, base, anio, num, motivo], extra = {}) {
   const P = PROMOS[promo];
@@ -136,6 +163,29 @@ const CARTAS_PROMO = DEF_PROMOS.map((d) => cartaPromo(d));
 const TOTS = {"2000":[["Laureano Tombolini","POR"],["Darío Marra","LD"],["Leandro Diema","LD"],["Daniel Díaz","DFC"],["Gabriel Loeschbor","DFC"],["Ezequiel González","MCO"],["Liber Vespa","MCD"],["Iván Moreno y Fabianesi","MD"],["Juan Pizzi","DC"],["Miguel Cáceres","DC"],["Rafael Maceratesi","DC"]],"2001":[["Laureano Tombolini","POR"],["Germán Rivarola","LI"],["Paulo Ferrari","LD"],["Daniel Díaz","DFC"],["Leonardo Talamonti","DFC"],["Luciano De Bruno","MCO"],["Diego Erroz","MC"],["Daniel Quinteros","MCD"],["Juan Pizzi","DC"],["Luciano Figueroa","DC"],["Federico Arias","DC"]],"2002":[["Julio Gaona","POR"],["Paulo Ferrari","LD"],["Germán Rivarola","LI"],["Horacio Carbonari","DFC"],["Leonardo Talamonti","DFC"],["Gustavo Barros Schelotto","MC"],["Pablo Sánchez","MCO"],["Mariano Messera","MCO"],["Luciano Figueroa","DC"],["César Delgado","ED"],["Martín Mandra","DC"]],"2003":[["Julio Gaona","POR"],["Paulo Ferrari","LD"],["Emiliano Papa","LI"],["Leonardo Talamonti","DFC"],["Horacio Carbonari","DFC"],["Ezequiel González","MCO"],["Pablo Sánchez","MCO"],["Mariano Messera","MCO"],["Germán Herrera","DC"],["Javier Cámpora","DC"],["Gonzalo Belloso","DC"]],"2004":[["Juan Ojeda","POR"],["Germán Rivarola","LI"],["Paulo Ferrari","LD"],["Ronald Raldes","DFC"],["Damián Ledesma","DFC"],["Eduardo Coudet","MD"],["Andrés Díaz","MD"],["Pablo Sánchez","MCO"],["Emanuel Villa","DC"],["Pablo Vitti","DC"],["Marco Ruben","DC"]],"2005":[["Hernán Castellano","POR"],["Germán Rivarola","LI"],["Ricardo Moreira","LD"],["Ronald Raldes","DFC"],["Ramiro Fassi","DFC"],["Eduardo Coudet","MD"],["Andrés Díaz","MD"],["Leonardo Borzani","MCD"],["Marco Ruben","DC"],["Pablo Vitti","DC"],["Emanuel Villa","DC"]],"2006":[["Cristian Álvarez","POR"],["Ricardo Moreira","LD"],["Cristian Villagra","LI"],["Damián Ledesma","DFC"],["Ariel Garcé","DFC"],["Cristian González","MI"],["Leonardo Borzani","MCD"],["Eduardo Coudet","MD"],["Marco Ruben","DC"],["Ángel Di María","ED"],["Paulo Wanchope","DC"]],"2007":[["Cristian Álvarez","POR"],["Emiliano Papa","LI"],["Abel Espinoza","LD"],["Ronald Raldes","DFC"],["Walter Ribonetto","DFC"],["Cristian González","MI"],["Tomás Costa","MCD"],["Leonardo Borzani","MCD"],["José Vizcarra","DC"],["Martín Arzuaga","DC"],["Emilio Zelaya","DC"]],"2008":[["Jorge Broun","POR"],["Alexis Danelón","LD"],["Pablo Lima","LI"],["Walter Ribonetto","DFC"],["Diego Braghieri","DFC"],["Ezequiel González","MCO"],["Cristian González","MI"],["Jesús Méndez","MC"],["Milton Caraglio","DC"],["José Vizcarra","DC"],["Emilio Zelaya","DC"]],"2009":[["Jorge Broun","POR"],["Diego Chitzoff","LD"],["Paúl Ambrosi","LI"],["Guillermo Burdisso","DFC"],["Diego Braghieri","DFC"],["Gervasio Núñez","MI"],["Jonatan Gómez","MCO"],["Mario Paglialunga","MCD"],["Luciano Figueroa","DC"],["Emilio Zelaya","DC"],["Gonzalo Castillejos","DC"]],"2010":[["Jorge Broun","POR"],["Germán Rivarola","LI"],["Diego Chitzoff","LD"],["Nahuel Valentini","DFC"],["Diego Braghieri","DFC"],["Federico Carrizo","MCO"],["Cristian González","MI"],["Martín Rivero","MC"],["Luciano Figueroa","DC"],["Antonio Medina","DC"],["Javier Toledo","DC"]],"2011":[["Jorge Broun","POR"],["Paulo Ferrari","LD"],["Germán Rivarola","LI"],["Matías Lequi","DFC"],["Nahuel Valentini","DFC"],["Jesús Méndez","MC"],["Ricardo Gómez","MI"],["Federico Carrizo","MCO"],["Gonzalo Castillejos","DC"],["Antonio Medina","DC"],["Santiago Biglieri","DC"]],"2012":[["Mauricio Caranta","POR"],["Paulo Ferrari","LD"],["Rafael Delgado","LI"],["Nery Domínguez","DFC"],["Franco Peppino","DFC"],["Jesús Méndez","MC"],["Hernán Encina","MD"],["Diego Lagos","MI"],["Javier Toledo","DC"],["Antonio Medina","DC"],["Néstor Bareiro","DC"]],"2013":[["Mauricio Caranta","POR"],["Paulo Ferrari","LD"],["Rafael Delgado","LI"],["Alejandro Donatti","DFC"],["Nery Domínguez","DFC"],["Federico Carrizo","MCO"],["Hernán Encina","MD"],["Jesús Méndez","MC"],["Franco Niell","DC"],["Sebastián Abreu","DC"],["Gonzalo Castillejos","DC"]],"2014":[["Mauricio Caranta","POR"],["Paulo Ferrari","LD"],["Rafael Delgado","LI"],["Alejandro Donatti","DFC"],["Nery Domínguez","DFC"],["Pablo Becker","MC"],["Damián Musto","MCD"],["Fernando Barrientos","MC"],["Franco Niell","DC"],["Sebastián Abreu","DC"],["José Valencia","DC"]],"2015":[["Mauricio Caranta","POR"],["Javier Pinola","LI"],["Cristian Villagra","LI"],["Alejandro Donatti","DFC"],["Nery Domínguez","DFC"],["Damián Musto","MCD"],["José Fernández","MC"],["Giovani Lo Celso","MCO"],["Marco Ruben","DC"],["Franco Cervi","EI"],["Franco Niell","DC"]],"2016":[["Sebastián Sosa","POR"],["Javier Pinola","LI"],["Víctor Salazar","LD"],["Alejandro Donatti","DFC"],["José Leguizamón","DFC"],["Giovani Lo Celso","MCO"],["Damián Musto","MCD"],["Walter Montoya","MC"],["Marco Ruben","DC"],["Germán Herrera","DC"],["Franco Cervi","EI"]],"2017":[["Jeremías Ledesma","POR"],["Paulo Ferrari","LD"],["Elías Gómez","LI"],["Omar Tobio","DFC"],["Alfonso Parot","DFC"],["Leonardo Gil","MC"],["Federico Carrizo","MCO"],["Washington Camacho","MI"],["Marco Ruben","DC"],["Germán Herrera","DC"],["Fernando Zampedri","DC"]],"2018":[["Jeremías Ledesma","POR"],["Gonzalo Bettini","LD"],["Nahuel Molina","LD"],["Alfonso Parot","DFC"],["Matías Caruzzo","DFC"],["Leonardo Gil","MC"],["Néstor Ortigoza","MCD"],["Washington Camacho","MI"],["Fernando Zampedri","DC"],["Marco Ruben","DC"],["Germán Herrera","DC"]],"2019":[["Jeremías Ledesma","POR"],["Nahuel Molina","LD"],["Damián Martínez","LD"],["Emanuel Brítez","DFC"],["Matías Caruzzo","DFC"],["Fabián Rinaudo","MCD"],["Leonardo Gil","MC"],["Diego Zabala","MCO"],["Ciro Rius","ED"],["Lucas Gamba","DC"],["Claudio Riaño","DC"]],"2020":[["Jorge Broun","POR"],["Lautaro Blanco","LI"],["Damián Martínez","LD"],["Joaquín Laso","DFC"],["Gastón Ávila","DFC"],["Emiliano Vecchio","MCO"],["Fabián Rinaudo","MCD"],["Rodrigo Villagra","MCD"],["Lucas Gamba","DC"],["Luciano Ferreyra","EI"],["Alan Marinelli","EI"]],"2021":[["Jorge Broun","POR"],["Lautaro Blanco","LI"],["Damián Martínez","LD"],["Gastón Ávila","DFC"],["Facundo Almada","DFC"],["Emiliano Vecchio","MCO"],["Emmanuel Ojeda","MCD"],["Gino Infantino","MC"],["Marco Ruben","DC"],["Lucas Gamba","DC"],["Luca Martínez Dupuy","DC"]],"2022":[["Gaspar Servio","POR"],["Lautaro Blanco","LI"],["Damián Martínez","LD"],["Facundo Almada","DFC"],["Javier Báez","DFC"],["Facundo Buonanotte","MCO"],["Walter Montoya","MC"],["Emiliano Vecchio","MCO"],["Marco Ruben","DC"],["Alejo Véliz","DC"],["Lucas Gamba","DC"]],"2023":[["Jorge Broun","POR"],["Damián Martínez","LD"],["Coyote Rodríguez","LI"],["Carlos Quintana","DFC"],["Facundo Mallo","DFC"],["Ignacio Malcorra","MCO"],["Tomás O'Connor","MC"],["Kevin Ortiz","MCD"],["Jaminton Campaz","EI"],["Alejo Véliz","DC"],["Lautaro Giaccone","ED"]],"2024":[["Jorge Broun","POR"],["Agustín Sández","LI"],["Emanuel Coronel","LD"],["Carlos Quintana","DFC"],["Facundo Mallo","DFC"],["Ignacio Malcorra","MCO"],["Franco Ibarra","MCD"],["Tomás O'Connor","MC"],["Jaminton Campaz","EI"],["Agustín Módica","DC"],["Lautaro Giaccone","ED"]],"2025":[["Jorge Broun","POR"],["Emanuel Coronel","LD"],["Agustín Sández","LI"],["Carlos Quintana","DFC"],["Juan Komar","DFC"],["Ignacio Malcorra","MCO"],["Franco Ibarra","MCD"],["Federico Navarro","MCD"],["Ángel Di María","ED"],["Jaminton Campaz","EI"],["Alejo Véliz","DC"]],"2026":[["Jeremías Ledesma","POR"],["Emanuel Coronel","LD"],["Agustín Sández","LI"],["Gastón Ávila","DFC"],["Ignacio Ovando","DFC"],["Franco Ibarra","MCD"],["Vicente Pizarro","MCD"],["Alan Rodríguez","MC"],["Ángel Di María","ED"],["Jaminton Campaz","EI"],["Giovanni Cantizano","EI"]]};
 CARTAS_PROMO.push(...Object.entries(TOTS).flatMap(([anio, xi]) =>
   xi.map(([n]) => cartaPromo(["tots", n, n, Number(anio), 2, `Equipo de la temporada ${anio}`]))));
+
+// Duplas: cada jugador tiene su carta de dupla; si las dos juegan de titulares en el mismo equipo, cada una suma +3
+// [clave, nombre, motivo, [[nombre, base, año, bonus o media, compañero], [...]]]
+const DUPLAS = [
+  ["kempes-poy", "Kempes y Poy", "el ataque del campeón de 1973", [["Mario Kempes", "Mario Kempes", 1973, 93, "Poy"], ["Aldo Poy", "Aldo Poy", 1973, 92, "Kempes"]]],
+  ["palma-bauza", "Palma y Bauza", "el cerebro y el capitán del campeón 1986/87", [["Omar Palma", "Omar Palma", 1987, 93, "Bauza"], ["Edgardo Bauza", "Edgardo Bauza", 1987, 91, "Palma"]]],
+  ["carbonari-bonano", "Carbonari y Bonano", "la defensa de la Conmebol 1995", [["Petaco Carbonari", "Petaco Carbonari", 1995, 90, "Bonano"], ["Roberto Bonano", "Roberto Bonano", 1995, 89, "Carbonari"]]],
+  ["dasilva-coudet", "Da Silva y Coudet", "socios del Central de los 90", [["Rubén Da Silva", "Rubén Da Silva", 1995, 90, "Coudet"], ["Chacho Coudet", "Chacho Coudet", 1995, 88, "Da Silva"]]],
+  ["figueroa-delgado", "Figueroa y Chelito", "la delantera de 2002", [["Luciano Figueroa", "Luciano Figueroa", 2002, 88, "Chelito"], ["Chelito Delgado", "Chelito Delgado", 2002, 88, "Figueroa"]]],
+  ["locelso-cervi", "Lo Celso y Cervi", "los pibes del Chacho (2015)", [["Giovani Lo Celso", "Giovani Lo Celso", 2015, 7, "Cervi"], ["Franco Cervi", "Franco Cervi", 2015, 3, "Lo Celso"]]],
+  ["ruben-larrondo", "Ruben y Larrondo", "la dupla de ataque de 2016", [["Marco Ruben", "Marco Ruben", 2016, 3, "Larrondo"], ["Marcelo Larrondo", "Marcelo Larrondo", 2016, 7, "Ruben"]]],
+  ["malcorra-campaz", "Malcorra y Campaz", "la sociedad del campeón 2023", [["Ignacio Malcorra", "Ignacio Malcorra", 2023, 3, "Campaz"], ["Jaminton Campaz", "Jaminton Campaz", 2023, 4, "Malcorra"]]],
+  ["quintana-mallo", "Quintana y Mallo", "la pareja de centrales 2023-2025", [["Carlos Quintana", "Carlos Quintana", 2023, 4, "Mallo"], ["Facundo Mallo", "Facundo Mallo", 2023, 5, "Quintana"]]],
+  ["dimaria-campaz", "Di María y Campaz", "los extremos del campeón 2025", [["Ángel Di María", "Ángel Di María", 2025, 3, "Campaz"], ["Jaminton Campaz", "Jaminton Campaz", 2025, 4, "Di María"]]],
+];
+CARTAS_PROMO.push(...DUPLAS.flatMap(([par, nombrePar, motivo, jug]) => jug.map(([n, base, anio, num, con]) =>
+  cartaPromo(["dupla", n, base, anio, num, `Dupla con ${con}: ${motivo}. Si juegan los dos de titulares, +3 cada uno`],
+    { etiqueta: `Dupla ${con}`, par, nombrePar, companero: con }))));
+
+const BONUS_DUPLA = 3;
+// ¿Está jugando el compañero de dupla (con su carta de dupla) entre los titulares?
+const duplaActiva = (c, titulares) => !!(c && c.par && titulares.some((o) => o && o !== c && o.par === c.par && o.id !== c.id));
+const marcaDupla = (activa) => (activa ? `<span class="marca-dupla" title="Dupla activa: +${BONUS_DUPLA}">🔗+${BONUS_DUPLA}</span>` : "");
 
 // ---------- rareza en sobres y draft ----------
 const PROB_PROMO_SOBRE = 1 / 10; // chance de que un sobre traiga una carta de promo
@@ -184,6 +234,9 @@ const PROMOS_FECHA = [
   { id: "aniversario", mes: 12, dia: 24, nombre: "Aniversario canalla",
     texto: "Central cumple años: sobre de aniversario con una carta Aniversario y un ícono.",
     premio: "aniversario", nombrePremio: "Sobre Aniversario: 1 carta Aniversario + 1 ícono + 7 de oro" },
+  { id: "abandono", mes: 11, dia: 23, nombre: "Día del Abandono",
+    texto: "El 23/11/1997 Central le ganaba 4-0 a Newell's y el partido se suspendió porque se quedaron con seis.",
+    premio: "abandono", nombrePremio: "Sobre del Abandono: 1 goleador del 4-0 asegurado + 8 de oro" },
 ];
 function promoDeHoy(fecha = new Date()) {
   return PROMOS_FECHA.find((p) => p.mes === fecha.getMonth() + 1 && p.dia === fecha.getDate()) || null;

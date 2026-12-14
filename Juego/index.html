@@ -66,6 +66,10 @@
               <button class="btn principal azul" id="btn-temporada">Temporada</button>
               <small>Torneo de 10 equipos históricos</small>
             </div>
+            <div class="modo">
+              <button class="btn principal historia-boton" id="btn-historia">📖 Modo Historia</button>
+              <small>Reviví la historia canalla</small>
+            </div>
           </div>
         </div>
         <div class="menu-seccion">
@@ -90,6 +94,10 @@
             <div class="modo">
               <button class="btn principal azul" id="btn-evoluciones">⬆ Evoluciones</button>
               <small id="inicio-evo">Mejorá tus cartas jugando</small>
+            </div>
+            <div class="modo">
+              <button class="btn principal azul" id="btn-logros">🏅 Logros</button>
+              <small id="inicio-logros">Insignias</small>
             </div>
           </div>
         </div>
@@ -135,7 +143,7 @@
         <div class="banco" id="banco-suplentes"></div>
         <h3>Reservas</h3>
         <div class="banco" id="banco-reservas"></div>
-        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro. Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3, puesto parecido) o una <b class="fuera-txt fuera-2">!</b> roja (−6, nada que ver).<br><br><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
+        <p class="ayuda">Tocá un puesto vacío para ver 5 opciones. Cada jugador se puede elegir una sola vez.<br><br>Para cambiar dos jugadores de lugar, tocá uno y después el otro. Cualquiera puede ir a cualquier puesto, pero en la cancha, fuera de su posición, aparece una <b class="fuera-txt fuera-1">!</b> naranja (−3, puesto parecido) o una <b class="fuera-txt fuera-2">!</b> roja (−6, nada que ver).<br><br><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>🔗 <b>Duplas:</b> si ponés de titulares las dos cartas de una dupla, cada una suma +3 a su media.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
       </aside>
     </div>
   </section>
@@ -151,6 +159,18 @@
   <section class="pantalla" id="pantalla-fatal">
     <h2 class="titulo-pantalla">⚡ Modo Fatal</h2>
     <div id="fatal-contenido"></div>
+  </section>
+
+  <!-- Modo Historia -->
+  <section class="pantalla" id="pantalla-historia">
+    <h2 class="titulo-pantalla">📖 Modo Historia</h2>
+    <div id="historia-contenido"></div>
+  </section>
+
+  <!-- Logros -->
+  <section class="pantalla" id="pantalla-logros">
+    <h2 class="titulo-pantalla">🏅 Logros</h2>
+    <div id="logros-contenido"></div>
   </section>
 
   <!-- Evoluciones -->
@@ -289,7 +309,7 @@
   <div class="modal" id="modal-quimica">
     <div class="modal-caja diario-caja">
       <div class="modal-cabecera"><h2>Química</h2><button class="cerrar" id="quimica-cerrar" aria-label="Cerrar">×</button></div>
-      <p class="ayuda-quimica"><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
+      <p class="ayuda-quimica"><b>Química</b> (los ◆ debajo de cada titular): cada titular suma hasta 3.<br>◆ +1 si juega en su posición natural (con <b class="fuera-txt fuera-2">!</b> roja queda en 0).<br>◆ +1 si comparte temporada con otro titular.<br>◆ +1 si hay al menos 2 titulares más de su misma década.<br>Íconos y héroes arrancan con +1.<br>🔗 <b>Duplas:</b> si ponés de titulares las dos cartas de una dupla, cada una suma +3 a su media.<br>La química del equipo (máximo 33) suma fuerza en los partidos: 14 o más = +1, 22 o más = +2, 30 o más = +3. No cambia la media que se ve.</p>
     </div>
   </div>
 
@@ -298,6 +318,15 @@
     <div class="modal-caja evo-caja">
       <div class="modal-cabecera"><h2 id="evo-elegir-titulo">Elegí la carta</h2><button class="cerrar" id="evo-cerrar" aria-label="Cerrar">×</button></div>
       <div class="album" id="evo-elegir-cartas"></div>
+    </div>
+  </div>
+
+  <!-- Elegí 1 de 3 -->
+  <div class="modal" id="modal-pick">
+    <div class="modal-caja pick-caja">
+      <div class="modal-cabecera"><h2 id="pick-titulo">Elegí 1 de 3</h2></div>
+      <p class="sbc-intro">Tocá la carta que te querés quedar. Las otras dos se pierden.</p>
+      <div class="pick-cartas" id="pick-cartas"></div>
     </div>
   </div>
 
@@ -503,6 +532,7 @@
   <script src="quimica.js" charset="utf-8"></script>
   <script src="stats.js" charset="utf-8"></script>
   <script src="sobres.js" charset="utf-8"></script>
+  <script src="picks.js" charset="utf-8"></script>
   <script src="equipo.js" charset="utf-8"></script>
   <script src="playoffs.js" charset="utf-8"></script>
   <script src="motor.js" charset="utf-8"></script>
@@ -513,5 +543,7 @@
   <script src="diario.js" charset="utf-8"></script>
   <script src="torneos.js" charset="utf-8"></script>
   <script src="fatal.js" charset="utf-8"></script>
+  <script src="historia.js" charset="utf-8"></script>
+  <script src="logros.js" charset="utf-8"></script>
 </body>
 </html>

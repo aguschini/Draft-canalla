@@ -38,6 +38,19 @@ const DESAFIOS = [
   { id: "conmebol", nombre: "Noche de la Conmebol", repetible: false, premio: "carta:Rubén Da Silva|Héroe",
     desc: "Para el goleador de la remontada al Mineiro.",
     req: [R.todas(11), R.media(78), R.minNivel(9, "oro", "de oro"), R.linea(3, "DEL", "delanteros"), R.heroes(1), R.distintos(11)] },
+  // --- Elegí 1 de 3 ---
+  { id: "pickheroe", nombre: "Elegí tu héroe", repetible: true, premio: "pick-heroe",
+    desc: "Te muestran 3 Héroes y te quedás con uno.",
+    req: [R.todas(11), R.media(82), R.minNivel(9, "oro", "de oro"), R.distintos(11)] },
+  { id: "pickcampeon", nombre: "Elegí tu campeón", repetible: true, premio: "pick-campeon",
+    desc: "Te muestran 3 Campeones y te quedás con uno.",
+    req: [R.todas(11), R.media(81), R.promos(1), R.distintos(11)] },
+  { id: "pickmomento", nombre: "Elegí tu momento", repetible: true, premio: "pick-momento",
+    desc: "Te muestran 3 Momentos y te quedás con uno.",
+    req: [R.todas(11), R.media(85), R.promos(3), R.heroes(1), R.distintos(11)] },
+  { id: "pickicono", nombre: "Elegí tu ícono", repetible: false, premio: "pick-icono",
+    desc: "El más difícil: te muestran 3 Íconos y te quedás con uno.",
+    req: [R.todas(11), R.media(87), R.iconos(1), R.heroes(2), R.promos(3), R.distintos(11)] },
   // --- Promos ---
   { id: "camp2018", nombre: "Campeones de la Copa Argentina", repetible: true, premio: "promo:campeon:2018",
     desc: "Mendoza 2018: un Campeón de la Copa Argentina al azar.",
@@ -181,10 +194,8 @@ async function canjear() {
   sbcHechos[d.id] = (sbcHechos[d.id] || 0) + 1;
   guardarSbc();
   if (typeof registrarEvento === "function") registrarEvento("sbc");
-  const premio = sumarALaColeccion(generarPremio(d.premio));
   sbcElegidas = [];
-  alCerrarApertura = abrirDesafios;
-  mostrarApertura(premio, d.nombre);
+  entregarPremio(d.premio, d.nombre, abrirDesafios);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

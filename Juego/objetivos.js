@@ -104,9 +104,7 @@ function reclamar(id) {
   if (o.premio.monedas) sumarMonedas(o.premio.monedas);
   if (o.premio.sobres) regalarSobres(o.premio.sobres);
   if (o.premio.tipo) {
-    const cartas = sumarALaColeccion(generarPremio(o.premio.tipo));
-    alCerrarApertura = abrirObjetivos;
-    mostrarApertura(cartas, o.txt);
+    entregarPremio(o.premio.tipo, o.txt, abrirObjetivos);
   } else {
     notificar(`🎁 ¡Listo! Recibiste ${textoPremio(o.premio)}.`);
   }
