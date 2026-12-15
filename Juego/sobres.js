@@ -297,6 +297,10 @@ function generarPremio(tipo) {
     return [sortearPromo((c) => c.promo === pr && (!anio || c.anio === Number(anio)))];
   }
   if (tipo === "promo") return ordenar(relleno([sortearPromo()], 9));
+  // "sp-<promo>": sobre de la tienda con 1 carta asegurada de esa promo + 8 de oro
+  if (tipo === "sp-pibes") return ordenar(relleno([sortearPromo((c) => c.promo === "cantera" || c.promo === "debut")], 9, 0.8));
+  if (tipo.startsWith("sp-")) { const pr = tipo.slice(3); return ordenar(relleno([sortearPromo((c) => c.promo === pr)], 9, 0.8)); }
+  if (tipo === "jumbo") { const out = []; for (let k = 0; k < 2; k++) if (Math.random() < 0.5) out.push(sortearPromo()); return ordenar(relleno(out, 18, 0.7)); }
   if (tipo === "tots") { const a = anioTotsDeLaSemana(); return ordenar(relleno([sortearPromo((c) => c.promo === "tots" && c.anio === a)], 9)); }
   if (tipo === "palomita") {
     const del19 = CARTAS_PROMO.filter((c) => c.promo === "momento" && ["Aldo Poy", "Jorge González", "Rubén Da Silva", "Petaco Carbonari"].includes(c.n));
@@ -332,7 +336,10 @@ function generarPremio(tipo) {
   return ordenar(out);
 }
 
-const NOMBRE_PREMIO = { plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
+const NOMBRE_PREMIO = { jumbo: "Sobre Jumbo", "sp-pibes": "Sobre de Pibes", "sp-corazon": "Sobre Corazón Canalla", "sp-dupla": "Sobre de Duplas",
+  "sp-campeon": "Sobre de Campeones", "sp-clasico": "Sobre del Clásico", "sp-momento": "Sobre de Momentos", "sp-copera": "Sobre Copero",
+  "sp-afuera": "Sobre Brillaron afuera", "sp-extranjero": "Sobre Extranjero",
+  plata: "Sobre Plata+", oro: "Sobre Oro", heroe: "Sobre de Héroes",
   "icono-baby": "Ícono Baby asegurado", "icono-medio": "Ícono Medio asegurado", "icono-prime": "Ícono Prime asegurado",
   promo: "Sobre de Promos", tots: "Sobre TOTS de la semana", palomita: "Sobre Palomita", aniversario: "Sobre Aniversario", abandono: "Sobre del Abandono", navidad: "Sobre Navideño" };
 const nombrePremio = (tipo) => (typeof esPick === "function" && esPick(tipo) ? nombrePick(tipo) : tipo.startsWith("promo:") ? `Carta ${PROMOS[tipo.split(":")[1]].nombre}${tipo.split(":")[2] ? " " + tipo.split(":")[2] : ""}`
@@ -359,6 +366,16 @@ const TIENDA = [
   { tipo: "promo", precio: 6000, desc: "1 carta de promo asegurada + 8 de oro o plata" },
   { tipo: "tots", precio: 5000, desc: "1 TOTS de la temporada de la semana + 8 de oro o plata" },
   { tipo: "icono-baby", precio: 15000, desc: "1 Ícono Baby al azar" },
+  { tipo: "jumbo", precio: 3500, desc: "18 cartas (70% de oro) y chance de 2 promos" },
+  { tipo: "sp-pibes", precio: 4500, desc: "1 carta de Cantera o Debut soñado + 8 de oro" },
+  { tipo: "sp-corazon", precio: 5500, desc: "1 Corazón Canalla asegurado + 8 de oro" },
+  { tipo: "sp-dupla", precio: 6500, desc: "1 carta de Dupla asegurada + 8 de oro" },
+  { tipo: "sp-campeon", precio: 7000, desc: "1 Campeón asegurado + 8 de oro" },
+  { tipo: "sp-clasico", precio: 7500, desc: "1 Héroe del clásico asegurado + 8 de oro" },
+  { tipo: "sp-momento", precio: 9000, desc: "1 Momento asegurado + 8 de oro" },
+  { tipo: "sp-copera", precio: 9000, desc: "1 Noche copera asegurada + 8 de oro" },
+  { tipo: "sp-extranjero", precio: 6000, desc: "1 Extranjero asegurado + 8 de oro" },
+  { tipo: "sp-afuera", precio: 20000, desc: "1 carta de Brillaron afuera asegurada + 8 de oro" },
   { tipo: "pick-heroe", precio: 10000, desc: "Te muestra 3 Héroes y te quedás con uno" },
   { tipo: "pick-promo", precio: 12000, desc: "Te muestra 3 cartas de promo y te quedás con una" },
   { tipo: "pick-icono", precio: 35000, desc: "Te muestra 3 Íconos (cualquier versión) y te quedás con uno" },
@@ -366,7 +383,8 @@ const TIENDA = [
 
 // Rótulo de cada sobre de la tienda (el diseño de cada uno está en estilos.css)
 const ROTULO_SOBRE = { plata: "PLATA+", oro: "ORO", heroe: "HÉROE", promo: "PROMO", tots: "TOTS", "icono-baby": "ÍCONO",
-  "pick-heroe": "1 DE 3", "pick-promo": "1 DE 3", "pick-icono": "1 DE 3" };
+  "pick-heroe": "1 DE 3", "pick-promo": "1 DE 3", "pick-icono": "1 DE 3", jumbo: "JUMBO", "sp-pibes": "PIBES", "sp-corazon": "CORAZÓN",
+  "sp-dupla": "DUPLAS", "sp-campeon": "CAMPEÓN", "sp-clasico": "CLÁSICO", "sp-momento": "MOMENTO", "sp-copera": "COPERA", "sp-afuera": "AFUERA", "sp-extranjero": "EXTRANJ." };
 
 function dibujarTienda() {
   $("#tienda").innerHTML = TIENDA.map((t) => `

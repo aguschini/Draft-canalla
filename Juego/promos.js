@@ -23,6 +23,7 @@ const PROMOS = {
   copera: { simbolo: "🌎", nombre: "Noches coperas", rotulo: "🌎 NOCHE COPERA", etiqueta: "Copera", peso: 5, venta: 2000 },
   debut: { simbolo: "🌟", nombre: "Debut soñado", rotulo: "🌟 DEBUT SOÑADO", etiqueta: "Debut", peso: 6, venta: 1200 },
   navidad: { simbolo: "🎄", nombre: "Navidad canalla", rotulo: "🎄 NAVIDAD CANALLA", etiqueta: "Navidad", peso: 1, venta: 2500 },
+  extranjero: { simbolo: "🌍", nombre: "Extranjeros", rotulo: "🌍 EXTRANJERO", etiqueta: "Extranjero", peso: 5, venta: 1800 },
   evo: { simbolo: "⬆", nombre: "Evoluciones", rotulo: "⬆ EVOLUCIÓN", etiqueta: "Evolución", peso: 0, venta: 1500 },
 };
 
@@ -32,7 +33,7 @@ const DEF_PROMOS = [
   ["clasico", "Hernán Encina", "Hernán Encina", 2013, 4, "El otro gol del 2-1 de 2013 en Arroyito"],
   ["clasico", "Franco Niell", "Franco Niell", 2014, 4, "Gol en el 2-0 de 2014"],
   ["clasico", "Nery Domínguez", "Nery Domínguez", 2014, 4, "El otro gol del 2-0 de 2014"],
-  ["clasico", "Marco Ruben", "Marco Ruben", 2015, 4, "Gol del 1-0 en el Coloso (2015) y palomita en el 3-1 en el Parque"],
+  ["clasico", "Marco Ruben", "Marco Ruben", 2015, 4, "5 goles en clásicos: 2006, 2015, 2016, 2017 y 2021"],
   ["clasico", "Alejo Véliz", "Alejo Véliz", 2022, 4, "Gol de cabeza en un clásico"],
   ["clasico", "Ignacio Malcorra", "Ignacio Malcorra", 2023, 4, "Tiro libre sobre la hora en 2023 y el 1-0 en el Coloso en 2024"],
   ["clasico", "Facundo Mallo", "Facundo Mallo", 2024, 4, "Gol en el final de un 1-0 en el Gigante"],
@@ -40,6 +41,8 @@ const DEF_PROMOS = [
   ["clasico", "Jaminton Campaz", "Jaminton Campaz", 2025, 4, "El otro gol del 2-1 en el Coloso"],
   ["clasico", "Ángel Di María", "Ángel Di María", 2026, 4, "Tiro libre en el 1-0 de 2025 y volea en el 2-0 de 2026"],
   ["clasico", "Enzo Copetti", "Enzo Copetti", 2026, 4, "Gol en el 2-0 del Apertura 2026 (sexto clásico seguido)"],
+  ["clasico", "Damián Martínez", "Damián Martínez", 2021, 4, "Gol en el clásico de 2021"],
+  ["clasico", "Gastón Ávila", "Gastón Ávila", 2026, 4, "Gol en el clásico de 2026"],
   ["clasico", "Germán Herrera", "Germán Herrera", 2018, 5, "Abrió el 2-1 a Newell's en los cuartos de la Copa Argentina (1/11/2018)"],
   ["clasico", "Fernando Zampedri", "Fernando Zampedri", 2018, 4, "Gol del 2-1 a Newell's en los cuartos de la Copa Argentina (1/11/2018)"],
   ["clasico", "Nicolás Ferreyra", "Nicolás Ferreyra", 2021, 6, "Gol de taco en el 3-0 a Newell's del 2/5/2021"],
@@ -80,7 +83,9 @@ const DEF_PROMOS = [
   ["momento", "Fernando Zampedri", "Fernando Zampedri", 2018, 6, "Gol en la final de la Copa Argentina 2018"],
   ["momento", "Marco Ruben", "Marco Ruben", 2021, 9, "Doblete a River y máximo goleador de la historia del club (superó a Waldino Aguirre)"],
   ["momento", "Jorge Broun", "Jorge Broun", 2023, 7, "Atajó 3 penales a River en la semifinal de la Copa de la Liga 2023"],
-  ["momento", "Maximiliano Lovera", "Maximiliano Lovera", 2023, 9, "Golazo individual en la final de la Copa de la Liga 2023"],
+  ["momento", "Javier Toledo", "Javier Toledo", 2013, 84, "3 goles clave para el ascenso de la temporada 2012/13"],
+  ["momento", "Jorge Balbis", "Jorge Balbis", 1987, 84, "Gol al Napoli de Maradona (1987)"],
+  ["momento", "Maximiliano Lovera", "Maximiliano Lovera", 2023, 14, "Golazo individual en la final de la Copa de la Liga 2023"],
   ["momento", "Ignacio Malcorra", "Ignacio Malcorra", 2023, 6, "Tiro libre al final del clásico de 2023"],
   ["momento", "Germán Rivarola", "Germán Rivarola", 2005, 7, "El Pirulazo: el 1-0 a Newell's del 29/08/2005 que lo eliminó de la Copa Sudamericana"],
   ["momento", "Axel Werner", "Axel Werner", 2026, 6, "Clave en los playoffs del Clausura 2026"],
@@ -100,6 +105,7 @@ const DEF_PROMOS = [
   ["cantera", "Ulises Ciccioli", "Ulises Ciccioli", 2021, 6, "De las inferiores; Sub-20"],
   ["cantera", "Mateo Tanlongo", "Mateo Tanlongo", 2020, 6, "De las inferiores; Sub-20"],
   ["cantera", "Giovanni Cantizano", "Giovanni Cantizano", 2025, 6, "La nueva joya de las inferiores"],
+  ["cantera", "Pablo Becker", "Pablo Becker", 2014, 3, "Volante surgido de las inferiores"],
   ["cantera", "Ignacio Ovando", "Ignacio Ovando", 2025, 7, "Zaguero surgido de las inferiores; titular y campeón de la Supercopa 2026"],
   ["cantera", "Juan Giménez", "Juan Giménez", 2024, 5, "Zaguero surgido de las inferiores"],
   ["cantera", "Equi González", "Ezequiel González", 2000, 1, "Enganche surgido de las inferiores"],
@@ -122,7 +128,7 @@ const DEF_PROMOS = [
     ["Antonio Medina", 2012, 7, "Goles en el ascenso"], ["Carlos Quintana", 2025, 8, "Un fijo de la defensa de dos títulos"],
     ["Agustín Sández", 2026, 5, "El que más jugó en el campeón 2025"], ["Facundo Mallo", 2023, 4, "Central del campeón 2023 y gol en el clásico"],
     ["Walter Montoya", 2016, 4, "Volante del equipo del Chacho"], ["Franco Ibarra", 2025, 2, "El equilibrio del campeón 2025"],
-    ["Emanuel Coronel", 2026, 3, "Lateral derecho querido por la hinchada"],
+    ["Emanuel Coronel", 2026, 3, "Lateral derecho querido por la hinchada"], ["Pablo Álvarez", 2015, 6, "Polifuncional y guerrero, querido por la hinchada"],
     ["Damián Martínez", 2024, 10, "Lateral derecho del campeón 2023, querido por la hinchada"], ["Lautaro Blanco", 2021, 2, "El pibe del club que se ganó a la hinchada"]]
     .map(([n, a, b, m]) => ["corazon", n, n, a, b, m]),
 
@@ -140,6 +146,7 @@ const DEF_PROMOS = [
   ["copera", "Walter Montoya", "Walter Montoya", 2016, 6, "Libertadores 2016: golazo en el 1-0 a Atlético Nacional en cuartos"],
   ["copera", "Emiliano Vecchio", "Emiliano Vecchio", 2021, 6, "Sudamericana 2021: figura en el pase a cuartos, por primera vez en la historia"],
   ["copera", "Ángel Di María", "Ángel Di María", 2026, 3, "Libertadores 2026: el goleador más veterano de Central en la Copa"],
+  ["copera", "Ronald Raldes", "Ronald Raldes", 2005, 6, "Sudamericana 2005: salvó una pelota en la línea en el clásico del Pirulazo"],
   ["copera", "Ignacio Ovando", "Ignacio Ovando", 2026, 5, "Libertadores 2026: el goleador más joven de Central en la Copa"],
 
   // --- Debut soñado: pibes que arrancaron a lo grande ---
@@ -148,6 +155,7 @@ const DEF_PROMOS = [
   ["debut", "Emiliano Vecchio", "Emiliano Vecchio", 2005, 12, "El más joven de la historia de Central en hacer un gol en la liga (17 años)"],
   ["debut", "Gino Infantino", "Gino Infantino", 2021, 5, "El primero de su categoría (2003) en hacer un gol en la Primera de AFA"],
   ["debut", "Luca Martínez Dupuy", "Luca Martínez Dupuy", 2021, 5, "Su primer gol en Primera: abrió el 2-1 a Argentinos en la fecha 1 de la Copa de la Liga 2021"],
+  ["debut", "Agustín Maziero", "Agustín Maziero", 2018, 19, "Doblete a Chacarita en 2018, recién subido a Primera"],
   ["debut", "Juan Giménez", "Juan Giménez", 2024, 5, "Entró desde el banco y metió el 1-0 a Atlético Tucumán, su primer gol"],
 
   // --- Navidad canalla (25/12): el plantel de hoy con regalo ---
@@ -175,6 +183,7 @@ const ESPECIAL_POR_NOMBRE = {};
 [...ICONOS, ...HEROES].forEach((x) => (ESPECIAL_POR_NOMBRE[x.n] = x));
 // jugadores que solo tienen cartas de promo (no están en la base común)
 ESPECIAL_POR_NOMBRE["Marcelo Carracedo"] = { n: "Marcelo Carracedo", p: "MED", q: ["MCD", "MC"] };
+ESPECIAL_POR_NOMBRE["Jorge Balbis"] = { n: "Jorge Balbis", p: "DEF", q: ["DFC"] };
 
 function cartaPromo([promo, n, base, anio, num, motivo], extra = {}) {
   const P = PROMOS[promo];
@@ -204,7 +213,7 @@ CARTAS_PROMO.push(...[
   ["Paulo Ferrari", 2013, 3, ["ED", "LD"], "De lateral a extremo derecho"],
   ["Ezequiel González", 2000, 2, ["DC", "MCO"], "El enganche como falso 9"],
   ["Ángel Di María", 2025, 2, ["DC", "ED"], "El Fideo de 9"],
-  ["Giovani Lo Celso", 2016, 3, ["MCD", "MC"], "De enganche a 5"],
+  ["Giovani Lo Celso", 2016, 3, ["MCD", "MI", "MD", "MC"], "De enganche a 5 o a volante por afuera"],
   ["Carlos Quintana", 2023, 3, ["MCD", "DFC"], "De central a volante central"],
   ["Jaminton Campaz", 2025, 2, ["DC", "EI"], "De extremo a 9"],
   ["Franco Ibarra", 2026, 2, ["DFC", "MCD"], "De 5 a central"],
@@ -220,6 +229,7 @@ CARTAS_PROMO.push(...Object.entries(TOTS).flatMap(([anio, xi]) =>
 // Duplas: cada jugador tiene su carta de dupla; si las dos juegan de titulares en el mismo equipo, cada una suma +3
 // [clave, nombre, motivo, [[nombre, base, año, bonus o media, compañero], [...]]]
 const DUPLAS = [
+  ["killer", "Los hermanos Killer", "los hermanos de la defensa campeona de 1973", [["Daniel Killer", "Daniel Killer", 1973, 89, "Mario Killer"], ["Mario Killer", "Mario Killer", 1973, 89, "Daniel Killer"]]],
   ["kempes-poy", "Kempes y Poy", "el ataque del campeón de 1973", [["Mario Kempes", "Mario Kempes", 1973, 93, "Poy"], ["Aldo Poy", "Aldo Poy", 1973, 92, "Kempes"]]],
   ["palma-bauza", "Palma y Bauza", "el cerebro y el capitán del campeón 1986/87", [["Omar Palma", "Omar Palma", 1987, 93, "Bauza"], ["Edgardo Bauza", "Edgardo Bauza", 1987, 91, "Palma"]]],
   ["carbonari-bonano", "Carbonari y Bonano", "la defensa de la Conmebol 1995", [["Petaco Carbonari", "Petaco Carbonari", 1995, 90, "Bonano"], ["Roberto Bonano", "Roberto Bonano", 1995, 89, "Carbonari"]]],
@@ -235,6 +245,22 @@ const DUPLAS = [
 CARTAS_PROMO.push(...DUPLAS.flatMap(([par, nombrePar, motivo, jug]) => jug.map(([n, base, anio, num, con]) =>
   cartaPromo(["dupla", n, base, anio, num, `Dupla con ${con}: ${motivo}. Si juegan los dos de titulares, +3 cada uno`],
     { etiqueta: `Dupla ${con}`, par, nombrePar, companero: con }))));
+
+// Extranjeros: la bandera de su país de fondo. Comunes: su mejor temporada + bonus. Ícono/héroe: media final.
+const BANDERA = { uy: "🇺🇾", co: "🇨🇴", cl: "🇨🇱", py: "🇵🇾", bo: "🇧🇴", mx: "🇲🇽", cr: "🇨🇷" };
+const NOMBRE_PAIS = { uy: "Uruguay", co: "Colombia", cl: "Chile", py: "Paraguay", bo: "Bolivia", mx: "México", cr: "Costa Rica" };
+const mejorAnioDe = (n) => { const j = JUGADORES.find((x) => x.n === n); return j ? j.a[j.v.indexOf(Math.max(...j.v))] : null; };
+CARTAS_PROMO.push(...[
+  ["Jorge González", "uy", 90, 1973, "El que más partidos jugó en la historia de Central (521)"],
+  ["Rubén Da Silva", "uy", 91, 1995, "Goleador de la Conmebol 95"],
+  ["Sebastián Abreu", "uy", 6], ["Washington Camacho", "uy", 6], ["Diego Zabala", "uy", 6], ["Sebastián Sosa", "uy", 7], ["Alan Rodríguez", "uy", 6], ["Facundo Mallo", "uy", 5, null, "El segundo uruguayo con más partidos en Central; campeón 2023 y 2025"],
+  ["Jaminton Campaz", "co", 3], ["Teófilo Gutiérrez", "co", 7], ["José Valencia", "co", 6],
+  ["Alfonso Parot", "cl", 5], ["Vicente Pizarro", "cl", 6],
+  ["Néstor Ortigoza", "py", 6], ["Néstor Bareiro", "py", 8],
+  ["Ronald Raldes", "bo", 5],
+  ["Luca Martínez Dupuy", "mx", 5],
+  ["Paulo Wanchope", "cr", 8],
+].map(([n, pais, num, anio, motivo]) => cartaPromo(["extranjero", n, n, anio || mejorAnioDe(n), num, motivo || `${NOMBRE_PAIS[pais]} en Arroyito`], { pais })));
 
 const BONUS_DUPLA = 3;
 // ¿Está jugando el compañero de dupla (con su carta de dupla) entre los titulares?
@@ -282,13 +308,16 @@ function sortearPromo(filtro = () => true) {
 // En el draft primero se sortea el TIPO de promo (entre los que tienen cartas para ese puesto) y después la carta.
 // Así las promos chicas no quedan tapadas por las ~300 TOTS. Momentos y Abandono tienen un plus en el draft.
 const EXTRA_TIPO_DRAFT = { momento: 4, abandono: 3 };
+// Promos que no salen en sobres pero sí (muy de vez en cuando) en el draft
+const PESO_SOLO_DRAFT = { aniversario: 1 };
 const cartaPromoParaDraft = (filtro) => {
-  const lista = CARTAS_PROMO.filter((c) => filtro(c) && pesoPromo(c) > 0);
+  const lista = CARTAS_PROMO.filter((c) => filtro(c) && (pesoPromo(c) > 0 || PESO_SOLO_DRAFT[c.promo]));
   if (!lista.length) return null;
   const tipos = [...new Set(lista.map((c) => c.promo))];
-  const pesos = tipos.map((t) => pesoTipoPromo(t) * (EXTRA_TIPO_DRAFT[t] || 1));
+  const pesos = tipos.map((t) => (pesoTipoPromo(t) || PESO_SOLO_DRAFT[t] || 0) * (EXTRA_TIPO_DRAFT[t] || 1));
   let r = Math.random() * pesos.reduce((s, w) => s + w, 0);
   const tipo = tipos.find((t, i) => (r -= pesos[i]) < 0) || tipos[tipos.length - 1];
+  if (PESO_SOLO_DRAFT[tipo]) { const l = lista.filter((c) => c.promo === tipo); return l[Math.floor(Math.random() * l.length)]; }
   return sortearPromo((c) => c.promo === tipo && lista.includes(c));
 };
 

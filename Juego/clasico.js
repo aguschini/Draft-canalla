@@ -82,7 +82,7 @@ function jugarClasico() {
   const partido = jugarPartidoLiga({ a: tuyo, b: rival });
   const { ga, gb, golesA, golesB } = partido;
   const res = ga > gb ? "G" : ga === gb ? "E" : "P";
-  registrarEvento("partido", { modo: "clasico", gano: res === "G", recibidos: gb, titulares: titularesClub(), quimica: quimicaClub().total });
+  registrarEvento("partido", { modo: "clasico", gano: res === "G", marcados: ga, recibidos: gb, titulares: titularesClub(), quimica: quimicaClub().total });
   clasico[res]++;
   clasico.ultimo = Date.now();
   clasico.rival = null; // el próximo clásico es contra otro Newell's al azar

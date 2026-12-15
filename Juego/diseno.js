@@ -50,7 +50,7 @@ function dibujarHoy() {
 
 // ---------- barra inferior ----------
 const PANTALLAS_CON_NAV = new Set(["pantalla-inicio", "pantalla-equipo", "pantalla-sobres", "pantalla-coleccion",
-  "pantalla-logros", "pantalla-objetivos", "pantalla-evoluciones", "pantalla-sbc", "pantalla-historia"]);
+  "pantalla-logros", "pantalla-objetivos", "pantalla-evoluciones", "pantalla-sbc", "pantalla-historia", "pantalla-perfil", "pantalla-hol"]);
 
 function actualizarNav() {
   const nav = $("#nav-inferior");
@@ -60,7 +60,7 @@ function actualizarNav() {
   const ver = PANTALLAS_CON_NAV.has(id);
   nav.hidden = !ver;
   document.body.classList.toggle("con-nav", ver);
-  nav.querySelectorAll("button").forEach((b) => b.classList.toggle("activo", b.dataset.pantalla === id));
+  nav.querySelectorAll("button").forEach((b) => b.classList.toggle("activo", b.dataset.pantalla === id || (id === "pantalla-logros" && b.dataset.pantalla === "pantalla-perfil")));
   const av = $("#nav-aviso-sobres");
   if (av && typeof coleccion !== "undefined") {
     av.hidden = !(coleccion.sobres > 0) || id === "pantalla-sobres";

@@ -10,7 +10,14 @@ let evos = cargarEvos();
 function cargarEvos() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(CLAVE_EVOS)); } catch (e) {}
-  return { activa: (d && d.activa) || null, hechas: { ...(d && d.hechas) }, cartas: (d && Array.isArray(d.cartas) && d.cartas) || [] };
+  const act = (d && d.activa) || null;
+  if (act) {
+    act.etapa = act.etapa || 0; act.orig = act.orig || act.carta;
+    // progreso guardado con los ids viejos de tareas (antes de las etapas)
+    const viejos = { temp: "e0t0", diario: "e0t1", lib: "e0t0", gan: "e0t0", cero: "e0t0", jug: "e0t0" };
+    Object.keys(act.prog || {}).forEach((k) => { if (viejos[k] && !(viejos[k] in act.prog)) act.prog[viejos[k]] = act.prog[k]; });
+  }
+  return { activa: act, hechas: { ...(d && d.hechas) }, cartas: (d && Array.isArray(d.cartas) && d.cartas) || [] };
 }
 function guardarEvos() {
   try { localStorage.setItem(CLAVE_EVOS, JSON.stringify(evos)); } catch (e) {}
@@ -23,67 +30,104 @@ const cartasEvolucionadas = () => evos.cartas.map((c) => ({ ...c, persona: BASES
 const esComunEvo = (c) => !c.icono && !c.heroe && !c.promo;
 const titularesClub = () => (typeof puestosEquipo === "function" ? puestosEquipo().filter((p) => p.grupo === "titular" && p.id).map((p) => p.id) : []);
 
-// tareas: cuenta(ev, d) devuelve cuánto suma ese evento (d.conCarta = la carta jugó de titular)
+// Cada evolución tiene ETAPAS: al completar las tareas de una etapa la carta ya sube esos puntos,
+// y queda lista la etapa siguiente (como las evoluciones por niveles del FIFA).
+// tareas: cuenta(ev, d) devuelve si ese evento suma (d.conCarta = la carta jugó de titular en el Squad Builder)
+const T = {
+  jugar: (n, txt = `Jugá ${n} partidos con él de titular`) => ({ txt, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta }),
+  ganar: (n) => ({ txt: `Ganá ${n} ${n === 1 ? "partido" : "partidos"} con él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano }),
+  ganarPor2: (n) => ({ txt: `Ganá ${n} ${n === 1 ? "partido" : "partidos"} por 2 goles o más con él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano && (d.marcados ?? 0) - (d.recibidos ?? 0) >= 2 }),
+  cero: (n) => ({ txt: `Terminá ${n} ${n === 1 ? "partido" : "partidos"} sin recibir goles con él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.recibidos === 0 }),
+  modo: (n, modo, nombre) => ({ txt: `Jugá ${n} ${n === 1 ? "partido" : "partidos"} de ${nombre} con él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.modo === modo }),
+  clasico: (n) => ({ txt: `Ganá ${n} ${n === 1 ? "clásico" : "clásicos"} con él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.modo === "clasico" && d.conCarta && d.gano }),
+  quimica: (n, q) => ({ txt: `Ganá ${n} ${n === 1 ? "partido" : "partidos"} con química ${q} o más y él de titular`, meta: n, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano && d.quimica >= q }),
+  diario: (n) => ({ txt: `Cumplí ${n} ${n === 1 ? "draft del día" : "drafts del día"}`, meta: n, cuenta: (ev) => ev === "diario" }),
+  playoffs: () => ({ txt: "Salí campeón de los playoffs del draft", meta: 1, cuenta: (ev, d) => ev === "playoffs" && d.campeon }),
+  fatal: (n) => ({ txt: `Ganá ${n} ${n === 1 ? "duelo" : "duelos"} del Modo Fatal`, meta: n, cuenta: (ev, d) => ev === "fatal-partido" && d.gano }),
+  epoca: (n, desde, hasta, cuantos) => ({ txt: `Ganá ${n} partidos con él y al menos ${cuantos} titulares de ${desde} a ${hasta}`, meta: n,
+    cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano && d.titulares.filter((id) => { const c = CARTA_POR_ID[id]; return c && c.anio >= desde && c.anio <= hasta; }).length >= cuantos }),
+};
+// Les pone id a las tareas de cada etapa (los ids no cambian: así se respeta el progreso guardado)
+const etapas = (...lista) => lista.map(([bonus, tareas, extra], k) => ({ bonus, extra, tareas: tareas.map((t, i) => ({ ...t, id: `e${k}t${i}` })) }));
+const pos = (c) => (c.q || [])[0];
+
 const EVOLUCIONES = [
-  { id: "pibe", nombre: "Pibe de barrio", bonus: 8,
-    acepta: "Carta común de bronce con media 60 o menos",
+  { id: "pibe", nombre: "Pibe de barrio", acepta: "Carta común de bronce con media 60 o menos",
     filtro: (c) => esComunEvo(c) && c.val <= 60,
-    tareas: [
-      { id: "temp", txt: "Jugá 3 partidos de Temporada con él de titular", meta: 3, cuenta: (ev, d) => ev === "partido" && d.modo === "temporada" && d.conCarta },
-      { id: "clas", txt: "Ganá 1 clásico con él de titular", meta: 1, cuenta: (ev, d) => ev === "partido" && d.modo === "clasico" && d.conCarta && d.gano },
-      { id: "diario", txt: "Cumplí 1 draft del día", meta: 1, cuenta: (ev) => ev === "diario" },
-    ] },
-  { id: "motor", nombre: "Motor del medio", bonus: 6,
-    acepta: "MCD o MC de plata (65 a 74)",
-    filtro: (c) => esComunEvo(c) && ["MCD", "MC"].includes((c.q || [])[0]) && c.val >= 65 && c.val <= 74,
-    tareas: [
-      { id: "lib", txt: "Jugá 5 partidos de Libertadores (Squad Builder) con él de titular", meta: 5, cuenta: (ev, d) => ev === "partido" && d.modo === "libertadores" && d.conCarta },
-      { id: "quim", txt: "Ganá 2 partidos con química 22 o más y él de titular", meta: 2, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano && d.quimica >= 22 },
-    ] },
-  { id: "nueve", nombre: "Nueve de área", bonus: 5,
-    acepta: "Delantero centro (DC) común de 70 a 79",
-    filtro: (c) => esComunEvo(c) && (c.q || [])[0] === "DC" && c.val >= 70 && c.val <= 79,
-    tareas: [
-      { id: "gan", txt: "Ganá 5 partidos con él de titular", meta: 5, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano },
-      { id: "po", txt: "Salí campeón de los playoffs del draft", meta: 1, cuenta: (ev, d) => ev === "playoffs" && d.campeon },
-    ] },
-  { id: "muralla", nombre: "Muralla canalla", bonus: 4,
-    acepta: "DFC o arquero común de oro, hasta 80",
-    filtro: (c) => esComunEvo(c) && ["DFC", "POR"].includes((c.q || [])[0]) && c.val >= 75 && c.val <= 80,
-    tareas: [
-      { id: "cero", txt: "Terminá 3 partidos sin recibir goles con él de titular", meta: 3, cuenta: (ev, d) => ev === "partido" && d.conCarta && d.recibidos === 0 },
-    ] },
-  { id: "dosmil", nombre: "Años 2000", bonus: 5,
-    acepta: "Cualquier carta común de 2000 a 2009",
+    etapas: etapas([4, [T.modo(3, "temporada", "Temporada"), T.diario(1)]], [4, [T.clasico(1)]], [3, [T.ganar(4)]]) },
+  { id: "motor", nombre: "Motor del medio", acepta: "MCD o MC común de plata (65 a 74)",
+    filtro: (c) => esComunEvo(c) && ["MCD", "MC"].includes(pos(c)) && c.val >= 65 && c.val <= 74,
+    etapas: etapas([3, [T.modo(5, "libertadores", "Libertadores")]], [3, [T.quimica(2, 22)]], [2, [T.ganarPor2(2)], { pos: "MCO" }]) },
+  { id: "nueve", nombre: "Nueve de área", acepta: "Delantero centro (DC) común de 70 a 79",
+    filtro: (c) => esComunEvo(c) && pos(c) === "DC" && c.val >= 70 && c.val <= 79,
+    etapas: etapas([3, [T.ganar(5)]], [2, [T.playoffs()]], [2, [T.ganarPor2(3)]]) },
+  { id: "muralla", nombre: "Muralla canalla", acepta: "DFC o arquero común de oro, de 75 a 80",
+    filtro: (c) => esComunEvo(c) && ["DFC", "POR"].includes(pos(c)) && c.val >= 75 && c.val <= 80,
+    etapas: etapas([2, [T.cero(3)]], [2, [T.clasico(1)]], [2, [T.cero(3)]]) },
+  { id: "dosmil", nombre: "Años 2000", acepta: "Cualquier carta común de 2000 a 2009",
     filtro: (c) => esComunEvo(c) && c.anio >= 2000 && c.anio <= 2009,
-    tareas: [
-      { id: "gan", txt: "Ganá 3 partidos con él y al menos 4 titulares de los años 2000", meta: 3,
-        cuenta: (ev, d) => ev === "partido" && d.conCarta && d.gano && d.titulares.filter((id) => { const c = CARTA_POR_ID[id]; return c && c.anio >= 2000 && c.anio <= 2009; }).length >= 4 },
-    ] },
-  { id: "joya", nombre: "Joya de la cantera", bonus: 6,
-    acepta: "Una carta de la promo Cantera",
+    etapas: etapas([3, [T.epoca(3, 2000, 2009, 4)]], [2, [T.modo(3, "libertadores", "Libertadores")]], [2, [T.epoca(3, 2000, 2009, 6)]]) },
+  { id: "joya", nombre: "Joya de la cantera", acepta: "Una carta de la promo Cantera",
     filtro: (c) => c.promo === "cantera",
-    tareas: [
-      { id: "jug", txt: "Jugá 9 partidos con él de titular (Temporada, Libertadores o clásico)", meta: 9, cuenta: (ev, d) => ev === "partido" && d.conCarta },
-    ] },
+    etapas: etapas([3, [T.jugar(9, "Jugá 9 partidos con él de titular (Temporada, Libertadores o clásico)")]], [3, [T.ganar(4)]], [3, [T.clasico(1), T.diario(2)]]) },
+  // --- nuevas ---
+  { id: "extremo", nombre: "Extremo desequilibrante", acepta: "Extremo o volante por afuera común (EI, ED, MI, MD) de 68 a 80",
+    filtro: (c) => esComunEvo(c) && ["EI", "ED", "MI", "MD"].includes(pos(c)) && c.val >= 68 && c.val <= 80,
+    etapas: etapas([3, [T.ganar(3)]], [2, [T.ganarPor2(2)]], [2, [T.modo(3, "historia", "Modo Historia")], { pos: "DC" }]) },
+  { id: "lateral", nombre: "Lateral moderno", acepta: "Lateral común (LD o LI) de 65 a 78",
+    filtro: (c) => esComunEvo(c) && ["LD", "LI"].includes(pos(c)) && c.val >= 65 && c.val <= 78,
+    etapas: etapas([3, [T.jugar(4)]], [3, [T.cero(2)]], [2, [T.quimica(2, 25)], { pos: "MI/MD" }]) },
+  { id: "arco", nombre: "Arquero de noches grandes", acepta: "Arquero común de 70 a 82",
+    filtro: (c) => esComunEvo(c) && pos(c) === "POR" && c.val >= 70 && c.val <= 82,
+    etapas: etapas([2, [T.cero(2)]], [2, [T.modo(3, "libertadores", "Libertadores")]], [3, [T.clasico(1), T.cero(2)]]) },
+  { id: "decada10", nombre: "Los 2010", acepta: "Cualquier carta común de 2010 a 2019",
+    filtro: (c) => esComunEvo(c) && c.anio >= 2010 && c.anio <= 2019,
+    etapas: etapas([3, [T.epoca(3, 2010, 2019, 4)]], [2, [T.modo(3, "temporada", "Temporada")]], [2, [T.epoca(3, 2010, 2019, 6)]]) },
+  { id: "tots", nombre: "TOTS dorado", acepta: "Una carta TOTS de hasta 85",
+    filtro: (c) => c.promo === "tots" && c.val <= 85,
+    etapas: etapas([2, [T.jugar(5)]], [2, [T.ganar(5)]], [2, [T.clasico(1)]], [2, [T.playoffs()]]) },
+  { id: "heroe", nombre: "Héroe eterno", acepta: "Un Héroe de hasta 88",
+    filtro: (c) => c.heroe && c.val <= 88,
+    etapas: etapas([1, [T.ganar(5)]], [1, [T.modo(3, "libertadores", "Libertadores")]], [2, [T.clasico(2), T.fatal(3)]]) },
 ];
+// Total que sube una evolución (sumando todas sus etapas)
+const bonusTotal = (evo) => evo.etapas.reduce((s, e) => s + e.bonus, 0);
+const bonusHasta = (evo, k) => evo.etapas.slice(0, k).reduce((s, e) => s + e.bonus, 0);
 
 const evoPorId = (id) => EVOLUCIONES.find((e) => e.id === id);
 
-// Cartas tuyas que puede usar una evolución (una por persona: la de más media)
+// Cartas tuyas que puede usar una evolución
 function candidatasEvo(evo) {
-  return CARTAS.filter((c) => (coleccion.cartas[c.id] || 0) > 0 && evo.filtro(c)).sort((a, b) => b.val - a.val);
+  return CARTAS.filter((c) => (coleccion.cartas[c.id] || 0) > 0 && evo.filtro(c) && c.promo !== "evo").sort((a, b) => b.val - a.val);
+}
+
+// Cómo queda la carta después de k etapas (sirve para la vista previa y para crear la carta)
+function cartaEvolucionada(orig, evo, k) {
+  const suma = bonusHasta(evo, k);
+  const val = Math.min(99, orig.val + suma);
+  const st = typeof statsDe === "function" ? statsDe(orig).map((x) => Math.min(99, x + suma)) : undefined;
+  let q = orig.q || [orig.p];
+  evo.etapas.slice(0, k).forEach((e) => { if (e.extra && e.extra.pos) e.extra.pos.split("/").forEach((p) => { if (!q.includes(p)) q = [...q, p]; }); });
+  return {
+    n: orig.n, p: orig.p, q, a: [orig.anio], v: [val], s: st ? [st] : undefined, anio: orig.anio, val,
+    id: `${orig.n}|Evo ${evo.nombre} ${orig.anio}`, promo: "evo", etiqueta: k >= evo.etapas.length ? "Evolución" : `Evolución ${k}/${evo.etapas.length}`,
+    nivelEvo: k, base: orig.base || orig.n, persona: persona(orig),
+    motivo: `${evo.nombre} (etapa ${k}/${evo.etapas.length}): ${orig.etiqueta || orig.anio} ${orig.val} → ${val}`, desde: orig.id,
+  };
 }
 
 function empezarEvolucion(evoId, cartaId) {
   if (evos.activa || evos.hechas[evoId]) return;
-  evos.activa = { evo: evoId, carta: cartaId, prog: {} };
+  evos.activa = { evo: evoId, carta: cartaId, orig: cartaId, etapa: 0, prog: {} };
   guardarEvos();
   dibujarEvoluciones();
 }
 
 async function abandonarEvolucion() {
-  if (!evos.activa || !(await confirmar("Se pierde el progreso (la carta queda como estaba).", { titulo: "¿Abandonar la evolución?", si: "Abandonar", peligro: true }))) return;
+  const a = evos.activa;
+  const texto = a && a.etapa > 0 ? "Las etapas ya completadas quedan: la carta se queda con lo que ya subió." : "Se pierde el progreso (la carta queda como estaba).";
+  if (!a || !(await confirmar(texto, { titulo: "¿Abandonar la evolución?", si: "Abandonar", peligro: true }))) return;
+  if (a.etapa > 0) evos.hechas[a.evo] = a.carta;
   evos.activa = null;
   guardarEvos();
   dibujarEvoluciones();
@@ -95,55 +139,61 @@ function progresoEvolucion(ev, d = {}) {
   if (!a) return;
   const evo = evoPorId(a.evo);
   if (!evo) return;
+  a.etapa = a.etapa || 0;
+  const etapa = evo.etapas[a.etapa];
+  if (!etapa) return;
   if (ev === "partido") d = { ...d, conCarta: (d.titulares || []).includes(a.carta) };
   let cambio = false;
-  evo.tareas.forEach((t) => {
+  etapa.tareas.forEach((t) => {
     const v = a.prog[t.id] || 0;
     if (v < t.meta && t.cuenta(ev, d)) { a.prog[t.id] = v + 1; cambio = true; }
   });
   if (!cambio) return;
   guardarEvos();
-  if (evo.tareas.every((t) => (a.prog[t.id] || 0) >= t.meta)) terminarEvolucion();
+  if (etapa.tareas.every((t) => (a.prog[t.id] || 0) >= t.meta)) completarEtapa();
 }
 
-function terminarEvolucion() {
+// Termina una etapa: la carta sube y (si quedan) se habilita la etapa siguiente
+function completarEtapa() {
   const a = evos.activa;
   const evo = evoPorId(a.evo);
-  const orig = CARTA_POR_ID[a.carta];
+  const orig = CARTA_POR_ID[a.orig || a.carta];
   if (!orig) { evos.activa = null; guardarEvos(); return; }
-  const val = Math.min(99, orig.val + evo.bonus);
-  const subir = (x) => Math.min(99, x + evo.bonus);
-  const st = typeof statsDe === "function" ? statsDe(orig).map(subir) : undefined;
-  const nueva = {
-    n: orig.n, p: orig.p, q: orig.q, a: [orig.anio], v: [val], s: st ? [st] : undefined, anio: orig.anio, val,
-    id: `${orig.n}|Evo ${evo.nombre} ${orig.anio}`, promo: "evo", etiqueta: "Evolución", base: orig.base || orig.n,
-    persona: persona(orig), motivo: `${evo.nombre}: ${orig.etiqueta || orig.anio} ${orig.val} → ${val}`, desde: orig.id,
-  };
-  evos.cartas.push(nueva);
-  evos.hechas[evo.id] = nueva.id;
-  evos.activa = null;
+  a.etapa = (a.etapa || 0) + 1;
+  const nueva = cartaEvolucionada(orig, evo, a.etapa);
+  const anterior = a.carta;
+  // la carta evolucionada se guarda una sola vez y se va actualizando etapa a etapa
+  const i = evos.cartas.findIndex((c) => c.id === nueva.id);
+  if (i >= 0) evos.cartas[i] = nueva; else evos.cartas.push(nueva);
+  const yaEstaba = CARTA_POR_ID[nueva.id];
+  if (yaEstaba) Object.assign(yaEstaba, nueva); else { CARTAS.push(nueva); CARTA_POR_ID[nueva.id] = nueva; }
+  let dadas = [CARTA_POR_ID[nueva.id]];
+  if (anterior !== nueva.id) {
+    // primera etapa: la evolucionada reemplaza a la original (colección y Squad Builder)
+    if ((coleccion.cartas[anterior] || 0) > 0) coleccion.cartas[anterior]--;
+    dadas = sumarALaColeccion([CARTA_POR_ID[nueva.id]]);
+    if (typeof equipo !== "undefined") {
+      equipo.titulares = equipo.titulares.map((id) => (id === anterior ? nueva.id : id));
+      equipo.suplentes = equipo.suplentes.map((id) => (id === anterior ? nueva.id : id));
+      if (typeof guardarEquipo === "function") guardarEquipo();
+    }
+    a.carta = nueva.id;
+  } else if (typeof guardarColeccion === "function") guardarColeccion();
+  const fin = a.etapa >= evo.etapas.length;
+  if (fin) { evos.hechas[evo.id] = nueva.id; evos.activa = null; registrarEvento("evolucion"); }
   guardarEvos();
-  // se suma al álbum y reemplaza a la original (en la colección y en el Squad Builder)
-  CARTAS.push(nueva);
-  CARTA_POR_ID[nueva.id] = nueva;
-  if ((coleccion.cartas[orig.id] || 0) > 0) coleccion.cartas[orig.id]--;
-  const dadas = sumarALaColeccion([nueva]);
-  if (typeof equipo !== "undefined") {
-    equipo.titulares = equipo.titulares.map((id) => (id === orig.id ? nueva.id : id));
-    equipo.suplentes = equipo.suplentes.map((id) => (id === orig.id ? nueva.id : id));
-    if (typeof guardarEquipo === "function") guardarEquipo();
-  }
-  registrarEvento("evolucion");
-  evoListaParaMostrar = dadas;
+  evoListaParaMostrar = { cartas: dadas, titulo: fin ? "¡Evolución completada!" : `¡Etapa ${a.etapa} de ${evo.etapas.length} completada!` };
 }
+// (compatibilidad con el nombre viejo)
+const terminarEvolucion = completarEtapa;
 
 // La apertura de la carta evolucionada se muestra después del partido (al volver a una pantalla)
 let evoListaParaMostrar = null;
 function mostrarEvolucionPendiente() {
   if (!evoListaParaMostrar) return false;
-  const dadas = evoListaParaMostrar;
+  const { cartas, titulo } = Array.isArray(evoListaParaMostrar) ? { cartas: evoListaParaMostrar, titulo: "¡Evolución completada!" } : evoListaParaMostrar;
   evoListaParaMostrar = null;
-  mostrarApertura(dadas, "¡Evolución completada!");
+  mostrarApertura(cartas, titulo);
   return true;
 }
 
@@ -160,21 +210,30 @@ function dibujarEvoluciones() {
   cont.innerHTML = EVOLUCIONES.map((evo) => {
     const hecha = evos.hechas[evo.id];
     const activa = a && a.evo === evo.id;
+    const etapaAct = activa ? a.etapa || 0 : hecha ? evo.etapas.length : 0;
     const carta = activa ? CARTA_POR_ID[a.carta] : hecha ? CARTA_POR_ID[hecha] : null;
-    const tareas = evo.tareas.map((t) => {
-      const v = activa ? Math.min(t.meta, a.prog[t.id] || 0) : hecha ? t.meta : 0;
-      return `<li><span>${esc(t.txt)}</span><div class="objetivo-pista"><div style="width:${(v / t.meta) * 100}%"></div></div><b>${v}/${t.meta}</b></li>`;
+    const orig = activa ? CARTA_POR_ID[a.orig || a.carta] : null;
+    const etapasHTML = evo.etapas.map((e, k) => {
+      const estado = k < etapaAct ? "lista" : k === etapaAct && activa ? "actual" : "bloq";
+      const tareas = e.tareas.map((t) => {
+        const v = estado === "lista" ? t.meta : estado === "actual" ? Math.min(t.meta, a.prog[t.id] || 0) : 0;
+        return `<li><span>${esc(t.txt)}</span><div class="objetivo-pista"><div style="width:${(v / t.meta) * 100}%"></div></div><b>${v}/${t.meta}</b></li>`;
+      }).join("");
+      const extra = e.extra && e.extra.pos ? ` · nueva posición ${e.extra.pos}` : "";
+      return `<div class="evo-etapa ${estado}"><div class="evo-etapa-cab"><span class="evo-etapa-num">${estado === "lista" ? "✓" : k + 1}</span>
+        <b>Etapa ${k + 1}</b><span class="evo-bonus">+${e.bonus}${extra}</span></div><ul class="evo-tareas">${tareas}</ul></div>`;
     }).join("");
     const n = candidatasEvo(evo).length;
     const accion = hecha ? `<span class="objetivo-estado">✓ Completada</span>`
       : activa ? `<button class="btn chico" data-abandonar>Abandonar</button>`
       : a ? `<small class="evo-nota">Terminá la evolución activa primero</small>`
       : `<button class="btn chico principal" data-elegir="${evo.id}"${n ? "" : " disabled"}>${n ? `Elegir carta (${n})` : "No tenés cartas que entren"}</button>`;
+    const previa = activa && orig ? cartaEvolucionada(orig, evo, evo.etapas.length) : null;
     return `<div class="evo${activa ? " activa" : ""}${hecha ? " hecha" : ""}">
-      <div class="evo-cabecera"><div><h3>${esc(evo.nombre)} <span class="evo-bonus">+${evo.bonus}</span></h3><small>${esc(evo.acepta)}</small></div>${accion}</div>
+      <div class="evo-cabecera"><div><h3>${esc(evo.nombre)} <span class="evo-bonus">+${bonusTotal(evo)} en ${evo.etapas.length} etapas</span></h3><small>${esc(evo.acepta)}</small></div>${accion}</div>
       ${carta ? `<div class="evo-carta"><div class="carta chica nivel-${nivelCarta(carta)}" data-id="${esc(carta.id)}">${cartaHTML(carta)}</div>
-        ${activa ? `<p>${esc(carta.n)} ${carta.val} → <b>${Math.min(99, carta.val + evo.bonus)}</b></p>` : ""}</div>` : ""}
-      <ul class="evo-tareas">${tareas}</ul></div>`;
+        ${previa ? `<span class="evo-flecha">→</span><div class="carta chica nivel-promo-evo evo-previa" title="Así queda al final">${cartaHTML(previa)}</div>` : ""}</div>` : ""}
+      <div class="evo-etapas">${etapasHTML}</div></div>`;
   }).join("");
   cont.querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
   cont.querySelectorAll(".carta[data-id]").forEach((el) => (el.onclick = () => abrirFichaCarta(CARTA_POR_ID[el.dataset.id])));
@@ -182,17 +241,26 @@ function dibujarEvoluciones() {
   cont.querySelectorAll("[data-abandonar]").forEach((b) => (b.onclick = abandonarEvolucion));
 }
 
+// Elegir la carta: al tocar una se ve la VISTA PREVIA (antes → después de cada etapa) y se confirma
 function elegirCartaEvo(evo) {
   const lista = candidatasEvo(evo);
   $("#evo-elegir-titulo").textContent = `${evo.nombre}: elegí la carta`;
+  $("#evo-previa").innerHTML = `<p class="evo-previa-ayuda">Tocá una carta para ver cómo queda.</p>`;
   $("#evo-elegir-cartas").innerHTML = lista.slice(0, 120).map((c) =>
     `<div class="carta chica nivel-${nivelCarta(c)}" data-id="${esc(c.id)}">${cartaHTML(c)}</div>`).join("");
   $("#evo-elegir-cartas").querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
-  $("#evo-elegir-cartas").querySelectorAll(".carta[data-id]").forEach((el) => (el.onclick = async () => {
+  $("#evo-elegir-cartas").querySelectorAll(".carta[data-id]").forEach((el) => (el.onclick = () => {
     const c = CARTA_POR_ID[el.dataset.id];
-    if (!(await confirmar(`Cuando completes las tareas va a quedar en ${Math.min(99, c.val + evo.bonus)}.`, { titulo: `¿Evolucionar a ${c.n} (${c.val}) con "${evo.nombre}"?`, si: "Evolucionar" }))) return;
-    $("#modal-evo").classList.remove("abierto");
-    empezarEvolucion(evo.id, c.id);
+    $("#evo-elegir-cartas").querySelectorAll(".carta").forEach((x) => x.classList.toggle("elegida", x === el));
+    const pasos = evo.etapas.map((_, k) => cartaEvolucionada(c, evo, k + 1));
+    $("#evo-previa").innerHTML = `<div class="evo-previa-fila">
+        <div class="evo-previa-item"><div class="carta chica nivel-${nivelCarta(c)}">${cartaHTML(c)}</div><small>Hoy</small></div>
+        ${pasos.map((p, k) => `<span class="evo-flecha">→</span><div class="evo-previa-item"><div class="carta chica nivel-promo-evo">${cartaHTML(p)}</div><small>Etapa ${k + 1}</small></div>`).join("")}
+      </div>
+      <button class="btn principal" id="evo-confirmar">Evolucionar a ${esc(c.n)} (${c.val} → ${pasos[pasos.length - 1].val})</button>`;
+    $("#evo-previa").querySelectorAll("img.carta-escudo").forEach((img) => (img.src = LOGO));
+    $("#evo-confirmar").onclick = () => { $("#modal-evo").classList.remove("abierto"); empezarEvolucion(evo.id, c.id); };
+    $("#evo-previa").scrollIntoView({ block: "nearest", behavior: "smooth" });
   }));
   $("#modal-evo").classList.add("abierto");
 }

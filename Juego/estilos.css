@@ -1872,3 +1872,210 @@ body { isolation: isolate; }
 .promo-arte-abandono { background: #ffffff; opacity: .55; top: 50%; width: 52%; filter: drop-shadow(0 0 10px rgba(255,255,255,.6));
   transform-origin: 30% 50%; animation: flamear 2.6s ease-in-out infinite; }
 @keyframes flamear { 0%, 100% { transform: translate(-50%, -50%) skewY(0deg); } 50% { transform: translate(-50%, -50%) skewY(-4deg) scaleX(.97); } }
+
+/* ---------- Walkout: rayos y fondo del color de cada carta ---------- */
+.walkout.wk-oro { --wk: #ffd200; background: radial-gradient(circle at 50% 50%, #7a5a00, #120b00 72%); }
+.walkout.wk-icono { --wk: #ffffff; background: radial-gradient(circle at 50% 50%, #c9b98a, #1a1608 72%); }
+.walkout.wk-prime { --wk: #ffe066; background: radial-gradient(circle at 50% 50%, #fff3c4, #3a2b00 50%, #000 78%); }
+.walkout.wk-heroe { --wk: #4d8dff; background: radial-gradient(circle at 50% 50%, #1d5fd1, #020a22 72%); }
+.walkout.wk-promo.wk-clasico { --wk: #ffd200; background: radial-gradient(circle at 50% 50%, #3a3a3a, #000 72%); }
+.walkout.wk-promo.wk-campeon { --wk: #ffe066; background: radial-gradient(circle at 50% 50%, #b07800, #1a1000 72%); }
+.walkout.wk-promo.wk-momento { --wk: #f3e6c8; background: radial-gradient(circle at 50% 50%, #8a6a40, #140c04 72%); }
+.walkout.wk-promo.wk-cantera { --wk: #b6ff6b; background: radial-gradient(circle at 50% 50%, #1f9d55, #03140a 72%); }
+.walkout.wk-promo.wk-regreso { --wk: #ffb36b; background: radial-gradient(circle at 50% 50%, #c46a8a, #1a0b22 72%); }
+.walkout.wk-promo.wk-tots { --wk: #7fd0ff; background: radial-gradient(circle at 50% 50%, #2350b8, #030a1f 72%); }
+.walkout.wk-promo.wk-aniversario { --wk: #ff7ad9; background: radial-gradient(circle at 50% 50%, #6a2fb5, #12051f 72%); }
+.walkout.wk-promo.wk-evo { --wk: #ff9ad5; background: radial-gradient(circle at 50% 50%, #a0337a, #1a0512 72%); }
+.walkout.wk-promo.wk-corazon { --wk: #ffd200; background: radial-gradient(circle at 50% 50%, #0a3a8c, #020a22 72%); }
+.walkout.wk-promo.wk-dupla { --wk: #ff8a3d; background: radial-gradient(circle at 50% 50%, #b3124f, #1a020c 72%); }
+.walkout.wk-promo.wk-abandono { --wk: #ffffff; background: radial-gradient(circle at 50% 50%, #2b66c9, #020a22 72%); }
+.walkout.wk-promo.wk-cambio { --wk: #5ff2e0; background: radial-gradient(circle at 50% 50%, #1f4f4a, #020d0c 72%); }
+.walkout.wk-promo.wk-afuera { --wk: #d7dde8; background: radial-gradient(circle at 50% 50%, #2a4a8a, #02040e 72%); }
+.walkout.wk-promo.wk-copera { --wk: #7fe7ff; background: radial-gradient(circle at 50% 50%, #2a1f6b, #000 72%); }
+.walkout.wk-promo.wk-debut { --wk: #ffb3ec; background: radial-gradient(circle at 50% 50%, #7a7ad9, #0f0a2a 72%); }
+.walkout.wk-promo.wk-navidad { --wk: #ffd200; background: radial-gradient(circle at 50% 50%, #2fae63, #021208 72%); }
+.walkout.wk-promo .wk-tipo { color: var(--wk); text-shadow: 0 0 30px var(--wk); }
+
+/* =====================================================================
+   EVOLUCIONES: diseño "neón / circuito" y pantalla por etapas
+   ===================================================================== */
+.nivel-promo-evo { --pt: #ffffff; --pb: #ff4fd8; --pv: #5ff2ff; --pvt: #12031f; }
+.carta.nivel-promo-evo, .ficha.llena.nivel-promo-evo { background-image:
+    linear-gradient(115deg, transparent 35%, rgba(255,255,255,.25) 46%, transparent 57%),
+    repeating-linear-gradient(0deg, transparent 0 28%, rgba(95,242,255,.0) 28%),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2060%2060%22%20fill%3D%22none%22%20stroke%3D%22%23ff4fd8%22%20stroke-width%3D%221%22%20opacity%3D%22.35%22%3E%3Cpath%20d%3D%22M0%2010h18l6%206h12M60%2030H42l-6%206v24M10%2060V44l6-6h10M30%200v8l6%206%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2216%22%20r%3D%222%22%20fill%3D%22%23ff4fd8%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2238%22%20r%3D%222%22%20fill%3D%22%235ff2ff%22%20stroke%3D%22%235ff2ff%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2214%22%20r%3D%220%22/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 30%, rgba(255,79,216,.45), transparent 55%),
+    radial-gradient(ellipse at 50% 100%, rgba(95,242,255,.35), transparent 55%),
+    linear-gradient(170deg, #2a0640 0%, #12031f 55%, #04010a 100%) !important;
+  background-size: 100% 100%, 100% 100%, 30px 30px, 100% 100%, 100% 100%, 100% 100% !important;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat, no-repeat, no-repeat !important; background-position: 0 0 !important;
+  border-color: #ff4fd8 !important; box-shadow: 0 0 0 1px #5ff2ff inset, 0 0 16px rgba(255,79,216,.6), 0 6px 18px rgba(0,0,0,.5); }
+.carta.nivel-promo-evo .carta-val, .carta.nivel-promo-evo .carta-nombre { color: #fff; text-shadow: 0 0 6px #ff4fd8, 0 0 12px rgba(95,242,255,.6); }
+.carta.nivel-promo-evo .carta-version { background: linear-gradient(90deg, #ff4fd8, #5ff2ff); color: #12031f; }
+.promo-arte-evo { background: linear-gradient(180deg, #5ff2ff, #ff4fd8); opacity: .55; animation: evoSubir 2.2s ease-in-out infinite; }
+@keyframes evoSubir { 0%, 100% { transform: translate(-50%, -46%); } 50% { transform: translate(-50%, -56%); } }
+.evo-nivel { position: absolute; left: 50%; top: 56%; transform: translateX(-50%); z-index: 2; white-space: nowrap;
+  font-family: var(--display); font-size: max(8px, 9cqi); letter-spacing: 1px; color: #12031f;
+  background: linear-gradient(90deg, #5ff2ff, #ff4fd8); padding: 0 4cqi; border-radius: 6px; box-shadow: 0 0 8px rgba(255,79,216,.7); }
+.walkout.wk-promo.wk-evo { --wk: #ff4fd8; background: radial-gradient(circle at 50% 50%, #5a0f7a, #04010a 72%); }
+
+/* pantalla de evoluciones por etapas */
+.evo-etapas { display: grid; gap: 8px; margin-top: 8px; }
+.evo-etapa { border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.evo-etapa.actual { border-color: #ff4fd8; background: linear-gradient(135deg, rgba(255,79,216,.14), rgba(95,242,255,.06)); }
+.evo-etapa.lista { border-color: rgba(95,242,255,.5); }
+.evo-etapa.bloq { opacity: .55; }
+.evo-etapa-cab { display: flex; align-items: center; gap: 8px; }
+.evo-etapa-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8rem;
+  background: #12031f; border: 2px solid #ff4fd8; color: #fff; }
+.evo-etapa.lista .evo-etapa-num { background: #5ff2ff; border-color: #5ff2ff; color: #12031f; }
+.evo-etapa .evo-tareas { margin-top: 6px; }
+.evo-carta { display: flex; align-items: center; gap: 10px; }
+.evo-flecha { font-size: 1.4rem; color: #ff4fd8; font-weight: 900; }
+.evo-previa { filter: drop-shadow(0 0 10px rgba(255,79,216,.6)); }
+.evo-previa-caja { margin-bottom: 10px; }
+.evo-previa-ayuda { color: var(--gris); font-size: .85rem; }
+.evo-previa-fila { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 6px 2px 10px; }
+.evo-previa-item { display: grid; justify-items: center; gap: 4px; flex: 0 0 auto; }
+.evo-previa-item .carta { width: 92px; }
+.evo-previa-item small { color: var(--gris); font-size: .7rem; }
+#evo-elegir-cartas .carta.elegida { outline: 3px solid #ff4fd8; outline-offset: 2px; }
+#evo-confirmar { width: 100%; }
+.evo-previa .marca-evo, .evo-previa-item .marca-evo { display: none; }
+
+/* tramos de premio de la Libertadores */
+.tramos-lib { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 10px; font-size: .78rem; }
+.tramos-lib > b { width: 100%; font-size: .82rem; }
+.tramos-lib span { padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+.tramos-lib span.actual { background: rgba(255,210,0,.18); border-color: var(--amarillo); color: var(--amarillo); }
+
+/* variantes de playoffs */
+.variante-po.bloqueada { opacity: .45; }
+.mult-po { background: var(--amarillo); color: #04173f; border-radius: 6px; padding: 0 6px; font-size: .8rem; margin-left: 4px; }
+.no-cumple { color: #ff9a8a; }
+#modo-volver { margin-top: 6px; }
+
+/* ---------- SBC en la cancha ---------- */
+.sbc-cancha { width: 100%; max-width: 420px; margin: 6px auto 4px; display: block; }
+.sbc-cancha .ficha { font-size: .9em; }
+.sbc-cancha-cab { display: flex; gap: 10px; align-items: center; justify-content: space-between; max-width: 420px; margin: 0 auto; }
+.sbc-quimica { font-size: .9rem; }
+.sbc-ayuda { display: block; text-align: center; color: var(--gris); font-size: .72rem; margin-bottom: 8px; }
+
+/* ---------- sobres nuevos de la tienda ---------- */
+.tienda-jumbo .tienda-sobre { width: 66px; background: repeating-linear-gradient(90deg, #ffd200 0 8px, #0a3a8c 8px 16px); border-color: #fff; }
+.tienda-sp-pibes .tienda-sobre { background: radial-gradient(circle at 50% 30%, rgba(230,255,150,.6), transparent 50%), linear-gradient(160deg, #7ee08a, #0f6b38); border-color: #d9ff8a; }
+.tienda-sp-corazon .tienda-sobre { background: repeating-linear-gradient(90deg, #ffd200 0 7px, #0a3a8c 7px 14px); border-color: #ffd200; }
+.tienda-sp-dupla .tienda-sobre { background: linear-gradient(135deg, #ff6a00 0 49%, #fff 49% 51%, #e0115f 51%); border-color: #ffe08a; }
+.tienda-sp-campeon .tienda-sobre { background: repeating-conic-gradient(from 0deg at 50% 35%, rgba(255,255,255,.35) 0 8deg, transparent 8deg 20deg), linear-gradient(160deg, #fff3a8, #f2b705 50%, #6b4a00); border-color: #fff6c4; }
+.tienda-sp-clasico .tienda-sobre { background: repeating-linear-gradient(135deg, #111 0 8px, #2a2a2a 8px 16px); border-color: #ffd200; }
+.tienda-sp-clasico .tienda-sobre i { color: #ffd200; }
+.tienda-sp-momento .tienda-sobre { background: linear-gradient(90deg, #2a1a0a 0 12%, transparent 12% 88%, #2a1a0a 88%), linear-gradient(160deg, #f6ead0, #a8875c); border-color: #6b4a2a; }
+.tienda-sp-copera .tienda-sobre { background: conic-gradient(from 150deg at 0% 0%, transparent 0 10deg, rgba(170,240,255,.5) 18deg, transparent 30deg), linear-gradient(180deg, #1a1450, #050510); border-color: #7fe7ff; }
+.tienda-sp-afuera .tienda-sobre { background: repeating-linear-gradient(0deg, rgba(215,221,232,.15) 0 1px, transparent 1px 8px), radial-gradient(ellipse at 50% 40%, #2a4a8a, #070b1f); border-color: #d7dde8; box-shadow: 0 6px 14px rgba(0,0,0,.45), 0 0 12px rgba(215,221,232,.6); }
+
+/* =====================================================================
+   PERFIL (escudos de época, carta favorita, estadísticas)
+   ===================================================================== */
+.escudo-epoca { --aro1: #0a3a8c; --aro2: #04173f; --cinta: #ffd200; --cintat: #04173f;
+  position: relative; display: inline-grid; place-items: center; width: 92px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.18), transparent 60%), conic-gradient(var(--aro1), var(--aro2), var(--aro1));
+  border: 3px solid var(--cinta); box-shadow: 0 6px 16px rgba(0,0,0,.45), inset 0 0 0 4px rgba(255,255,255,.12); }
+.escudo-epoca img { width: 62%; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.escudo-epoca i { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal;
+  font-family: var(--display); font-size: .78rem; letter-spacing: .5px; padding: 1px 8px; border-radius: 4px;
+  background: var(--cinta); color: var(--cintat); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.escudo-epoca.chico { width: 58px; } .escudo-epoca.chico i { font-size: .62rem; bottom: -6px; padding: 0 5px; }
+.ee-e1971 { --aro1: #ffffff; --aro2: #9fb7d9; }
+.ee-e1973 { --aro1: #ffd200; --aro2: #0a3a8c; }
+.ee-e1980 { --aro1: #1d5fd1; --aro2: #ffd200; }
+.ee-e1987 { --aro1: #0a3a8c; --aro2: #6fb7ff; --cinta: #ffffff; }
+.ee-e1995 { --aro1: #c9c9c9; --aro2: #5a5a5a; --cinta: #ffd200; }
+.ee-e2018 { --aro1: #f2b705; --aro2: #6b4a00; --cinta: #ffffff; }
+.ee-e2023 { --aro1: #ffd200; --aro2: #ff9f1a; }
+.ee-e2026 { --aro1: #ff4fd8; --aro2: #0a3a8c; --cinta: #5ff2ff; }
+.ee-anio2018, .ee-anio2023 { --aro1: #2fa65a; --aro2: #0f6b38; --cinta: #d9ff8a; }
+.ee-iconos { --aro1: #fff6c4; --aro2: #d9a800; --cinta: #ffffff; box-shadow: 0 0 18px rgba(255,210,0,.7), 0 6px 16px rgba(0,0,0,.45); }
+.ee-clasico { --aro1: #111; --aro2: #3a3a3a; --cinta: #ffd200; }
+.ee-libertadores { --aro1: #1a1450; --aro2: #7fe7ff; --cinta: #ffd200; }
+.perfil-tarjeta { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 14px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(29,95,209,.35), rgba(6,31,77,.8)); border: 1px solid rgba(255,210,0,.35); }
+.perfil-datos { display: grid; gap: 6px; min-width: 0; }
+.perfil-datos input { font-family: var(--display); font-size: 1.2rem; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 8px; padding: 6px 8px; width: 100%; }
+.perfil-titulo { color: var(--amarillo); font-weight: 800; }
+.perfil-fav { display: grid; justify-items: center; gap: 6px; }
+.perfil-fav .carta { width: 84px; }
+.perfil-fav-vacia { width: 84px; aspect-ratio: 3/4; display: grid; place-items: center; align-content: center; border: 2px dashed rgba(255,255,255,.3); border-radius: 10px; font-size: 1.6rem; }
+.perfil-fav-vacia small { font-size: .6rem; color: var(--gris); text-align: center; }
+@media (max-width: 480px) { .perfil-tarjeta { grid-template-columns: auto 1fr; } .perfil-fav { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: center; } }
+.perfil-sub { margin: 16px 0 8px; font-family: var(--display); font-weight: 400; letter-spacing: 1px; }
+.perfil-sub small { color: var(--gris); font-family: inherit; }
+.perfil-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.perfil-stats div { display: grid; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.perfil-stats small { color: var(--gris); font-size: .72rem; }
+.perfil-stats b { font-size: 1.05rem; }
+.perfil-escudos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.perfil-escudo { display: grid; justify-items: center; gap: 8px; padding: 12px 8px 10px; border-radius: 14px; text-align: center;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: var(--texto); }
+.perfil-escudo.elegido { border-color: var(--amarillo); background: rgba(255,210,0,.1); }
+.perfil-escudo.bloqueado .escudo-epoca { filter: grayscale(1) brightness(.6); }
+.perfil-escudo small { color: var(--gris); font-size: .7rem; }
+.inicio-escudo-epoca { background: none; border: 0; padding: 0 0 8px; cursor: pointer; }
+.inicio-dt { display: block; color: var(--amarillo); font-weight: 700; margin-top: 2px; }
+#favorita-buscar { width: 100%; margin-bottom: 8px; }
+.tile.t-perfil { background: linear-gradient(160deg, #2b66c9, #0b1a44); }
+
+/* =====================================================================
+   HIGHER OR LOWER
+   ===================================================================== */
+.tile.t-hol { background: linear-gradient(160deg, #0f9fa0, #05303a); }
+.hol-pregunta { text-align: center; font-size: 1.05rem; margin: 6px 0 12px; }
+.hol-mesa { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hol-lado { display: grid; justify-items: center; gap: 8px; transition: transform .3s; }
+.hol-lado .carta { width: min(38vw, 150px); }
+.hol-valor { display: grid; justify-items: center; padding: 4px 14px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.15); min-width: 80px; }
+.hol-valor small { color: var(--gris); font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; }
+.hol-valor b { font-family: var(--display); font-size: 2rem; line-height: 1.1; }
+.hol-oculta .hol-valor b { color: var(--amarillo); }
+.hol-bien .hol-valor { background: rgba(31,191,106,.35); border-color: #1fbf6a; }
+.hol-mal .hol-valor { background: rgba(229,52,43,.35); border-color: #e5342b; }
+.hol-bien { transform: scale(1.04); } .hol-mal { animation: sacudir .4s; }
+@keyframes sacudir { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.hol-vs { font-family: var(--display); font-size: 1.4rem; color: var(--amarillo); }
+.hol-botones { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+.hol-botones .btn { flex: 1; max-width: 170px; font-size: 1.15rem; padding: 14px; }
+.hol-menos { background: #1d5fd1 !important; color: #fff !important; }
+.hol-racha { text-align: center; margin-top: 10px; font-size: 1.1rem; }
+
+/* =====================================================================
+   EXTRANJEROS: la bandera del país de fondo
+   ===================================================================== */
+.nivel-promo-extranjero { --pt: #ffffff; --pb: #ffd200; --pv: #ffd200; --pvt: #050814; }
+.carta.nivel-promo-extranjero, .ficha.llena.nivel-promo-extranjero { background: linear-gradient(170deg, #1d2a55, #0b1430 60%, #050814) !important;
+  border-color: #ffd200 !important; box-shadow: 0 0 14px rgba(255,210,0,.35), 0 6px 18px rgba(0,0,0,.5); }
+.carta .bandera { position: absolute; left: 0; right: 0; top: 0; height: 72%; border-radius: inherit; pointer-events: none; z-index: 0; opacity: .8;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); }
+.carta .bandera::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 58%), radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(5,8,20,.45)); }
+.bandera-uy { background: radial-gradient(circle at 16% 15%, #fcd116 0 9%, transparent 9.5%), linear-gradient(90deg, #fff 0 32%, transparent 32%) 0 0 / 100% 45% no-repeat,
+  repeating-linear-gradient(180deg, #fff 0 5.55%, #0038a8 5.55% 11.1%); }
+.bandera-co { background: linear-gradient(180deg, #fcd116 0 50%, #003893 50% 75%, #ce1126 75%); }
+.bandera-cl { background: radial-gradient(circle at 18% 22%, #fff 0 4%, transparent 4.5%), linear-gradient(90deg, #0039a6 0 36%, transparent 36%) 0 0 / 100% 45% no-repeat, linear-gradient(180deg, #fff 0 45%, #d52b1e 45%); }
+.bandera-py { background: linear-gradient(180deg, #d52b1e 0 33.3%, #fff 33.3% 66.6%, #0038a8 66.6%); }
+.bandera-bo { background: linear-gradient(180deg, #d52b1e 0 33.3%, #f9e300 33.3% 66.6%, #007934 66.6%); }
+.bandera-mx { background: radial-gradient(circle at 50% 32%, #8a5a2b 0 7%, transparent 7.5%), linear-gradient(90deg, #006847 0 33.3%, #fff 33.3% 66.6%, #ce1126 66.6%); }
+.bandera-cr { background: linear-gradient(180deg, #002b7f 0 12%, #fff 12% 22%, #ce1126 22% 42%, #fff 42% 52%, #002b7f 52%); }
+.carta.nivel-promo-extranjero .carta-escudo { opacity: .95 !important; z-index: 1; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+.carta.nivel-promo-extranjero .carta-val, .carta.nivel-promo-extranjero .carta-nombre { z-index: 2; color: #fff; text-shadow: 0 1px 0 #050814, 0 0 8px rgba(5,8,20,.9), 0 0 3px #050814; }
+.carta.nivel-promo-extranjero .carta-pos, .carta.nivel-promo-extranjero .carta-anio { z-index: 2; }
+.carta.nivel-promo-extranjero .carta-version { background: #ffd200; color: #050814; }
+.promo-arte-extranjero { display: none; }
+.pais-chip { position: absolute; right: 7%; top: 30%; z-index: 3; font-size: max(12px, 12cqi); filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.walkout.wk-promo.wk-extranjero { --wk: #ffd200; background: radial-gradient(circle at 50% 50%, #1d2a55, #000 72%); }
+.tienda-sp-extranjero .tienda-sobre { background: linear-gradient(180deg, #fff 0 20%, #0038a8 20% 40%, #fcd116 40% 60%, #d52b1e 60% 80%, #006847 80%); border-color: #ffd200; }
+/* Higher or Lower: la carta escondida no muestra su media hasta responder */
+.hol-oculta .carta-val { color: transparent !important; text-shadow: none !important; position: absolute; }
+.hol-oculta .carta-val::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--amarillo); text-shadow: 0 0 8px rgba(0,0,0,.6); }
+/* La cancha no recorta lo que sobresale (puntos de química del arquero) */
+.cancha { overflow: visible; }
+.cancha > .lineas, .cancha .lineas { overflow: hidden; border-radius: 10px; }
+#equipo-cancha, #cancha, .sbc-cancha, .cancha { margin-bottom: 18px; }

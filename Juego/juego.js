@@ -44,7 +44,7 @@ function marcaFuera(apt, rol) {
 // Separación mínima entre fichas: si dos están a menos de 20% en horizontal, quedan a 18,5% o más en vertical.
 const DEF4 = [["LI", 12, 67], ["DFC", 37, 72], ["DFC", 63, 72], ["LD", 88, 67]];
 const DEF3 = [["DFC", 25, 71], ["DFC", 50, 73], ["DFC", 75, 71]];
-const POR = [["POR", 50, 92]];
+const POR = [["POR", 50, 92]]; // (la cancha deja ver lo que sobresale abajo: así se ven los puntos de química del arquero)
 
 const DEF5 = [["CAI", 10, 62], ["DFC", 30, 72], ["DFC", 50, 72], ["DFC", 70, 72], ["CAD", 90, 62]];
 
@@ -197,8 +197,17 @@ function generarOpciones(rol) {
     const c = cartaPromoParaDraft((x) => sirve(x) && !estado.usados.has(x.persona) && !enLista.has(x.persona));
     if (c) ops[libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0]] = { ...c };
   }
+  // Si ya elegiste una carta de dupla, su compañero (con su carta de dupla) aparece mucho más seguido
+  if (ops.length && libresIdx.length && Math.random() < PROB_COMPANERO_DUPLA) {
+    const pares = new Set(estado.puestos.filter((p) => p.jugador && p.jugador.par).map((p) => p.jugador.par));
+    const enLista = new Set(ops.map(persona));
+    const comp = CARTAS_PROMO.filter((x) => x.promo === "dupla" && pares.has(x.par) && sirve(x) && !estado.usados.has(x.persona) && !enLista.has(x.persona));
+    if (comp.length) ops[libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0]] = { ...comp[Math.floor(Math.random() * comp.length)] };
+  }
   return ops;
 }
+// Chance por puesto de que aparezca el compañero de una dupla que ya tenés en el draft
+const PROB_COMPANERO_DUPLA = 0.35;
 
 // Chance de que un puesto del draft traiga un héroe entre sus 5 opciones
 const PROB_HEROE_DRAFT = 0.10;
@@ -267,7 +276,7 @@ function valoracionEquipo() {
 function cartaHTML(j, rol = null) {
   const apt = rol ? aptitud(j, rol) : 0;
   const q = j.q && j.q.length ? j.q : [j.p];
-  return `${j.promo ? `<span class="promo-arte promo-arte-${j.promo}"></span>` : ""}
+  return `${j.pais ? `<span class="bandera bandera-${j.pais}"></span><span class="pais-chip">${BANDERA[j.pais] || ""}</span>` : ""}${j.promo ? `<span class="promo-arte promo-arte-${j.promo}"></span>` : ""}${j.promo === "evo" && j.nivelEvo ? `<span class="evo-nivel">⬆ NIV ${j.nivelEvo}</span>` : ""}
     <span class="carta-val">${apt ? j.val - PENALIZACION[apt] : j.val}</span>${marcaFuera(apt, rol)}
     <span class="carta-pos">${q[0]}</span>
     <span class="carta-anio">${j.anio}</span>

@@ -17,6 +17,7 @@ const COLOR_PROMO = {
   copera: { fondo: ["#1a1450", "#0b0f2e", "#050510"], texto: "#ffffff", borde: "#7fe7ff" },
   debut: { fondo: ["#ffd6f5", "#c9f2ff", "#e3d4ff"], texto: "#2b1a5c", borde: "#ffffff" },
   navidad: { fondo: ["#f4fbff", "#cfeaff", "#8cc4ee"], texto: "#0d3b24", borde: "#ffd200" },
+  extranjero: { fondo: ["#1d2a55", "#0b1430", "#050814"], texto: "#ffffff", borde: "#ffd200" },
   corazon: { fondo: ["#ffe45c", "#ffd200", "#0a3a8c"], texto: "#04173f", borde: "#0a3a8c" },
   dupla: { fondo: ["#ffb347", "#ff6a00", "#6a0b3d"], texto: "#ffffff", borde: "#ffe08a" },
   abandono: { fondo: ["#2b66c9", "#0a3a8c", "#04173f"], texto: "#ffffff", borde: "#ffffff" },

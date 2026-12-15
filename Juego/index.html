@@ -57,8 +57,9 @@
             <button class="tile t-fatal" id="btn-fatal"><span class="tile-ico">⚡</span><b>Modo Fatal</b><small>Duelo ataque contra defensa</small></button>
             <button class="tile t-clasico" id="btn-clasico"><span class="tile-ico">⚔</span><b>Clásico rosarino</b><small>Contra un Newell's histórico</small></button>
             <button class="tile t-libertadores" id="btn-libertadores"><span class="tile-ico">🏆</span><b>Libertadores</b><small>Contra campeones de América</small></button>
-            <button class="tile" id="btn-temporada"><span class="tile-ico">📅</span><b>Temporada</b><small>Torneo de 10 equipos históricos</small></button>
+            <button class="tile" id="btn-temporada"><span class="tile-ico">📅</span><b>Temporada</b><small>Liga de 14 equipos históricos</small></button>
             <button class="tile t-historia" id="btn-historia"><span class="tile-ico">📖</span><b>Modo Historia</b><small>Reviví la historia canalla</small></button>
+            <button class="tile t-hol" id="btn-hol"><span class="tile-ico">⬆⬇</span><b>Higher or Lower</b><small>¿Más o menos? Adiviná las stats</small></button>
           </div>
         </div>
         <div class="menu-seccion">
@@ -76,6 +77,7 @@
             <button class="tile t-sobres" id="btn-sobres"><span class="tile-ico">🎁</span><b>Sobres y tienda</b><small id="inicio-sobres">Abrí sobres y conseguí cartas</small></button>
             <button class="tile" id="btn-coleccion"><span class="tile-ico">📚</span><b>Colección</b><small>Tu álbum: <span id="inicio-coleccion"></span></small></button>
             <button class="tile" id="btn-logros"><span class="tile-ico">🏅</span><b>Logros</b><small id="inicio-logros">Insignias</small></button>
+            <button class="tile t-perfil" id="btn-perfil"><span class="tile-ico">👤</span><b>Perfil</b><small>Escudos, carta favorita y estadísticas</small></button>
           </div>
         </div>
       </div>
@@ -145,6 +147,17 @@
   </section>
 
   <!-- Logros -->
+  <section class="pantalla" id="pantalla-perfil">
+    <h2 class="titulo-pantalla">👤 Tu perfil</h2>
+    <div id="perfil-contenido"></div>
+  </section>
+
+  <section class="pantalla" id="pantalla-hol">
+    <h2 class="titulo-pantalla">⬆⬇ Higher or Lower</h2>
+    <p class="torneo-historial" id="hol-historial"></p>
+    <div id="hol-contenido"></div>
+  </section>
+
   <section class="pantalla" id="pantalla-logros">
     <h2 class="titulo-pantalla">🏅 Logros</h2>
     <div id="logros-contenido"></div>
@@ -192,7 +205,12 @@
     </div>
     <div class="sbc-armado">
       <div>
-        <div class="sbc-casilleros" id="sbc-casilleros"></div>
+        <div class="sbc-cancha-cab">
+          <select id="sbc-formacion" aria-label="Formación"></select>
+          <span id="sbc-quimica" class="sbc-quimica"></span>
+        </div>
+        <div class="cancha sbc-cancha" id="sbc-casilleros"></div>
+        <small class="sbc-ayuda">Tocá una carta tuya para ponerla en su puesto; tocá un puesto vacío para elegir dónde va la próxima, o una carta de la cancha para sacarla.</small>
         <ul class="sbc-requisitos" id="sbc-requisitos"></ul>
         <div class="acciones">
           <button class="btn" id="btn-sbc-limpiar">Vaciar</button>
@@ -200,12 +218,19 @@
         </div>
       </div>
       <div>
-        <h3 class="sbc-sub">Tus cartas <small>(primero las repetidas)</small></h3>
+        <h3 class="sbc-sub">Tus cartas</h3>
         <div class="filtros">
           <select id="sbc-nivel" aria-label="Nivel">
             <option value="">Todos los niveles</option>
-            <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="promo">Todas las promos</option><option value="promo-clasico">Héroes del clásico</option><option value="promo-campeon">Campeones</option><option value="promo-momento">Momentos</option><option value="promo-cantera">Cantera</option><option value="promo-regreso">Regreso a casa</option><option value="promo-tots">Equipo de la temporada</option><option value="promo-aniversario">Aniversario</option><option value="promo-evo">Evoluciones</option>
             <option value="oro">Oro</option><option value="plata">Plata</option><option value="bronce">Bronce</option>
+            <option value="especial">Especiales (íconos, héroes y promos)</option>
+            <option value="icono">Íconos</option><option value="heroe">Héroes</option><option value="promo">Todas las promos</option>
+          </select>
+          <select id="sbc-orden" aria-label="Ordenar">
+            <option value="rep">Repetidas primero</option>
+            <option value="menor">Menor valoración</option>
+            <option value="mayor">Mayor valoración</option>
+            <option value="anio">Por año</option>
           </select>
           <input id="sbc-texto" type="search" placeholder="Buscar jugador o año">
         </div>
@@ -294,7 +319,17 @@
   <div class="modal" id="modal-evo">
     <div class="modal-caja evo-caja">
       <div class="modal-cabecera"><h2 id="evo-elegir-titulo">Elegí la carta</h2><button class="cerrar" id="evo-cerrar" aria-label="Cerrar">×</button></div>
+      <div class="evo-previa-caja" id="evo-previa"></div>
       <div class="album" id="evo-elegir-cartas"></div>
+    </div>
+  </div>
+
+  <!-- Carta favorita del perfil -->
+  <div class="modal" id="modal-favorita">
+    <div class="modal-caja evo-caja">
+      <div class="modal-cabecera"><h2>Elegí tu carta favorita</h2><button class="cerrar" id="favorita-cerrar" aria-label="Cerrar">×</button></div>
+      <input id="favorita-buscar" type="search" placeholder="Buscar jugador">
+      <div class="album" id="favorita-cartas"></div>
     </div>
   </div>
 
@@ -505,7 +540,7 @@
     <button data-ir="btn-equipo" data-pantalla="pantalla-equipo"><span class="nav-ico">🛡</span><span>Mi club</span></button>
     <button data-ir="btn-sobres" data-pantalla="pantalla-sobres"><span class="nav-ico">🎁</span><span>Sobres</span><span class="nav-aviso" id="nav-aviso-sobres" hidden></span></button>
     <button data-ir="btn-coleccion" data-pantalla="pantalla-coleccion"><span class="nav-ico">📚</span><span>Colección</span></button>
-    <button data-ir="btn-logros" data-pantalla="pantalla-logros"><span class="nav-ico">🏅</span><span>Logros</span></button>
+    <button data-ir="btn-perfil" data-pantalla="pantalla-perfil"><span class="nav-ico">👤</span><span>Perfil</span></button>
   </nav>
 
 <script src="logo.js"></script>
@@ -532,5 +567,7 @@
   <script src="historia.js" charset="utf-8"></script>
   <script src="logros.js" charset="utf-8"></script>
   <script src="diseno.js" charset="utf-8"></script>
+  <script src="perfil.js" charset="utf-8"></script>
+  <script src="hol.js" charset="utf-8"></script>
 </body>
 </html>

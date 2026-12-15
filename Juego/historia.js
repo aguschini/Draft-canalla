@@ -187,7 +187,7 @@ async function jugarHistoria(i, k) {
   const yaEstaba = !!st.ok[k];
   if (cumplio) st.ok[k] = true;
   guardarHistoria();
-  registrarEvento("partido", { modo: "historia", gano: m.ga > m.gb || ganoPenales, recibidos: m.gb, titulares: titularesClub(), quimica: quimicaClub().total });
+  registrarEvento("partido", { modo: "historia", gano: m.ga > m.gb || ganoPenales, marcados: m.ga, recibidos: m.gb, titulares: titularesClub(), quimica: quimicaClub().total });
   await relatarPartido(m, `${cap.anio} · ${p.titulo}`);
   const pen = m.pa !== undefined ? ` (penales ${m.pa}-${m.pb})` : "";
   if (cumplio && !yaEstaba) notificar(`🎯 ¡Objetivo cumplido! ${m.ga}-${m.gb}${pen}`);

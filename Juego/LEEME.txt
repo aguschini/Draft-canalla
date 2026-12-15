@@ -289,3 +289,38 @@ MÁS PROMOS, OBJETIVOS Y SBC NUEVOS
   La década del 2010, Elegí tu TOTS, Club de los 90 y Brillaron afuera.
 - Diseños nuevos: Duplas (diagonal fuego), Campeones (rayos y papelitos), Corazón (latido), Brillaron afuera (mapa y vuelo), Momentos (película), Aniversario (fuegos artificiales), Cambio de puesto (pizarrón), Regreso a casa (atardecer), Cantera (semillero).
 - Día del Abandono: marcador de LED del Gigante (RC 4-0 NOB, 65' suspendido) y la bandera blanca flameando.
+
+TANDA DE CAMBIOS (dic-2026)
+- Cartas: Pablo Álvarez (Corazón 2015, 79), Ruben (5 goles en clásicos), Lo Celso Cambio de puesto (MCD/MI/MD/MC),
+  Damián Martínez 2021 y Gastón Ávila 2026 (Clásico), Lovera Momento 84, Pablo Becker (Cantera 2014), Maziero (Debut 2018),
+  Dupla de los hermanos Killer (1973), Javier Toledo (Momento 2013), Jorge Balbis (Momento 1987, gol al Napoli de Maradona),
+  Ronald Raldes (Noche copera 2005).
+- Aniversario sale muy de vez en cuando en el draft. Si elegiste una carta de dupla, el compañero aparece mucho más (35% por puesto).
+- SBC: filtro por oro, plata, bronce, especiales, íconos, héroes y cada promo; orden por repetidas, menor o mayor valoración y año.
+- Walkout: rayos y fondo del color de cada tipo de carta.
+- Squad Builder y draft: el arquero vuelve a su lugar y la cancha deja ver sus puntos de química (sobresalen abajo).
+- Evoluciones por etapas (evoluciones.js): cada evolución tiene 3 o 4 etapas y la carta sube al completar cada una (⬆ NIV 1, 2, 3...).
+  Algunas suman una posición nueva en la última etapa. Vista previa antes de elegir (cómo queda en cada etapa).
+  12 evoluciones: Pibe de barrio, Motor del medio, Nueve de área, Muralla canalla, Años 2000, Joya de la cantera,
+  Extremo desequilibrante, Lateral moderno, Arquero de noches grandes, Los 2010, TOTS dorado y Héroe eterno.
+  Diseño nuevo de las cartas evolucionadas (neón / circuito). Si abandonás, las etapas ya hechas quedan.
+- Libertadores: cuartos y semis ida y vuelta (global y penales), final a partido único en cancha neutral; de local +2.
+  Premio según la media de tu equipo (promedio de los partidos): 74 o menos x2, 75-77 x1,6, 78-80 x1,3, 81-83 x1, 84+ x0,8.
+  9 campeones de América nuevos (Grêmio '95 y '17, Cruzeiro '97, Palmeiras '99, São Paulo '05, Inter '06, Santos '11, Peñarol '87, Flamengo '22).
+- Temporada: 14 equipos (13 fechas), con localía. 8 equipos históricos nuevos (Ferro '82, San Lorenzo '07, Lanús '07, Huracán '09,
+  Argentinos '10, Colón '21, Vélez '24, Estudiantes '24), que también aparecen en los playoffs.
+- Playoffs con variantes: Clásica, Solo comunes (x1,8), Media máxima 78 (x1,5), Los pibes y Vieja escuela (x1,3),
+  Química perfecta (x1,25) y Rivales legendarios (rivales +4, x2 y +2 sobres).
+- SBC en la cancha: las cartas se ponen en una formación (elegible), con química por jugador como en el draft.
+  Requisito nuevo "Química del equipo". SBC nuevos: Once con química (química 25) y Química perfecta (química 33).
+- Tienda: 9 sobres nuevos (Jumbo de 18 cartas, Pibes, Corazón Canalla, Duplas, Campeones, Clásico, Momentos, Copero y Brillaron afuera).
+- Perfil (perfil.js): nombre de DT, título (se desbloquean con los logros), carta favorita, estadísticas y 14 escudos de época
+  que se desbloquean (capítulos del Modo Historia, 25 cartas de 2018 o de 2023, 10 Íconos, 10 clásicos, una Libertadores).
+  Los escudos son el escudo del club con un marco y una cinta por época; si conseguís imágenes de los escudos históricos,
+  se pueden cargar en "img" dentro de ESCUDOS. En la barra de abajo, "Logros" pasó a ser "Perfil" (desde ahí se ven los logros).
+- Higher or Lower (hol.js): ¿la segunda carta tiene más o menos de una stat (media, ritmo, tiro, pase, regate, defensa, físico)?
+  Los arqueros solo con la media. 🪙40 por acierto y premios con racha de 5, 10, 15 y 20; 5 partidas con premio por día.
+- 🌍 Extranjeros (17 cartas, con la bandera del país de fondo): Uruguay (Jorge González, Da Silva, Abreu, Camacho, Zabala,
+  Sebastián Sosa, Alan Rodríguez, Facundo Mallo), Colombia (Campaz, Teófilo Gutiérrez, José Valencia), Chile (Parot, Pizarro),
+  Paraguay (Ortigoza, Bareiro), Bolivia (Raldes), México (Martínez Dupuy) y Costa Rica (Wanchope). Sobre Extranjero en la tienda.
+- Higher or Lower: la carta escondida muestra '?' en lugar de su media hasta que respondés.
