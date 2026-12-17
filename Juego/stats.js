@@ -62,7 +62,22 @@ function abrirFichaCarta(c) {
   $("#ficha-caja").innerHTML = `
     <div class="modal-cabecera"><h2>${esc(c.n)}</h2><button class="cerrar" id="ficha-cerrar" aria-label="Cerrar">×</button></div>
     <div class="ficha-detalle">
-      <div class="carta nivel-${nivelCarta(c)}">${cartaHTML(c)}</div>
+      <div class="carta3d-zona">
+        <div class="carta3d" id="carta3d">
+          <div class="carta3d-giro">
+            <div class="carta3d-cara frente"><div class="carta nivel-${nivelCarta(c)}">${cartaHTML(c)}</div><span class="carta3d-brillo"></span></div>
+            <div class="carta3d-cara dorso nivel-${nivelCarta(c)}">
+              <img class="dorso-escudo" src="${LOGO}" alt="">
+              <b class="dorso-nombre">${esc(c.n)}</b>
+              <small class="dorso-tipo">${esc(tipo)} · ${c.anio}</small>
+              <div class="dorso-stats">${st.map((v, i) => `<span><i>${nom[i]}</i><b class="${claseStat(v)}">${v}</b></span>`).join("")}</div>
+              <small class="dorso-pos">${(c.q || [c.p]).join(" · ")}</small>
+              ${c.motivo ? `<p class="dorso-motivo">${esc(c.motivo)}</p>` : ""}
+            </div>
+          </div>
+        </div>
+        <small class="carta3d-ayuda">Mové el dedo para inclinarla · tocala para darla vuelta</small>
+      </div>
       <div>
         <p class="ficha-tipo">${esc(tipo)} · ${c.anio}${copias ? ` · Tenés ${copias}` : ""}</p>
         <div class="stats-barras">${st.map((v, i) => `
@@ -72,12 +87,40 @@ function abrirFichaCarta(c) {
         ${typeof fatalDe === "function" ? `<p class="ficha-pos">Modo Fatal: ${fatalHTML(c)}</p>` : ""}
         ${c.motivo ? `<p class="ficha-motivo">${esc(c.motivo)}</p>` : ""}
         ${otras ? `<p class="ficha-pos">${tituloOtras}</p><div class="ficha-temporadas">${otras}</div>` : ""}
+        ${typeof alternarWishlist === "function" && !/\|Evo /.test(c.id) ? `<button class="btn chico btn-wish${enWishlist(c.id) ? " en-wish" : ""}" id="ficha-wish">${enWishlist(c.id) ? "🎯 En tu wishlist · quitar" : "🎯 Agregar a mi wishlist"}</button>` : ""}
       </div>
     </div>`;
+  activarCarta3d($("#carta3d"));
+  if ($("#ficha-wish")) $("#ficha-wish").onclick = () => { if (alternarWishlist(c.id) !== false) abrirFichaCarta(c); };
   $("#ficha-caja").querySelectorAll(".otra-carta").forEach((b) => (b.onclick = () => { if (!b.classList.contains("actual")) abrirFichaCarta(CARTA_POR_ID[b.dataset.id]); }));
   $("#ficha-cerrar").onclick = () => $("#ficha-carta").classList.remove("abierto");
   $("#ficha-carta").onclick = (e) => e.target.id === "ficha-carta" && $("#ficha-carta").classList.remove("abierto");
   $("#ficha-carta").classList.add("abierto");
+}
+
+// Carta 3D de la ficha: se inclina siguiendo el dedo o el mouse (con un brillo que se mueve) y se da vuelta al tocarla
+function activarCarta3d(el) {
+  if (!el) return;
+  const giro = el.querySelector(".carta3d-giro");
+  let rx = 0, ry = 0, vuelta = false, mov = 0, x0 = 0, y0 = 0, abajo = false;
+  const pintar = () => {
+    giro.style.transform = `rotateX(${rx}deg) rotateY(${ry + (vuelta ? 180 : 0)}deg)`;
+    el.style.setProperty("--mx", `${50 + ry * 2.2}%`); el.style.setProperty("--my", `${50 - rx * 2.2}%`);
+  };
+  const mover = (e) => {
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    ry = Math.max(-22, Math.min(22, px * 40)); rx = Math.max(-22, Math.min(22, -py * 40));
+    if (abajo) mov += Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0);
+    x0 = e.clientX; y0 = e.clientY;
+    el.classList.add("tocando"); pintar();
+  };
+  el.onpointerdown = (e) => { abajo = true; mov = 0; x0 = e.clientX; y0 = e.clientY; try { el.setPointerCapture(e.pointerId); } catch (er) {} mover(e); };
+  el.onpointermove = mover;
+  el.onpointerup = (e) => { abajo = false; if (mov < 14) { vuelta = !vuelta; } rx = 0; ry = 0; el.classList.remove("tocando"); pintar(); };
+  el.onpointerleave = () => { if (abajo) return; rx = 0; ry = 0; el.classList.remove("tocando"); pintar(); };
+  el.onpointercancel = el.onpointerleave;
+  pintar();
 }
 
 document.addEventListener("DOMContentLoaded", () => {

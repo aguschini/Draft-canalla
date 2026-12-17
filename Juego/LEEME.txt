@@ -324,3 +324,77 @@ TANDA DE CAMBIOS (dic-2026)
   Sebastián Sosa, Alan Rodríguez, Facundo Mallo), Colombia (Campaz, Teófilo Gutiérrez, José Valencia), Chile (Parot, Pizarro),
   Paraguay (Ortigoza, Bareiro), Bolivia (Raldes), México (Martínez Dupuy) y Costa Rica (Wanchope). Sobre Extranjero en la tienda.
 - Higher or Lower: la carta escondida muestra '?' en lugar de su media hasta que respondés.
+- Libertadores ida y vuelta: el global ya no se ve antes de jugar la vuelta. En el cuadro se ve el resultado de la ida
+  (más tenue, con "ida · falta la vuelta") y el relato de la vuelta dice cómo salió la ida.
+- Campaz: 2023 sube a 88 y 2026 baja a 86 (valoraciones.csv). Arrastra sus promos de esos años (Campeón 2023 91, Dupla con Malcorra 92, TOTS 2023 90).
+- Walkouts nuevos: cada uno sale al azar entre luces de estadio, bengalas azul y amarillo, túnel de luz, rayo (íconos y héroes)
+  y papelitos (promos); la carta entra girando, cayendo o con zoom.
+- 🔥 Evoluciones ZARPADAS (6): De pibe a crack (+24 y posiciones afines), Todocampista (+19 y MCD/MC/MCO, MI/MD, EI/ED),
+  Artillero histórico (+16 y DC/EI/ED, MCO), Patrón de la defensa (+16 y DFC/LD/LI, MCD), Resurrección (2000-2005, +21)
+  y Leyenda instantánea (oro 78-84, +16 y posiciones afines). Tareas más largas; la carta lleva llamas y "🔥 NIV".
+- Más equipos (15-dic): 9 históricos argentinos (Boca '78, River '97 y '23, Indep. '94, Estudiantes '82, Vélez '05, Lanús '16,
+  Racing '24 y Platense '25) para playoffs y Temporada, y 8 campeones de América (Peñarol '61, Nacional '80, São Paulo '93,
+  Vasco '98, Once Caldas '04, At. Nacional '16, Palmeiras '20 y Flamengo '25) para la Libertadores.
+- Dificultad (15-dic): todos los rivales +1 (playoffs, Temporada, Libertadores, clásico y Modo Historia); Modo Fatal +1.
+  Playoffs: con 75 ~4% de títulos, 77 ~8%, 79 ~18%, 82 ~38%.
+- Evoluciones: hasta 2 en curso a la vez (con cartas distintas). Cada una avanza por su cuenta; si las dos suben en el mismo
+  partido se muestran juntas. Los guardados viejos (una sola activa) se pasan solos al formato nuevo.
+- Evoluciones zarpadas: ahora tienen tope 90 (quedan entre 82 y 90; De pibe a crack entre 79 y 86). Rangos ajustados:
+  Todocampista y Patrón 68-76, Artillero 70-78, Resurrección hasta 72, Leyenda instantánea pasa a cartas de 70 a 75.
+- Evoluciones zarpadas: cada una tiene su propio tope (campo "tope"): De pibe a crack 88, Todocampista 91, Artillero 93,
+  Patrón 92, Resurrección 91 y Leyenda instantánea 93 (reemplaza el tope fijo de 90).
+- Promos nuevas (15-dic):
+  🌐 Mundialistas (oro con globo grabado y la Copa): Kempes y Poy (1974, jugando en Central), Carnevali (1974), Killer (campeón 1978),
+  Bauza (1990), Pizzi (1998, España), Kily (2002), Di María (campeón 2022), Lo Celso (2018 y 2026) y Campaz (2026: primer gol de un
+  jugador de Central en un Mundial). Sobre Mundialista 12.000.
+  ⤴ Ascenso 2013 (escalones azul y amarillo): 15 del plantel campeón de la B Nacional 2012/13 (cartas 2012 +3/+5). Sobre 4.500.
+  🧤 Manos mágicas (verde de arquero con la red del arco): Ledesma 2018, Broun 2023, Caranta 2013, Castellano 2002, Bonano y
+  Abbondanzieri. Sobre 6.000. Las tres salen en sobres, draft y SBC como las demás promos.
+- Mundialistas: copa nueva (diseño propio): pelota arriba, asas, estrella en el cuenco, laureles y dos estrellas, en bronce oscuro con brillo.
+- Sobre Canalla GRATIS e ILIMITADO (sin reloj): 76% bronce, 21,5% plata, 2,5% oro por carta, y dentro de cada nivel las de más media
+  salen muchísimo menos (~1 carta de 80+ cada 175 sobres). Especiales: ícono Baby 1 en 600, héroe 1 en 250 (los de más media casi
+  nunca) y promo 1 en 60 (las de más media casi nunca). Las repetidas que salen de sobres gratis no se pagan al vender (coleccion.gratis).
+  Los "sobres guardados" son solo los de premio (objetivos, títulos, clásicos...) y traen las chances de siempre. Jugador nuevo: 3 de bienvenida.
+- Diseño (15-dic):
+  · Partido: tablero con escudos grandes y marcador tipo estadio, mini cancha con la pelota que se mueve según la posesión
+    y va al arco en cada jugada, barra de posesión en vivo y festejo de gol (¡GOOOL! + goleador, papelitos, pantalla que
+    tiembla, luz en el arco y vibración si el gol es tuyo).
+  · Transiciones: las pantallas de la barra de abajo se deslizan hacia su lado; entrar a un modo viene de la derecha y volver
+    al inicio, de la izquierda.
+  · Cancha con estadio (draft, Squad Builder y SBC): césped cortado en franjas, luz, tribunas azul y amarillas con hinchada
+    y sombra debajo de cada ficha.
+  · Ficha de carta 3D: se inclina siguiendo el dedo/mouse con un brillo que la sigue, flota, y al tocarla se da vuelta
+    (dorso con nombre, stats, posiciones y motivo).
+  · Colección tipo álbum: las que faltan son siluetas oscuras con "?", y se puede agrupar por año o por promo/tipo,
+    cada grupo con su progreso (verde cuando está completo). La elección de agrupar se recuerda.
+- Dupla nueva: Ruben y Vecchio 2021 (Ruben 88, Vecchio 88; +3 cada uno si juegan juntos de titulares).
+- Corazón Canalla: se suma Gastón Ávila 2026 (87).
+- Cartas nuevas en promos (16-dic): Aniversario (Carbonari 94, Bauza 95, Di María 96, Broun 91, Gato Andrada 94),
+  Manos mágicas (Gato Andrada 93), Noche Copera (Ruben 2016 92, Cervi 2016 84), Navidad (Ávila 88, Ovando 85, Werner 83,
+  Ledesma 78, Malcorra 89, Ruben 79), Héroes del Clásico (Kempes 96, Poy 96, Bauza 92, Carbonari 92, Kily 92),
+  Cantera (Kily 84), Corazón (Lovera 2023 78) y Dupla Ortigoza (79) y Gil (84) 2018.
+- Higher or Lower: todas las partidas dan premio (sin límite por día). Monedas = 10 + racha×(15 + 5×racha) y premio extra por
+  escalón: 3 sobre guardado, 6 Plata+, 9 Oro, 12 Promos, 15 Elegí 1 de 3 Promos, 18 Jumbo, 21 Elegí 1 de 3 Héroes, 25 Mega, 30 Elegí 1 de 3 Íconos.
+- Sobres caros: Mega Sobre Canalla 25.000 (30 cartas, 3 promos + 1 héroe), Sobre Leyenda 50.000 (25 de oro, ícono Medio/Prime,
+  héroe y 3 promos, una 86+), Cofre del Gigante 100.000 (40 de oro, ícono Prime, 2 héroes y 6 promos, dos 88+).
+- Malcorra Navidad pasa a ser de 2025 (89).
+- ONLINE (Supabase) · Amigos y tradeos (online.js + herramientas/supabase.sql):
+  · Conexión sin registro (apodo), código de amigo CANALLA-0000, lista de amigos.
+  · Colección en la nube (tabla colecciones) para que el servidor valide los tradeos.
+  · Tradeo: hasta 3 cartas por lado, solo repetidas (te queda al menos 1), sin monedas, sin evoluciones (ni cartas
+    evolucionando) ni copias ganadas en el Modo Historia u objetivos (coleccion.bloqueadas, se marcan desde esta versión).
+    Los dos tocan "Estoy listo" y después "Confirmar" (conteo de 3 s); cualquier cambio saca el Listo de los dos.
+    El servidor vuelve a revisar todo al confirmar y mueve las cartas; cada celular aplica el cambio una sola vez.
+  · La mesa se actualiza sola cada 2,5 s. Historial de los últimos 10 tradeos.
+  · Ya están creadas en la base las tablas para la etapa 3/4 (club para desafiar y drafts guardados).
+  · El SQL se pega una vez en Supabase → SQL Editor. Se puede volver a correr sin romper nada.
+- Wishlist (online): cada uno arma su lista de hasta 40 cartas que quiere (desde "Amigos y tradeos" o con el botón
+  "🎯 Agregar a mi wishlist" en la ficha de la carta). Se sube a la nube (columna colecciones.deseadas → correr
+  herramientas/supabase_wishlist.sql una vez). En el tradeo se ve la wishlist del amigo (marcando las que tenés repetidas),
+  tus repetidas que le sirven salen primero con "🎯 Le sirve", y lo que recibís muestra "✨ Nueva" o "Ya la tenés (×n)"
+  y "🎯 Tu wishlist". Lo que te llega por tradeo sale solo de tu wishlist. Al tradear solo aparecen tus repetidas.
+- ⚔ BATALLA DE DRAFT (online, batalla.js + herramientas/supabase_batallas.sql): en "Amigos y tradeos" tocás "⚔ Batalla"
+  en un amigo; le llega la invitación (aviso en cualquier pantalla y en la lista, dura 15 min). Al aceptar, los dos tienen
+  3 minutos (reloj del servidor) para elegir formación y los 11 titulares. Con "¡Listo!" de los dos, o al terminar el
+  tiempo (lo que falte se completa al azar), juegan un FATAL en vivo: 10 turnos, el que ataca elige primero (oculto) y el
+  otro elige quién defiende; empate = penales. Abandonar = gana el otro. Botón Revancha. Sin premios ni objetivos.

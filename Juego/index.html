@@ -77,6 +77,7 @@
             <button class="tile t-sobres" id="btn-sobres"><span class="tile-ico">🎁</span><b>Sobres y tienda</b><small id="inicio-sobres">Abrí sobres y conseguí cartas</small></button>
             <button class="tile" id="btn-coleccion"><span class="tile-ico">📚</span><b>Colección</b><small>Tu álbum: <span id="inicio-coleccion"></span></small></button>
             <button class="tile" id="btn-logros"><span class="tile-ico">🏅</span><b>Logros</b><small id="inicio-logros">Insignias</small></button>
+            <button class="tile t-online" id="btn-online"><span class="tile-ico">🤝</span><b>Amigos y tradeos</b><small>Agregá amigos y cambiá repetidas</small></button>
             <button class="tile t-perfil" id="btn-perfil"><span class="tile-ico">👤</span><b>Perfil</b><small>Escudos, carta favorita y estadísticas</small></button>
           </div>
         </div>
@@ -158,6 +159,18 @@
     <div id="hol-contenido"></div>
   </section>
 
+  <section class="pantalla" id="pantalla-online">
+    <h2 class="titulo-pantalla">🤝 Amigos y tradeos</h2>
+    <div id="online-contenido"></div>
+  </section>
+
+  <section class="pantalla" id="pantalla-batalla">
+    <h2 class="titulo-pantalla">⚔ Batalla de draft</h2>
+    <div id="batalla-contenido"></div>
+  </section>
+
+  <div class="modal" id="modal-tradeo"><div class="modal-caja tradeo-caja" id="tradeo-caja"></div></div>
+
   <section class="pantalla" id="pantalla-logros">
     <h2 class="titulo-pantalla">🏅 Logros</h2>
     <div id="logros-contenido"></div>
@@ -166,7 +179,8 @@
   <!-- Evoluciones -->
   <section class="pantalla" id="pantalla-evoluciones">
     <h2 class="titulo-pantalla">⬆ Evoluciones</h2>
-    <p class="sbc-intro">Elegí una carta tuya que cumpla los requisitos y mejorala cumpliendo tareas. Los partidos cuentan si la carta juega de titular en tu equipo del Squad Builder. Una evolución activa a la vez; cada una se completa una sola vez.</p>
+    <p class="sbc-intro">Elegí una carta tuya que cumpla los requisitos y mejorala cumpliendo tareas. Los partidos cuentan si la carta juega de titular en tu equipo del Squad Builder. Podés tener hasta 2 evoluciones en curso a la vez (con cartas distintas); cada una se completa una sola vez.</p>
+    <p class="evos-cupo" id="evos-cupo"></p>
     <div class="evoluciones-lista" id="evoluciones-lista"></div>
   </section>
 
@@ -359,14 +373,14 @@
       <button class="sobre" id="sobre" aria-label="Abrir sobre">
         <img class="escudo" alt="">
         <span class="sobre-titulo">Sobre Canalla</span>
-        <span class="sobre-sub">9 cartas</span>
+        <span class="sobre-sub">GRATIS · ∞</span>
       </button>
       <div class="sobre-info">
-        <span class="sobre-label">Sobres disponibles</span>
-        <strong id="sobres-cantidad">10 / 10</strong>
+        <small class="sobre-gratis-txt">Tocá el Sobre Canalla: es <b>gratis e ilimitado</b>, pero trae casi todo bronce y plata.</small>
+        <span class="sobre-label">Sobres guardados</span>
+        <strong id="sobres-cantidad">0</strong>
         <span id="sobres-reloj"></span>
-        <button class="btn principal" id="btn-abrir-sobre">Abrir sobre</button>
-        <small>Se recarga 1 sobre cada 6 minutos (10 por hora).</small>
+        <button class="btn principal" id="btn-abrir-sobre">Abrir sobre guardado</button>
       </div>
     </div>
     <div class="tienda-cabecera">
@@ -406,6 +420,11 @@
         <option value="tengo">Las que tengo</option>
         <option value="faltan">Las que me faltan</option>
         <option value="todas">Todas</option>
+      </select>
+      <select id="filtro-grupo" aria-label="Agrupar">
+        <option value="">Sin agrupar</option>
+        <option value="anio">Por año</option>
+        <option value="tipo">Por promo / tipo</option>
       </select>
       <select id="filtro-pos" aria-label="Posición">
         <option value="">Todas las posiciones</option>
@@ -569,5 +588,7 @@
   <script src="diseno.js" charset="utf-8"></script>
   <script src="perfil.js" charset="utf-8"></script>
   <script src="hol.js" charset="utf-8"></script>
+  <script src="online.js" charset="utf-8"></script>
+  <script src="batalla.js" charset="utf-8"></script>
 </body>
 </html>

@@ -55,8 +55,8 @@ const PREMIO_FATAL_DRAFT = [100, 300, 700, 1500, 3000];   // por partidos ganado
 const PREMIO_FATAL_CLUB = [150, 400, 900, 1800, 3500];
 const SERIES_CLUB_POR_DIA = 3;
 // Media de los 4 rivales: en el draft es fija; con tu club depende del tope de la semana
-const MEDIAS_RIVAL_DRAFT = [71, 75, 79, 82];
-const mediasRivalClub = (tope) => (tope >= 99 ? [79, 83, 87, 91] : [-5, -2, 1, 4].map((d) => tope + d));
+const MEDIAS_RIVAL_DRAFT = [72, 76, 80, 83];
+const mediasRivalClub = (tope) => (tope >= 99 ? [80, 84, 88, 92] : [-4, -1, 2, 5].map((d) => tope + d));
 const TOPES_SEMANA = [99, 78, 81, 84, 87];
 
 function leerFatal() { try { return JSON.parse(localStorage.getItem(CLAVE_FATAL)) || {}; } catch (e) { return {}; } }

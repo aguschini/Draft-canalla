@@ -25,8 +25,8 @@ function dibujarHoy() {
   const chips = [];
   // sobres gratis
   const n = coleccion.sobres || 0;
-  chips.push(chipHoy("🎁", n > 0 ? `${n} ${n === 1 ? "sobre" : "sobres"}` : "Sobres",
-    n > 0 ? "listos para abrir" : `próximo en ${mmss(msProximoSobre())}`, "btn-sobres", n > 0));
+  chips.push(chipHoy("🎁", n > 0 ? `${n} ${n === 1 ? "sobre" : "sobres"}` : "Sobre gratis",
+    n > 0 ? "guardados para abrir" : "ilimitado", "btn-sobres", n > 0));
   // draft del día
   if (typeof yaCobradoHoy === "function") {
     const hecho = yaCobradoHoy();
@@ -36,9 +36,9 @@ function dibujarHoy() {
   const pf = proximaPromoFecha();
   if (pf) chips.push(chipHoy("✨", pf.nombre, pf.dias === 0 ? "¡hoy! sobre gratis" : pf.dias === 1 ? "mañana" : `en ${pf.dias} días`, "btn-sobres", pf.dias === 0));
   // evolución en curso
-  if (typeof evos !== "undefined" && evos.activa) {
-    const c = typeof CARTA_POR_ID !== "undefined" ? CARTA_POR_ID[evos.activa.carta] : null;
-    chips.push(chipHoy("⬆", "Evolución", c ? c.n : "en curso", "btn-evoluciones"));
+  if (typeof evos !== "undefined" && evos.activas.length) {
+    const nombres = evos.activas.map((a) => (typeof CARTA_POR_ID !== "undefined" && CARTA_POR_ID[a.carta] ? CARTA_POR_ID[a.carta].n : "en curso"));
+    chips.push(chipHoy("⬆", evos.activas.length > 1 ? "Evoluciones" : "Evolución", nombres.join(" y "), "btn-evoluciones"));
   }
   // objetivos pendientes de cobrar
   const aviso = $("#aviso-objetivos");
@@ -50,7 +50,7 @@ function dibujarHoy() {
 
 // ---------- barra inferior ----------
 const PANTALLAS_CON_NAV = new Set(["pantalla-inicio", "pantalla-equipo", "pantalla-sobres", "pantalla-coleccion",
-  "pantalla-logros", "pantalla-objetivos", "pantalla-evoluciones", "pantalla-sbc", "pantalla-historia", "pantalla-perfil", "pantalla-hol"]);
+  "pantalla-logros", "pantalla-objetivos", "pantalla-evoluciones", "pantalla-sbc", "pantalla-historia", "pantalla-perfil", "pantalla-hol", "pantalla-online"]);
 
 function actualizarNav() {
   const nav = $("#nav-inferior");

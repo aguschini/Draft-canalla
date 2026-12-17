@@ -12,7 +12,7 @@ const NEWELLS = [
   { n: "Newell's", a: 1988, ovr: 80, f: ["Balbo", "Almirón", "Alfaro", "Rossi", "Martino"] },
   { n: "Newell's", a: 1991, ovr: 79, f: ["Zamora", "Martino", "Berizzo", "Pochettino", "Gamboa"] },
   { n: "Newell's", a: 2013, ovr: 79, f: ["Scocco", "Maxi Rodríguez", "Bernardi", "Heinze"] },
-];
+].map((r) => ({ ...r, ovr: r.ovr + 1 })); // 15-dic-2026: rivales +1
 
 let clasico = cargarClasico();
 let relojClasico = null;

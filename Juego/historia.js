@@ -9,7 +9,7 @@ const guardarHistoria = () => { try { localStorage.setItem(CLAVE_HISTORIA, JSON.
 
 // rivales: { n (nombre), c (como se muestra), s (sigla), col, ovr, f (goleadores del relato) }
 // DIFICULTAD_HISTORIA: los rivales del modo historia juegan con +1 (se subió la dificultad en dic-2026)
-const DIFICULTAD_HISTORIA = 1;
+const DIFICULTAD_HISTORIA = 2; // 15-dic-2026: +2
 const R_ = (c, s, col, ovr, f) => ({ n: c, c, s, col, ovr: ovr + DIFICULTAD_HISTORIA, f });
 
 // objetivo: tipo ganar | ganarPor n | noPerder | golesMin n | vallaInvicta | noPerderPorMas n
@@ -199,7 +199,7 @@ async function jugarHistoria(i, k) {
     registrarEvento("historia", { capitulo: cap.id });
     const sigue = CAPITULOS[i + 1];
     await avisar(`Cobraste 🪙 ${fmtMonedas(cap.premio.monedas)} y ${nombrePremio(cap.premio.tipo)}.${sigue ? ` Se desbloqueó "${sigue.anio}: ${sigue.titulo}".` : " ¡Completaste toda la historia!"}`, { titulo: `📖 ¡Capítulo ${cap.anio} completo!`, boton: "Ver premio" });
-    entregarPremio(cap.premio.tipo, `Historia ${cap.anio}`, () => { mostrarPantalla("pantalla-historia"); dibujarHistoria(); });
+    entregarPremio(cap.premio.tipo, `Historia ${cap.anio}`, () => { mostrarPantalla("pantalla-historia"); dibujarHistoria(); }, { bloquear: true });
   }
   dibujarHistoria();
   if (typeof mostrarEvolucionPendiente === "function") mostrarEvolucionPendiente();

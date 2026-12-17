@@ -186,7 +186,8 @@ function generarOpciones(rol) {
   if (ops.length && Math.random() < PROB_ICONO_DRAFT) meter(ICONOS, (ic) => cartaIcono(ic, sortearVersion(PESO_VERSION.draft)));
   if (ops.length && Math.random() < PROB_HEROE_DRAFT) meter(HEROES, cartaHeroe);
   // La carta que estás evolucionando aparece más seguido (si sirve para el puesto)
-  const evoC = typeof evos !== "undefined" && evos.activa ? CARTA_POR_ID[evos.activa.carta] : null;
+  const enCurso = typeof evos !== "undefined" ? evos.activas : [];
+  const evoC = enCurso.length ? CARTA_POR_ID[enCurso[Math.floor(Math.random() * enCurso.length)].carta] : null;
   if (evoC && ops.length && libresIdx.length && Math.random() < PROB_EVO_DRAFT && sirve(evoC) && !estado.usados.has(persona(evoC))) {
     const k = ops.findIndex((o) => persona(o) === persona(evoC));
     ops[k >= 0 ? k : libresIdx.splice(Math.floor(Math.random() * libresIdx.length), 1)[0]] = { ...evoC };
@@ -276,7 +277,7 @@ function valoracionEquipo() {
 function cartaHTML(j, rol = null) {
   const apt = rol ? aptitud(j, rol) : 0;
   const q = j.q && j.q.length ? j.q : [j.p];
-  return `${j.pais ? `<span class="bandera bandera-${j.pais}"></span><span class="pais-chip">${BANDERA[j.pais] || ""}</span>` : ""}${j.promo ? `<span class="promo-arte promo-arte-${j.promo}"></span>` : ""}${j.promo === "evo" && j.nivelEvo ? `<span class="evo-nivel">⬆ NIV ${j.nivelEvo}</span>` : ""}
+  return `${j.pais ? `<span class="bandera bandera-${j.pais}"></span><span class="pais-chip">${BANDERA[j.pais] || ""}</span>` : ""}${j.promo ? `<span class="promo-arte promo-arte-${j.promo}"></span>` : ""}${j.promo === "evo" && j.nivelEvo ? `<span class="evo-nivel${j.zarpada ? " max" : ""}">${j.zarpada ? "🔥" : "⬆"} NIV ${j.nivelEvo}</span>${j.zarpada ? `<span class="evo-llamas"></span>` : ""}` : ""}
     <span class="carta-val">${apt ? j.val - PENALIZACION[apt] : j.val}</span>${marcaFuera(apt, rol)}
     <span class="carta-pos">${q[0]}</span>
     <span class="carta-anio">${j.anio}</span>
@@ -288,7 +289,7 @@ function cartaHTML(j, rol = null) {
 const tieneBrillo = (j) => !!(j && (j.icono || j.heroe || j.promo || j.val >= 86));
 
 // La carta que se está evolucionando lleva una marca (evoluciones.js)
-const enEvolucion = (j) => !!(j && j.id && typeof evos !== "undefined" && evos.activa && evos.activa.carta === j.id);
+const enEvolucion = (j) => !!(j && j.id && typeof evos !== "undefined" && evos.activas.some((a) => a.carta === j.id));
 const marcaEvolucion = (j) => (enEvolucion(j) ? `<span class="marca-evo" title="Evolucionando">⬆ EVOLUCIONANDO</span>` : "");
 
 // Recuadro con la media de una carta: color de su nivel o de su promo, con un símbolo si es especial
@@ -447,8 +448,28 @@ function textoPlantel() {
   return `Mi Draft Canalla ${estado.formacion} · Valoración ${valoracionEquipo()}\n\nTITULARES\n${g("titular")}\n\nSUPLENTES\n${g("suplente")}\n\nRESERVAS\n${g("reserva")}`;
 }
 
+// Transición entre pantallas: las de la barra de abajo se deslizan hacia el lado en que están;
+// entrar a un modo (draft, torneos...) viene desde la derecha y volver al inicio desde la izquierda.
+const ORDEN_NAV = ["pantalla-inicio", "pantalla-equipo", "pantalla-sobres", "pantalla-coleccion", "pantalla-perfil"];
 function mostrarPantalla(id) {
-  document.querySelectorAll(".pantalla").forEach((p) => p.classList.toggle("activa", p.id === id));
+  const antes = document.querySelector(".pantalla.activa");
+  const de = antes ? antes.id : null;
+  let dir = "fundido";
+  if (de && de !== id) {
+    const a = ORDEN_NAV.indexOf(de), b = ORDEN_NAV.indexOf(id);
+    if (a >= 0 && b >= 0) dir = b > a ? "der" : "izq";
+    else if (id === "pantalla-inicio" || (b >= 0 && a < 0)) dir = "izq";
+    else dir = "der";
+  }
+  document.querySelectorAll(".pantalla").forEach((p) => {
+    const es = p.id === id;
+    if (es && !p.classList.contains("activa")) {
+      p.classList.remove("entra-der", "entra-izq", "entra-fundido"); void p.offsetWidth;
+      p.classList.add("entra-" + dir);
+      if (de !== id) try { window.scrollTo({ top: 0 }); } catch (e) {}
+    }
+    p.classList.toggle("activa", es);
+  });
   $("#resumen").classList.remove("abierto");
 }
 
@@ -464,7 +485,7 @@ function irAlInicio() {
     $("#inicio-coleccion").textContent = `${resumenColeccion().conseguidas} / ${CARTAS.length} cartas`;
     actualizarSobres();
     if (typeof dibujarAvisoObjetivos === "function") dibujarAvisoObjetivos();
-    $("#inicio-sobres").textContent = coleccion.sobres > 0 ? `${coleccion.sobres} ${coleccion.sobres === 1 ? "sobre disponible" : "sobres disponibles"}` : `Próximo sobre en ${mmss(msProximoSobre())}`;
+    $("#inicio-sobres").textContent = coleccion.sobres > 0 ? `${coleccion.sobres} ${coleccion.sobres === 1 ? "sobre guardado" : "sobres guardados"} + gratis ilimitado` : "Sobre gratis ilimitado";
   }
 }
 

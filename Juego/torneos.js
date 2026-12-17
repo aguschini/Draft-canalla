@@ -123,12 +123,21 @@ const CAMPEONES_AMERICA = [
   { n: "Peñarol", a: 1987, corto: "Peñarol '87", s: "PEÑ", ovr: 78, col: ["#f5c400", "#111111"], f: ["Diego Aguirre"] },
   { n: "Flamengo", a: 2022, corto: "Flamengo '22", s: "FLA", ovr: 83, col: ["#d71920", "#111111"], f: ["Pedro", "Gabigol", "Arrascaeta", "Everton Ribeiro"] },
   { n: "Botafogo", a: 2024, corto: "Botafogo '24", s: "BOT", ovr: 81, col: ["#111111", "#ffffff"], f: ["Igor Jesus", "Luiz Henrique", "Almada", "Savarino"] },
-];
+  // agregados (15-dic-2026)
+  { n: "Peñarol", a: 1961, corto: "Peñarol '61", s: "PEÑ", ovr: 81, col: ["#f5c400", "#111111"], f: ["Spencer", "Sasía", "Joya"] },
+  { n: "Nacional", a: 1980, corto: "Nacional '80", s: "NAC", ovr: 79, col: ["#ffffff", "#1d4fa3"], f: ["Victorino", "Morales", "Rodolfo Rodríguez"] },
+  { n: "São Paulo", a: 1993, corto: "São Paulo '93", s: "SAO", ovr: 83, col: ["#ffffff", "#d71920"], f: ["Müller", "Palhinha", "Leonardo", "Cafu"] },
+  { n: "Vasco da Gama", a: 1998, corto: "Vasco '98", s: "VAS", ovr: 80, col: ["#111111", "#ffffff"], f: ["Juninho Pernambucano", "Luizão", "Donizete", "Felipe"] },
+  { n: "Once Caldas", a: 2004, corto: "Once Caldas '04", s: "OC", ovr: 77, col: ["#ffffff", "#111111"], f: ["Valentierra", "Viáfara", "Elkin Soto"] },
+  { n: "Atlético Nacional", a: 2016, corto: "At. Nacional '16", s: "ATN", ovr: 79, col: ["#118c4f", "#ffffff"], f: ["Miguel Borja", "Marlos Moreno", "Berrío"] },
+  { n: "Palmeiras", a: 2020, corto: "Palmeiras '20", s: "PAL", ovr: 80, col: ["#0b6b3a", "#ffffff"], f: ["Rony", "Luiz Adriano", "Breno Lopes", "Gustavo Gómez"] },
+  { n: "Flamengo", a: 2025, corto: "Flamengo '25", s: "FLA", ovr: 83, col: ["#d71920", "#111111"], f: ["Arrascaeta", "Pedro", "Bruno Henrique", "Danilo"] },
+].map((e) => ({ ...e, ovr: e.ovr + 1 })); // 15-dic-2026: rivales +1
 // Campeones argentinos de América que ya están en los playoffs
 const ARG_LIBERTADORES = ["Boca Juniors", "River Plate", "Vélez Sarsfield", "Estudiantes", "Independiente", "Racing Club", "Argentinos Juniors", "San Lorenzo"];
 
 function poolLibertadores() {
-  const arg = EQUIPOS_HISTORICOS.filter((e) => ARG_LIBERTADORES.includes(e.n) && !(e.n === "Estudiantes" && e.a === 2006) && !(e.n === "Racing Club" && e.a !== 1967) && !(e.n === "Vélez Sarsfield" && e.a === 2011) && !(e.n === "Independiente" && e.a === 2017))
+  const arg = EQUIPOS_HISTORICOS.filter((e) => ARG_LIBERTADORES.includes(e.n) && !e.noLib && !(e.n === "Estudiantes" && e.a === 2006) && !(e.n === "Racing Club" && e.a !== 1967) && !(e.n === "Vélez Sarsfield" && e.a === 2011) && !(e.n === "Independiente" && e.a === 2017))
     .map((e) => ({ ...e, corto: e.c, ovr: e.ovr + 1 }));
   return [...CAMPEONES_AMERICA, ...arg];
 }
@@ -247,8 +256,8 @@ function resultadoCortoHTML(r, buscar) {
 function llaveHTML() {
   const col = (nombre, partidos) => `<div class="cuadro-col"><h4>${nombre}</h4><div class="cuadro-partidos">${partidos.map((p) => {
     const a = eqLib(p.a), b = eqLib(p.b);
-    const fila = (e, g, pen) => `<div class="cuadro-equipo${e.usuario ? " tuyo" : ""}${p.g ? (p.g === e.id ? " gano" : " perdio") : ""}">${escudoMini(e)}<span class="cuadro-nombre">${esc(e.usuario ? "Tu Central" : e.corto || e.n)}</span><span class="cuadro-gol">${p.g ? g : ""}${p.g && pen != null ? `<sup>(${pen})</sup>` : ""}</span></div>`;
-    return `<div class="cuadro-partido${a.usuario || b.usuario ? " con-tuyo" : ""}">${fila(a, p.ga, p.pa)}${fila(b, p.gb, p.pb)}</div>`;
+    const fila = (e, g, pen) => `<div class="cuadro-equipo${e.usuario ? " tuyo" : ""}${p.g ? (p.g === e.id ? " gano" : " perdio") : ""}">${escudoMini(e)}<span class="cuadro-nombre">${esc(e.usuario ? "Tu Central" : e.corto || e.n)}</span><span class="cuadro-gol">${p.g ? g : ""}${p.g && pen != null ? `<sup>(${pen})</sup>` : ""}${!p.g && p.ida ? `<small class="ida" title="Resultado de la ida">${e.id === p.a ? p.ida.ga : p.ida.gb}</small>` : ""}</span></div>`;
+    return `<div class="cuadro-partido${a.usuario || b.usuario ? " con-tuyo" : ""}">${fila(a, p.ga, p.pa)}${fila(b, p.gb, p.pb)}${!p.g && p.ida ? `<small class="ida-nota">ida · falta la vuelta</small>` : ""}</div>`;
   }).join("")}</div></div>`;
   const fases = ["cuartos", "semis", "final"];
   return `<div class="cuadro cuadro-lib">${fases.map((f, i) => col(NOMBRE_FASE[f], lib.llave[i] || [])).join("")}</div>`;
@@ -321,7 +330,9 @@ function jugarLlave(conRelato) {
     }
     if (p.a === "TU" || p.b === "TU") {
       mio = m;
-      mio.fase = NOMBRE_FASE[lib.fase] + (idaYVuelta ? (pierna === 0 ? " (ida)" : ` (vuelta · global ${p.ga}-${p.gb})`) : "");
+      // en la vuelta se muestra cómo salió la ida (el global se ve recién al terminar)
+      const ida = p.ida ? (p.a === "TU" ? `${p.ida.ga}-${p.ida.gb}` : `${p.ida.gb}-${p.ida.ga}`) : "";
+      mio.fase = NOMBRE_FASE[lib.fase] + (idaYVuelta ? (pierna === 0 ? " (ida)" : ` (vuelta · la ida salió ${ida})`) : "");
     }
   });
   if (idaYVuelta && pierna === 0) { lib.pierna = 1; return conRelato ? mio : null; }

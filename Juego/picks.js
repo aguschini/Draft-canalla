@@ -42,10 +42,10 @@ function guardarPicks(l) { try { localStorage.setItem(CLAVE_PICKS, JSON.stringif
 let alTerminarPick = null;
 
 // Crea el pick, lo guarda como pendiente y lo muestra
-function abrirPick(tipo, titulo, alCerrar) {
+function abrirPick(tipo, titulo, alCerrar, bloquear = false) {
   const ops = opcionesPick(tipo);
   const pendientes = leerPicks();
-  pendientes.push({ tipo, titulo: titulo || nombrePick(tipo), ids: ops.map((c) => c.id) });
+  pendientes.push({ tipo, titulo: titulo || nombrePick(tipo), ids: ops.map((c) => c.id), bloquear });
   guardarPicks(pendientes);
   alTerminarPick = alCerrar || null;
   mostrarPickPendiente();
@@ -74,7 +74,9 @@ function elegirPick(c) {
   const p = pendientes.shift();
   guardarPicks(pendientes);
   $("#modal-pick").classList.remove("abierto");
-  const dadas = sumarALaColeccion([c]);
+  premioBloqueado = !!(p && p.bloquear);
+  let dadas;
+  try { dadas = sumarALaColeccion([c]); } finally { premioBloqueado = false; }
   registrarEvento("pick", { id: c.id });
   const despues = alTerminarPick;
   alTerminarPick = null;
@@ -83,9 +85,12 @@ function elegirPick(c) {
 }
 
 // Entrega cualquier premio: los "Elegí 1 de 3" abren la elección; el resto, la apertura de sobre
-function entregarPremio(tipo, titulo, alCerrar) {
-  if (esPick(tipo)) return abrirPick(tipo, titulo, alCerrar);
-  const cartas = sumarALaColeccion(generarPremio(tipo));
+// opciones.bloquear: las cartas quedan marcadas como no tradeables (premios del Modo Historia y de objetivos)
+function entregarPremio(tipo, titulo, alCerrar, opciones = {}) {
+  if (esPick(tipo)) return abrirPick(tipo, titulo, alCerrar, !!opciones.bloquear);
+  premioBloqueado = !!opciones.bloquear;
+  let cartas;
+  try { cartas = sumarALaColeccion(generarPremio(tipo)); } finally { premioBloqueado = false; }
   alCerrarApertura = alCerrar || null;
   mostrarApertura(cartas, titulo);
 }

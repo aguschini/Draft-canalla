@@ -132,7 +132,7 @@ function reclamar(id) {
   if (o.premio.monedas) sumarMonedas(o.premio.monedas);
   if (o.premio.sobres) regalarSobres(o.premio.sobres);
   if (o.premio.tipo) {
-    entregarPremio(o.premio.tipo, o.txt, abrirObjetivos);
+    entregarPremio(o.premio.tipo, o.txt, abrirObjetivos, { bloquear: true });
   } else {
     notificar(`🎁 ¡Listo! Recibiste ${textoPremio(o.premio)}.`);
   }

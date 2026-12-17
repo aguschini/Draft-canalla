@@ -5,10 +5,15 @@
 
 const CLAVE_HOL = "draftCanalla.hol.v1";
 const HOL_STATS = ["MEDIA", "RIT", "TIR", "PAS", "REG", "DEF", "FIS"];
-const HOL_PREMIADAS_DIA = 5; // partidas por día que dan premio
-const HOL_MONEDAS_POR_ACIERTO = 40;
-// Premio extra según la racha (se da el más alto alcanzado)
-const HOL_HITOS = [[20, "pick-heroe", "Elegí 1 de 3 Héroes"], [15, "pick-promo", "Elegí 1 de 3 Promos"], [10, "promo", "Sobre de Promos"], [5, "sobre", "1 sobre gratis"]];
+// Desde dic-2026 TODAS las partidas dan premio (sin límite por día) y cuanto más larga la racha, mejor:
+// monedas que crecen con la racha + el sobre del escalón más alto que alcanzaste.
+const HOL_PREMIADAS_DIA = Infinity;
+const monedasHol = (r) => 10 + r * (15 + 5 * r); // 0→10 · 1→30 · 5→210 · 10→660 · 15→1.360 · 20→2.310
+const HOL_HITOS = [
+  [30, "pick-icono", "Elegí 1 de 3 Íconos"], [25, "mega", "Mega Sobre Canalla"], [21, "pick-heroe", "Elegí 1 de 3 Héroes"],
+  [18, "jumbo", "Sobre Jumbo"], [15, "pick-promo", "Elegí 1 de 3 Promos"], [12, "promo", "Sobre de Promos"],
+  [9, "oro", "Sobre Oro"], [6, "plata", "Sobre Plata+"], [3, "sobre", "1 sobre guardado"],
+];
 
 let holHist = cargarHol();
 let hol = null; // partida en curso: { a, b, stat, racha, bloqueado }
@@ -55,13 +60,12 @@ function cartaHolHTML(c, stat, mostrar, clase = "") {
 
 function dibujarHol() {
   const cont = $("#hol-contenido");
-  const quedan = Math.max(0, HOL_PREMIADAS_DIA - premiadasHoy());
-  $("#hol-historial").textContent = `Mejor racha: ${holHist.mejor} · Partidas con premio hoy: ${quedan} de ${HOL_PREMIADAS_DIA}`;
+  $("#hol-historial").textContent = `Mejor racha: ${holHist.mejor} · Partidas jugadas: ${holHist.jugadas}`;
   if (!hol) {
     cont.innerHTML = `<p class="sbc-intro">Te mostramos una carta con una estadística (media, ritmo, tiro, pase, regate, defensa o físico) y otra escondida.
       ¿La segunda tiene <b>más</b> o <b>menos</b>? Si empatan, vale cualquiera. Los arqueros solo aparecen cuando se pregunta la media.<br>
-      Premio: 🪙 ${HOL_MONEDAS_POR_ACIERTO} por acierto, y con racha de 5, 10, 15 y 20 ganás un sobre, un Sobre de Promos, Elegí 1 de 3 Promos o Elegí 1 de 3 Héroes
-      (${HOL_PREMIADAS_DIA} partidas con premio por día).</p>
+      <b>Siempre hay premio</b>, y cuanto más larga la racha, mejor: monedas que crecen con cada acierto y, según hasta dónde llegues, un premio extra:</p>
+      <ul class="hol-escalera">${[...HOL_HITOS].reverse().map(([n, , txt]) => `<li><b>${n}+</b> ${esc(txt)}</li>`).join("")}</ul>
       <div class="acciones"><button class="btn principal" id="hol-empezar">Jugar</button></div>`;
     $("#hol-empezar").onclick = nuevaPartidaHol;
     return;
@@ -99,16 +103,11 @@ async function terminarHol() {
   holHist.jugadas++;
   const record = racha > holHist.mejor;
   if (record) holHist.mejor = racha;
-  let premio = "Esta partida no da premio (ya jugaste las 5 de hoy).";
-  let hito = null;
-  if (premiadasHoy() < HOL_PREMIADAS_DIA) {
-    holHist.dia = hoyISO();
-    holHist.premiadas = premiadasHoy() + 1;
-    const monedas = racha * HOL_MONEDAS_POR_ACIERTO;
-    if (monedas) sumarMonedas(monedas);
-    hito = HOL_HITOS.find(([n]) => racha >= n) || null;
-    premio = monedas ? `Ganaste 🪙 ${fmtMonedas(monedas)}${hito ? ` + ${hito[2]}` : ""}.` : "Sin aciertos, sin premio.";
-  }
+  const monedas = monedasHol(racha);
+  sumarMonedas(monedas);
+  const hito = HOL_HITOS.find(([n]) => racha >= n) || null;
+  const prox = [...HOL_HITOS].reverse().find(([n]) => racha < n);
+  const premio = `Ganaste 🪙 ${fmtMonedas(monedas)}${hito ? ` + ${hito[2]}` : ""}.${prox ? ` Con ${prox[0]} aciertos te llevás ${prox[2]}.` : ""}`;
   guardarHol();
   if (typeof registrarEvento === "function") registrarEvento("hol", { racha });
   hol = null;

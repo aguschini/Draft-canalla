@@ -5,7 +5,7 @@
 
 // ovr: en la misma escala que la valoración del equipo del draft (un buen draft ronda 74-78).
 // (dic-2026: todos los rivales +1, porque los drafts traen más especiales)
-// Con 75 salís campeón ~5% de las veces; con 77, ~12%; con 79, ~22%; con 82, ~44%.
+// Con 75 salís campeón ~4% de las veces; con 77, ~8%; con 79, ~18%; con 82, ~38% (15-dic-2026, rivales +1 otra vez).
 // figuras: jugadores que pueden aparecer en el marcador cuando ese equipo hace un gol
 const EQUIPOS_HISTORICOS = [
   { n: "Boca Juniors", a: 2000, c: "Boca '00", s: "CABJ", ovr: 79, col: ["#0b3d91", "#f5c400"], f: ["Palermo", "Riquelme", "Guillermo Barros Schelotto", "Bermúdez"] },
@@ -45,13 +45,23 @@ const EQUIPOS_HISTORICOS = [
   { n: "Colón", a: 2021, c: "Colón '21", s: "CAC", ovr: 73, col: ["#d71920", "#111111"], f: ["Pulga Rodríguez", "Bernardi", "Farías"] },
   { n: "Vélez Sarsfield", a: 2024, c: "Vélez '24", s: "CAVS", ovr: 75, col: ["#ffffff", "#1d4fa3"], f: ["Braian Romero", "Claudio Aquino", "Thiago Fernández"] },
   { n: "Estudiantes", a: 2024, c: "Estudiantes '24", s: "EDLP", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Guido Carrillo", "José Sosa", "Enzo Pérez"] },
-];
+  // agregados (15-dic-2026). noLib: no jugaron (ni ganaron) la Libertadores de ese año, no entran a la Copa
+  { n: "Boca Juniors", a: 1978, c: "Boca '78", s: "CABJ", ovr: 77, col: ["#0b3d91", "#f5c400"], f: ["Mastrángelo", "Mouzo", "Gatti", "Suñé"] },
+  { n: "River Plate", a: 1997, c: "River '97", s: "CARP", ovr: 79, col: ["#ffffff", "#d3121b"], f: ["Salas", "Francescoli", "Gallardo", "Ortega"], noLib: true },
+  { n: "River Plate", a: 2023, c: "River '23", s: "CARP", ovr: 75, col: ["#ffffff", "#d3121b"], f: ["Borja", "Nacho Fernández", "Solari"], noLib: true },
+  { n: "Independiente", a: 1994, c: "Indep. '94", s: "CAI", ovr: 75, col: ["#d71920", "#d71920"], f: ["Rambert", "Gustavo López", "Garnero"], noLib: true },
+  { n: "Estudiantes", a: 1982, c: "Estud. '82", s: "EDLP", ovr: 75, col: ["#d71920", "#ffffff"], f: ["Sabella", "Trobbiani", "Ponce"], noLib: true },
+  { n: "Vélez Sarsfield", a: 2005, c: "Vélez '05", s: "CAVS", ovr: 74, col: ["#ffffff", "#1d4fa3"], f: ["Zárate", "Castromán", "Somoza"], noLib: true },
+  { n: "Lanús", a: 2016, c: "Lanús '16", s: "CAL", ovr: 74, col: ["#7a1f2b", "#7a1f2b"], f: ["Sand", "Lautaro Acosta", "Román Martínez"] },
+  { n: "Racing Club", a: 2024, c: "Racing '24", s: "RAC", ovr: 76, col: ["#6cb4e4", "#ffffff"], f: ["Maravilla Martínez", "Juanfer Quintero", "Maxi Salas"] },
+  { n: "Platense", a: 2025, c: "Platense '25", s: "CAP", ovr: 72, col: ["#ffffff", "#6b3a1f"], f: ["Ignacio Schor", "Vicente Taborda", "Mainero"] },
+].map((e) => ({ ...e, ovr: e.ovr + 1 })); // 15-dic-2026: todos los rivales +1 otra vez
 
 // Abreviatura para pantallas chicas (ej. "BOC '00")
 const SIGLA_CLUB = { "Boca Juniors": "BOC", "River Plate": "RIV", "Vélez Sarsfield": "VEL", "Estudiantes": "EST",
   "Independiente": "IND", "Racing Club": "RAC", "San Lorenzo": "SLO", "Lanús": "LAN", "Newell's Old Boys": "NOB",
   "Argentinos Juniors": "ARG", "Huracán": "HUR", "Arsenal de Sarandí": "ARS", "Banfield": "BAN", "Defensa y Justicia": "DYJ",
-  "Ferro Carril Oeste": "FER", "Colón": "COL" };
+  "Ferro Carril Oeste": "FER", "Colón": "COL", "Platense": "PLA" };
 const mini = (e) => (e.usuario ? "VOS" : `${SIGLA_CLUB[e.n] || e.s} '${String(e.a).slice(2)}`);
 
 const RONDAS = ["Octavos de final", "Cuartos de final", "Semifinal", "Final"];

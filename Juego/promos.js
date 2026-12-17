@@ -24,6 +24,9 @@ const PROMOS = {
   debut: { simbolo: "🌟", nombre: "Debut soñado", rotulo: "🌟 DEBUT SOÑADO", etiqueta: "Debut", peso: 6, venta: 1200 },
   navidad: { simbolo: "🎄", nombre: "Navidad canalla", rotulo: "🎄 NAVIDAD CANALLA", etiqueta: "Navidad", peso: 1, venta: 2500 },
   extranjero: { simbolo: "🌍", nombre: "Extranjeros", rotulo: "🌍 EXTRANJERO", etiqueta: "Extranjero", peso: 5, venta: 1800 },
+  mundial: { simbolo: "🏆", nombre: "Mundialistas", rotulo: "🌐 MUNDIALISTA", etiqueta: "Mundial", peso: 3, venta: 2500 },
+  ascenso: { simbolo: "⤴", nombre: "Ascenso 2013", rotulo: "⤴ ASCENSO 2013", etiqueta: "Ascenso 2013", peso: 8, venta: 1000 },
+  manos: { simbolo: "🧤", nombre: "Manos mágicas", rotulo: "🧤 MANOS MÁGICAS", etiqueta: "Manos mágicas", peso: 5, venta: 1500 },
   evo: { simbolo: "⬆", nombre: "Evoluciones", rotulo: "⬆ EVOLUCIÓN", etiqueta: "Evolución", peso: 0, venta: 1500 },
 };
 
@@ -47,6 +50,11 @@ const DEF_PROMOS = [
   ["clasico", "Fernando Zampedri", "Fernando Zampedri", 2018, 4, "Gol del 2-1 a Newell's en los cuartos de la Copa Argentina (1/11/2018)"],
   ["clasico", "Nicolás Ferreyra", "Nicolás Ferreyra", 2021, 6, "Gol de taco en el 3-0 a Newell's del 2/5/2021"],
   ["clasico", "Luca Martínez Dupuy", "Luca Martínez Dupuy", 2021, 5, "Entró y cerró el 3-0 a Newell's del 2/5/2021"],
+  ["clasico", "Mario Kempes", "Mario Kempes", 1975, 96, "El Matador: goleador implacable en los clásicos de los 70"],
+  ["clasico", "Aldo Poy", "Aldo Poy", 1971, 96, "La Palomita de 1971: el gol más famoso de la historia del clásico"],
+  ["clasico", "Edgardo Bauza", "Edgardo Bauza", 1987, 92, "Capitán y referente en los clásicos de los 80"],
+  ["clasico", "Petaco Carbonari", "Petaco Carbonari", 1997, 92, "Gol en el 4-0 del Día del Abandono y referente en los clásicos de los 90"],
+  ["clasico", "Kily González", "Kily González", 2006, 92, "Pura garra canalla en los clásicos"],
   ["clasico", "Chacho Coudet", "Chacho Coudet", 1997, 90, "Gol en el 4-0 del Día del Abandono (1997) y referente en los clásicos de los 90"],
 
   // --- Campeones (temporada +3) ---
@@ -111,6 +119,7 @@ const DEF_PROMOS = [
   ["cantera", "Equi González", "Ezequiel González", 2000, 1, "Enganche surgido de las inferiores"],
   ["cantera", "Paulo Ferrari", "Paulo Ferrari", 2001, 6, "Lateral de las inferiores; después jugó más de 300 partidos en el club"],
   ["cantera", "Marco Ruben", "Marco Ruben", 2004, 7, "Debutó en 2004; terminó siendo el máximo goleador de la historia"],
+  ["cantera", "Kily González", "Kily González", 1994, 84, "Rosarino surgido de las inferiores canallas, de ahí al mundo"],
   ["cantera", "Lautaro Blanco", "Lautaro Blanco", 2020, 1, "Lateral izquierdo de las inferiores, vendido a Europa"],
 
   // --- Regreso a casa: temporada de la vuelta +3 ---
@@ -128,7 +137,7 @@ const DEF_PROMOS = [
     ["Antonio Medina", 2012, 7, "Goles en el ascenso"], ["Carlos Quintana", 2025, 8, "Un fijo de la defensa de dos títulos"],
     ["Agustín Sández", 2026, 5, "El que más jugó en el campeón 2025"], ["Facundo Mallo", 2023, 4, "Central del campeón 2023 y gol en el clásico"],
     ["Walter Montoya", 2016, 4, "Volante del equipo del Chacho"], ["Franco Ibarra", 2025, 2, "El equilibrio del campeón 2025"],
-    ["Emanuel Coronel", 2026, 3, "Lateral derecho querido por la hinchada"], ["Pablo Álvarez", 2015, 6, "Polifuncional y guerrero, querido por la hinchada"],
+    ["Emanuel Coronel", 2026, 3, "Lateral derecho querido por la hinchada"], ["Maximiliano Lovera", 2023, 8, "Gambeta, goles y corazón: el ídolo de la tribuna"], ["Gastón Ávila", 2026, 3, "Central zurdo de la casa, de vuelta y querido por la hinchada"], ["Pablo Álvarez", 2015, 6, "Polifuncional y guerrero, querido por la hinchada"],
     ["Damián Martínez", 2024, 10, "Lateral derecho del campeón 2023, querido por la hinchada"], ["Lautaro Blanco", 2021, 2, "El pibe del club que se ganó a la hinchada"]]
     .map(([n, a, b, m]) => ["corazon", n, n, a, b, m]),
 
@@ -147,6 +156,8 @@ const DEF_PROMOS = [
   ["copera", "Emiliano Vecchio", "Emiliano Vecchio", 2021, 6, "Sudamericana 2021: figura en el pase a cuartos, por primera vez en la historia"],
   ["copera", "Ángel Di María", "Ángel Di María", 2026, 3, "Libertadores 2026: el goleador más veterano de Central en la Copa"],
   ["copera", "Ronald Raldes", "Ronald Raldes", 2005, 6, "Sudamericana 2005: salvó una pelota en la línea en el clásico del Pirulazo"],
+  ["copera", "Marco Ruben", "Marco Ruben", 2016, 3, "Libertadores 2016: el 9 de la campaña hasta los cuartos de final"],
+  ["copera", "Franco Cervi", "Franco Cervi", 2016, 5, "Libertadores 2016: el extremo de la campaña antes de irse al Benfica"],
   ["copera", "Ignacio Ovando", "Ignacio Ovando", 2026, 5, "Libertadores 2026: el goleador más joven de Central en la Copa"],
 
   // --- Debut soñado: pibes que arrancaron a lo grande ---
@@ -160,7 +171,10 @@ const DEF_PROMOS = [
 
   // --- Navidad canalla (25/12): el plantel de hoy con regalo ---
   ...[["Ángel Di María", 3], ["Jorge Broun", 6], ["Franco Ibarra", 3], ["Jaminton Campaz", 3], ["Enzo Copetti", 6],
-    ["Emanuel Coronel", 5], ["Vicente Pizarro", 5], ["Agustín Sández", 4]].map(([n, b]) => ["navidad", n, n, 2026, b, "Navidad canalla 2026"]),
+    ["Emanuel Coronel", 5], ["Vicente Pizarro", 5], ["Agustín Sández", 4],
+    ["Gastón Ávila", 4], ["Ignacio Ovando", 5], ["Axel Werner", 5], ["Jeremías Ledesma", 6], ["Marco Ruben", 5],
+  ].map(([n, b]) => ["navidad", n, n, 2026, b, "Navidad canalla 2026"]),
+  ["navidad", "Ignacio Malcorra", "Ignacio Malcorra", 2025, 3, "Navidad canalla 2025"],
 
   // --- Día del Abandono (23/11/1997): los goleadores del 4-0 a Newell's ---
   ["abandono", "Rubén Da Silva", "Rubén Da Silva", 1997, 90, "Día del Abandono (23/11/1997): abrió el 4-0 a Newell's a los 2'"],
@@ -174,6 +188,11 @@ const DEF_PROMOS = [
   ["aniversario", "Omar Palma", "Omar Palma", 1987, 96, "Aniversario del club"],
   ["aniversario", "Kily González", "Kily González", 2008, 93, "Aniversario del club"],
   ["aniversario", "Marco Ruben", "Marco Ruben", 2015, 96, "Aniversario del club"],
+  ["aniversario", "Petaco Carbonari", "Petaco Carbonari", 1995, 94, "Aniversario del club"],
+  ["aniversario", "Edgardo Bauza", "Edgardo Bauza", 1987, 95, "Aniversario del club"],
+  ["aniversario", "Ángel Di María", "Ángel Di María", 2026, 96, "Aniversario del club"],
+  ["aniversario", "Jorge Broun", "Jorge Broun", 2025, 91, "Aniversario del club"],
+  ["aniversario", "Gato Andrada", "Gato Andrada", 1968, 94, "Aniversario del club"],
 ];
 
 // ---------- construcción de las cartas ----------
@@ -240,7 +259,8 @@ const DUPLAS = [
   ["malcorra-campaz", "Malcorra y Campaz", "la sociedad del campeón 2023", [["Ignacio Malcorra", "Ignacio Malcorra", 2023, 3, "Campaz"], ["Jaminton Campaz", "Jaminton Campaz", 2023, 4, "Malcorra"]]],
   ["quintana-mallo", "Quintana y Mallo", "la pareja de centrales 2023-2025", [["Carlos Quintana", "Carlos Quintana", 2023, 4, "Mallo"], ["Facundo Mallo", "Facundo Mallo", 2023, 5, "Quintana"]]],
   ["veliz-buonanotte", "Véliz y Buonanotte", "los pibes de 2022", [["Alejo Véliz", "Alejo Véliz", 2022, 4, "Buonanotte"], ["Facundo Buonanotte", "Facundo Buonanotte", 2022, 4, "Véliz"]]],
-  ["dimaria-campaz", "Di María y Campaz", "los extremos del campeón 2025", [["Ángel Di María", "Ángel Di María", 2025, 3, "Campaz"], ["Jaminton Campaz", "Jaminton Campaz", 2025, 4, "Di María"]]],
+  ["dimaria-campaz", "Di María y Campaz", "los extremos del campeón 2025", [["Ángel Di María", "Ángel Di María", 2025, 3, "Campaz"], ["Jaminton Campaz", "Jaminton Campaz", 2025, 4, "Di María"]]],  ["ortigoza-gil", "Ortigoza y Gil", "el medio del campeón de la Copa Argentina 2018", [["Néstor Ortigoza", "Néstor Ortigoza", 2018, 4, "Gil"], ["Leonardo Gil", "Leonardo Gil", 2018, 3, "Ortigoza"]]],
+  ["ruben-vecchio", "Ruben y Vecchio", "el goleador y el enganche de 2021", [["Marco Ruben", "Marco Ruben", 2021, 4, "Vecchio"], ["Emiliano Vecchio", "Emiliano Vecchio", 2021, 8, "Ruben"]]],
 ];
 CARTAS_PROMO.push(...DUPLAS.flatMap(([par, nombrePar, motivo, jug]) => jug.map(([n, base, anio, num, con]) =>
   cartaPromo(["dupla", n, base, anio, num, `Dupla con ${con}: ${motivo}. Si juegan los dos de titulares, +3 cada uno`],
@@ -261,6 +281,41 @@ CARTAS_PROMO.push(...[
   ["Luca Martínez Dupuy", "mx", 5],
   ["Paulo Wanchope", "cr", 8],
 ].map(([n, pais, num, anio, motivo]) => cartaPromo(["extranjero", n, n, anio || mejorAnioDe(n), num, motivo || `${NOMBRE_PAIS[pais]} en Arroyito`], { pais })));
+
+// Mundialistas: canallas en una Copa del Mundo (jugando en Central o después). [nombre, año del Mundial, bonus o media, motivo]
+CARTAS_PROMO.push(...[
+  ["Mario Kempes", 1974, 96, "Mundial 1974 como jugador de Central; campeón y goleador en 1978"],
+  ["Aldo Poy", 1974, 93, "Mundial 1974 como jugador de Central"],
+  ["Daniel Carnevali", 1974, 91, "Arquero de la Selección en el Mundial 1974"],
+  ["Daniel Killer", 1978, 92, "Campeón del mundo en 1978"],
+  ["Edgardo Bauza", 1990, 92, "Mundial de Italia 1990"],
+  ["Juan Antonio Pizzi", 1998, 92, "Mundial de Francia 1998 con España"],
+  ["Kily González", 2002, 92, "Mundial de Corea-Japón 2002"],
+  ["Ángel Di María", 2022, 95, "Campeón del mundo en Qatar 2022, con gol en la final"],
+  ["Giovani Lo Celso", 2018, 89, "Mundiales de Rusia 2018 y de 2026"],
+  ["Jaminton Campaz", 2026, 5, "Mundial 2026 con Colombia: cabezazo al 90+9 ante Uzbekistán, el primer gol de un jugador de Central en un Mundial"],
+].map(([n, anio, num, motivo]) => cartaPromo(["mundial", n, n, anio, num, motivo], { etiqueta: `Mundial ${anio}` })));
+
+// Ascenso 2013: el plantel campeón de la B Nacional 2012/13 (cartas de la temporada 2012) — [nombre, bonus, motivo]
+CARTAS_PROMO.push(...[
+  ["Mauricio Caranta", 4, "El arquero del ascenso"], ["Paulo Ferrari", 4, "Capitán y lateral del ascenso"],
+  ["Nahuel Valentini", 4, "Central del ascenso"], ["Nery Domínguez", 4, "Central del ascenso"], ["Rafael Delgado", 4, "Lateral izquierdo del ascenso"],
+  ["Jesús Méndez", 4, "El motor del medio en el ascenso"], ["Hernán Encina", 4, "Volante del ascenso"], ["Diego Lagos", 4, "Volante del ascenso"],
+  ["Federico Carrizo", 4, "El Pachu del ascenso"], ["Antonio Medina", 4, "Delantero del ascenso"],
+  ["Javier Toledo", 5, "Goleador del equipo (10) y triplete en Jujuy para volver a Primera"], ["Néstor Bareiro", 4, "Delantero del ascenso"],
+  ["Franco Peppino", 3, "Plantel del ascenso"], ["Pablo Becker", 3, "Plantel del ascenso"], ["Fernando Coniglio", 3, "Plantel del ascenso"],
+].map(([n, b, motivo]) => cartaPromo(["ascenso", n, n, 2012, b, `B Nacional 2012/13 · ${motivo}`])));
+
+// Manos mágicas: arqueros en noches grandes — [nombre, año, bonus o media, motivo]
+CARTAS_PROMO.push(...[
+  ["Jeremías Ledesma", 2018, 5, "Figura de la final de la Copa Argentina 2018: le atajó el penal a Guanini"],
+  ["Jorge Broun", 2023, 5, "El arco del campeón de la Copa de la Liga 2023"],
+  ["Mauricio Caranta", 2013, 6, "El arquero de la vuelta a Primera"],
+  ["Hernán Castellano", 2002, 8, "El arquero de la casa en 2002"],
+  ["Roberto Bonano", 1995, 92, "El arco de la Conmebol 1995"],
+  ["Gato Andrada", 1968, 93, "El Gato: leyenda del arco canalla antes de brillar en Brasil"],
+  ["Roberto Abbondanzieri", 1996, 92, "Del arco de Central a la gloria"],
+].map(([n, anio, num, motivo]) => cartaPromo(["manos", n, n, anio, num, motivo])));
 
 const BONUS_DUPLA = 3;
 // ¿Está jugando el compañero de dupla (con su carta de dupla) entre los titulares?
